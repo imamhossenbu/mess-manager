@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_manager/core/bn.dart';
+import 'package:mess_manager/features/bazar/add_bazar_screen.dart' show bnFullDate;
+import 'package:mess_manager/features/bazar/bazar_data.dart';
 import 'package:mess_manager/features/meals/meal_data.dart';
 import 'package:mess_manager/features/mess/home_data.dart';
 import 'package:mess_manager/features/session/session_controller.dart';
@@ -105,5 +107,39 @@ void main() {
       expect(firstName('সাকিব  হোসেন'), 'সাকিব');
       expect(initialOf('রাকিব'), 'রা');
     });
+  });
+
+  group('bazar', () {
+    test('parse amount: ascii, bangla, commas, invalid', () {
+      expect(parseAmount('1250'), 1250);
+      expect(parseAmount('১,২৫০.৫'), 1250.5);
+      expect(parseAmount('99.999'), 100);
+      expect(parseAmount(''), isNull);
+      expect(parseAmount('0'), isNull);
+      expect(parseAmount('abc'), isNull);
+    });
+    test('rate preview, add and edit', () {
+      final add = ratePreview(monthBazar: 6000, monthMeals: 100, amount: 1000);
+      expect(add.before, 60);
+      expect(add.after, 70);
+      final edit = ratePreview(monthBazar: 6000, monthMeals: 100, amount: 500, oldAmount: 1000);
+      expect(edit.after, 55);
+      expect(ratePreview(monthBazar: 0, monthMeals: 0, amount: 500).meals, 0);
+    });
+    test('month total and distinct days', () {
+      final list = [
+        BazarEntry(id: '1', date: DateTime(2026, 12, 7), shopperId: 'a', amount: 850),
+        BazarEntry(id: '2', date: DateTime(2026, 12, 7), shopperId: 'b', amount: 150),
+        BazarEntry(id: '3', date: DateTime(2026, 12, 5), shopperId: 'a', amount: 1000),
+      ];
+      expect(bazarTotal(list), 2000);
+      expect(bazarDays(list), 2);
+    });
+    test('rotation step', () {
+      expect(const BazarDuty(id: 'x', rotation: [], frequency: 'daily', intervalDays: 1).step, 1);
+      expect(const BazarDuty(id: 'x', rotation: [], frequency: 'weekly', intervalDays: 1).step, 7);
+      expect(const BazarDuty(id: 'x', rotation: [], frequency: 'every_n_days', intervalDays: 3).step, 3);
+    });
+    test('full Bangla date', () => expect(bnFullDate(DateTime(2026, 12, 7)), '৭ ডিসেম্বর ২০২৬, সোমবার'));
   });
 }
