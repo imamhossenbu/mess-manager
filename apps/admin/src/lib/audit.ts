@@ -1,0 +1,121 @@
+import { bnNum, messStatusLabel, roleLabel } from "@/lib/format";
+
+export type AuditRow = {
+  id: number;
+  created_at: string;
+  admin_id: string | null;
+  admin_name: string | null;
+  action: string;
+  target_type: string | null;
+  target_id: string | null;
+  target_label: string | null;
+  detail: Record<string, unknown>;
+  total: number;
+};
+
+export type AuditFilter = { admin?: string; kind?: string; from?: string; to?: string; q?: string };
+
+/** Kinds of action, by the prefix before the dot. */
+export const auditKinds: Record<string, string> = {
+  mess: "Mess",
+  user: "User",
+  report: "Report",
+  ticket: "Support ticket",
+  manager_message: "Manager message",
+  broadcast: "Notification",
+  app: "App control",
+  admin: "Admin টিম",
+  audit: "Activity log",
+};
+
+const actionLabel: Record<string, string> = {
+  "mess.status": "Mess-এর অবস্থা বদলেছেন",
+  "mess.invite_reset": "নতুন invite code দিয়েছেন",
+  "mess.member_role": "Member-এর role বদলেছেন",
+  "user.block": "User block করেছেন",
+  "user.unblock": "User unblock করেছেন",
+  "user.logout_all": "সব device থেকে logout করিয়েছেন",
+  "user.password_reset": "Password reset code পাঠিয়েছেন",
+  "report.resolved": "Report সমাধান করেছেন",
+  "report.dismissed": "Report বাতিল করেছেন",
+  "report.open": "Report আবার খুলেছেন",
+  "ticket.reply": "Ticket-এ উত্তর দিয়েছেন",
+  "ticket.note": "Ticket-এ team note রেখেছেন",
+  "ticket.status": "Ticket-এর অবস্থা বদলেছেন",
+  "ticket.assign": "Ticket-এর দায়িত্ব দিয়েছেন",
+  "manager_message.send": "Manager-কে message পাঠিয়েছেন",
+  "broadcast.send": "Notification পাঠিয়েছেন",
+  "broadcast.schedule": "Notification schedule করেছেন",
+  "broadcast.cancel": "Schedule করা notification বাতিল করেছেন",
+  "audit.export": "Activity log download করেছেন",
+};
+
+export const describeAction = (a: string) => actionLabel[a] ?? a;
+
+const ticketStatusText: Record<string, string> = { open: "খোলা", answered: "উত্তর দেওয়া", closed: "বন্ধ" };
+const audienceText: Record<string, string> = { all: "সবাই", managers: "সব Manager", messes: "নির্দিষ্ট mess" };
+
+/** One line of extra facts from the detail json. */
+export function describeDetail(r: AuditRow): string {
+  const d = r.detail ?? {};
+  const s = (k: string) => (d[k] == null || d[k] === "" ? null : String(d[k]));
+  const parts: (string | null)[] = [];
+  switch (r.action) {
+    case "mess.status":
+      parts.push(`${messStatusLabel[s("from") ?? ""] ?? s("from")} → ${messStatusLabel[s("to") ?? ""] ?? s("to")}`);
+      break;
+    case "mess.member_role":
+      parts.push(`${roleLabel[s("from") ?? ""] ?? s("from")} → ${roleLabel[s("to") ?? ""] ?? s("to")}`);
+      break;
+    case "ticket.status":
+      parts.push(`${ticketStatusText[s("from") ?? ""] ?? s("from")} → ${ticketStatusText[s("to") ?? ""] ?? s("to")}`);
+      break;
+    case "ticket.reply":
+      if (d.closed) parts.push("উত্তর দিয়ে বন্ধ");
+      break;
+    case "report.resolved":
+      if (d.removed_message) parts.push("message মুছে দেওয়া হয়েছে");
+      break;
+    case "broadcast.send":
+    case "broadcast.schedule":
+      parts.push(audienceText[s("target") ?? ""] ?? null);
+      break;
+  }
+  if (r.action === "audit.export") parts.push(`${bnNum(Number(d.rows ?? 0))}টি সারি`);
+  if (s("reason")) parts.push(`কারণ: ${s("reason")}`);
+  if (s("note")) parts.push(`Note: ${s("note")}`);
+  return parts.filter(Boolean).join(" · ");
+}
+
+/** Where the target lives in the panel, if anywhere. */
+export function targetHref(r: AuditRow): string | null {
+  if (!r.target_id) return null;
+  switch (r.target_type) {
+    case "mess":
+      return `/messes/${r.target_id}`;
+    case "user":
+      return `/users?u=${r.target_id}&q=${encodeURIComponent(r.target_label ?? "")}`;
+    case "ticket":
+      return `/tickets/${r.target_id}`;
+    case "conversation":
+      return `/messages?c=${r.target_id}`;
+    case "broadcast":
+      return "/broadcast";
+    case "report":
+      return "/reports?status=all";
+    default:
+      return null;
+  }
+}
+
+/** RPC arguments for a filter from the URL. */
+export function auditArgs(f: AuditFilter) {
+  const date = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+  return {
+    p_admin: f.admin && /^[0-9a-f-]{36}$/i.test(f.admin) ? f.admin : null,
+    p_kind: f.kind && f.kind in auditKinds ? f.kind : null,
+    p_from: date(f.from),
+    p_to: date(f.to),
+    p_q: f.q?.trim() || null,
+  };
+}
