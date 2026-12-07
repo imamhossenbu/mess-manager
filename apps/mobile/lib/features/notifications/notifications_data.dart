@@ -52,6 +52,7 @@ class AppNotification {
   'duty' || 'duty_swap' => (Icons.checklist_rounded, AppColors.amber),
   'poll' => (Icons.how_to_vote_outlined, AppColors.amber),
   'ticket_reply' || 'admin_message' => (Icons.support_agent_rounded, AppColors.shared),
+  'broadcast' => (Icons.campaign_rounded, AppColors.primary),
   _ => (Icons.notifications_none_rounded, AppColors.muted),
 };
 

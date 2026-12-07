@@ -97,3 +97,30 @@ export async function startConversation(manager: string): Promise<ActionResult> 
   revalidatePath("/messages");
   redirect(`/messages?c=${data}`);
 }
+
+// ---------- broadcast ----------
+export type Audience = "all" | "managers" | "messes";
+
+export async function broadcastAudience(target: Audience, messIds: string[]): Promise<number | null> {
+  if (!(await getAdmin())) return null;
+  const sb = await supabase();
+  const { data, error } = await sb.rpc("admin_broadcast_audience", { p_target: target, p_mess_ids: messIds });
+  return error ? null : (data as number);
+}
+
+export async function pickMesses(q: string): Promise<{ id: string; name: string; members: number }[]> {
+  if (!(await getAdmin())) return [];
+  const sb = await supabase();
+  const { data } = await sb.rpc("admin_pick_messes", { p_q: q.trim() || null });
+  return (data ?? []) as { id: string; name: string; members: number }[];
+}
+
+export async function sendBroadcast(title: string, body: string, target: Audience, messIds: string[], scheduledAt: string | null) {
+  return call("admin_send_broadcast",
+    { p_title: title, p_body: body, p_target: target, p_mess_ids: messIds, p_scheduled_at: scheduledAt },
+    ["/broadcast"], scheduledAt ? "সময়মতো পাঠানো হবে" : "পাঠানো হয়েছে");
+}
+
+export async function cancelBroadcast(id: string) {
+  return call("admin_cancel_broadcast", { p_id: id }, ["/broadcast"], "বাতিল করা হয়েছে");
+}
