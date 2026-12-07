@@ -1,0 +1,34 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Flutter / Dart (apps/mobile)
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+*.iml
+**/android/key.properties
+**/android/app/upload-keystore.jks
+**/android/app/google-services.json
+**/ios/Runner/GoogleService-Info.plist
+
+# Node / Next.js (apps/admin)
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/

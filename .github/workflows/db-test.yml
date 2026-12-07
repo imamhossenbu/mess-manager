@@ -1,0 +1,21 @@
+# Runs the database smoke test on every push to main and on pull requests.
+# Needs repo secrets: SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD
+name: db-test
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/**', 'scripts/**']
+  pull_request:
+    paths: ['supabase/**', 'scripts/**']
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    if: ${{ vars.DB_TEST_ENABLED == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Write .env
+        run: |
+          printf 'SUPABASE_PROJECT_REF=%s\nSUPABASE_DB_PASSWORD=%q\n' \
+            "${{ secrets.SUPABASE_PROJECT_REF }}" "${{ secrets.SUPABASE_DB_PASSWORD }}" > .env
+      - run: scripts/db-test.sh

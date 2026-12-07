@@ -1,0 +1,200 @@
+-- Smoke test: runs inside one transaction and rolls back. Nothing is kept.
+--   scripts/db-test.sh
+\set ON_ERROR_STOP 1
+begin;
+
+-- helpers --------------------------------------------------------------
+create function pg_temp.as_user(p uuid) returns void language plpgsql as $$
+begin
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', p, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+end $$;
+create function pg_temp.as_admin_db() returns void language plpgsql as $$
+begin execute 'reset role'; perform set_config('request.jwt.claims', '', true); end $$;
+create function pg_temp.ok(cond boolean, label text) returns void language plpgsql as $$
+begin
+  if cond is distinct from true then raise exception 'FAIL: %', label; end if;
+  raise notice 'ok  %', label;
+end $$;
+-- expect an error whose hint or message matches
+create function pg_temp.fails(sql text, expect text, label text) returns void language plpgsql as $$
+declare h text; m text;
+begin
+  begin
+    execute sql;
+  exception when others then
+    get stacked diagnostics h = pg_exception_hint, m = message_text;
+    if coalesce(h, '') ilike '%' || expect || '%' or m ilike '%' || expect || '%' then
+      raise notice 'ok  % (blocked: %)', label, coalesce(nullif(h, ''), m);
+      return;
+    end if;
+    raise exception 'FAIL: % - wrong error: % / %', label, h, m;
+  end;
+  raise exception 'FAIL: % - expected an error', label;
+end $$;
+grant execute on all functions in schema pg_temp to authenticated;
+
+-- users -----------------------------------------------------------------
+insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at) values
+  ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'rakib@test.local',  '{"full_name":"রাকিব"}',  now(), now()),
+  ('00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'sakib@test.local',  '{"full_name":"সাকিব"}',  now(), now()),
+  ('00000000-0000-0000-0000-00000000000c', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'tanvir@test.local', '{"full_name":"তানভীর"}', now(), now()),
+  ('00000000-0000-0000-0000-00000000000d', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'outsider@test.local', '{"full_name":"বাইরের"}', now(), now());
+
+select pg_temp.ok((select count(*) from public.profiles where id::text like '00000000-0000-0000-0000-00000000000_') = 4, 'profiles auto-created');
+
+-- mess: A creates, B & C join --------------------------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+create temp table ctx as select public.create_mess('বন্ধু মেস', 'মিরপুর', '১') as mess;
+grant select on ctx to authenticated;
+select pg_temp.ok(public.is_mess_manager((select mess from ctx)), 'creator is manager');
+
+select pg_temp.as_admin_db();
+create temp table code as select invite_code from public.messes where id = (select mess from ctx);
+grant select on code to authenticated;
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select public.join_mess((select invite_code from code), '২');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select public.join_mess(lower((select invite_code from code)));
+select pg_temp.fails($$select public.create_mess('আরেকটা')$$, 'ALREADY_IN_MESS', 'one mess per user');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+select pg_temp.fails($$select public.join_mess('XXXXXX')$$, 'INVALID_CODE', 'bad invite code');
+
+-- member cannot write ledger ---------------------------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select pg_temp.fails(format($$insert into public.bazar_entries (mess_id, date, shopper_id, amount) values (%L, '2026-12-05', %L, 500)$$,
+  (select mess from ctx), '00000000-0000-0000-0000-00000000000b'), 'row-level security', 'member cannot add bazar');
+select pg_temp.fails(format($$select public.upsert_meal(%L, %L, '2026-12-05', 1, 1, 1)$$,
+  (select mess from ctx), '00000000-0000-0000-0000-00000000000b'), 'NOT_MANAGER', 'member cannot add meals');
+select pg_temp.ok((select count(*) from public.profiles) = 3, 'member sees only mess-mates');
+
+-- manager writes ---------------------------------------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+insert into public.bazar_entries (mess_id, date, shopper_id, amount, items)
+values ((select mess from ctx), '2026-12-02', '00000000-0000-0000-0000-00000000000b', 900, 'চাল, ডাল'),
+       ((select mess from ctx), '2026-12-03', '00000000-0000-0000-0000-00000000000c', 300, 'মাছ');
+select public.upsert_meal((select mess from ctx), '00000000-0000-0000-0000-00000000000a', '2026-12-02', 1, 1, 1);
+select public.upsert_meal((select mess from ctx), '00000000-0000-0000-0000-00000000000b', '2026-12-02', 1, 1, 1, 1);
+select public.upsert_meal((select mess from ctx), '00000000-0000-0000-0000-00000000000c', '2026-12-02', 0, 1, 1);
+select public.upsert_meal((select mess from ctx), '00000000-0000-0000-0000-00000000000c', '2026-12-02', 0, 1, 0); -- edit: C now 1 meal → total 3+4+1 = 8, rate 1200/8 = 150
+insert into public.deposits (mess_id, user_id, ledger, amount, date) values
+  ((select mess from ctx), '00000000-0000-0000-0000-00000000000a', 'meal', 500, '2026-12-01'),
+  ((select mess from ctx), '00000000-0000-0000-0000-00000000000b', 'meal', 400, '2026-12-01'),
+  ((select mess from ctx), '00000000-0000-0000-0000-00000000000a', 'shared', 1000, '2026-12-01');
+
+-- shared: equal split (1000/3) and custom
+select public.add_shared_expense((select mess from ctx), '2026-12-01', 'বিদ্যুৎ', 1000, 'equal', 'বিদ্যুৎ');
+select public.add_shared_expense((select mess from ctx), '2026-12-01', 'ভাড়া', 6000, 'custom', 'ভাড়া',
+  '[{"user_id":"00000000-0000-0000-0000-00000000000a","amount":3000},{"user_id":"00000000-0000-0000-0000-00000000000b","amount":2000},{"user_id":"00000000-0000-0000-0000-00000000000c","amount":1000}]');
+select pg_temp.fails(format($$select public.add_shared_expense(%L, '2026-12-01', 'ভুল', 500, 'custom', null, '[{"user_id":"00000000-0000-0000-0000-00000000000a","amount":100}]')$$,
+  (select mess from ctx)), 'SHARES_MISMATCH', 'custom split must add up');
+set constraints all immediate;  -- run deferred share checks now
+set constraints all deferred;
+
+select pg_temp.ok((select array_agg(s.amount order by s.amount desc) from public.shared_expense_shares s
+                   join public.shared_expenses e on e.id = s.expense_id where e.title = 'বিদ্যুৎ') = array[333.34, 333.33, 333.33]::numeric[],
+                  'equal split 1000/3 = 333.34 + 333.33 + 333.33');
+
+-- calculations -----------------------------------------------------------
+create temp table m1 as select public.get_or_create_month((select mess from ctx), '2026-12-15') as id;
+grant select on m1 to authenticated;
+select public.set_month_carry((select id from m1), 2000, 500);
+
+select * from public.month_totals((select id from m1));
+select pg_temp.ok((select total_meals = 8 and bazar_total = 1200 and meal_rate = 150
+                          and meal_carry_out = 2000 + 900 - 1200 and shared_carry_out = 500 + 1000 - 7000
+                   from public.month_totals((select id from m1))), 'month totals + carry out');
+
+select full_name, meals, meal_cost, meal_deposit, meal_balance, shared_cost, shared_deposit, shared_balance
+from public.member_balances((select id from m1));
+select pg_temp.ok((select meal_balance = 500 - 450 and shared_balance = 1000 - 3333.34
+                   from public.member_balances((select id from m1)) where full_name = 'রাকিব'), 'রাকিব balance');
+select pg_temp.ok((select sum(meal_cost) = 1200 from public.member_balances((select id from m1))), 'meal costs add up to bazar');
+
+-- next month: carry flows automatically, editing December changes January
+insert into public.bazar_entries (mess_id, date, shopper_id, amount) values ((select mess from ctx), '2027-01-03', '00000000-0000-0000-0000-00000000000a', 100);
+create temp table m2 as select public.get_or_create_month((select mess from ctx), '2027-01-03') as id;
+select pg_temp.ok((select meal_carry_in = 1700 and shared_carry_in = -5500 from public.month_totals((select id from m2))), 'January carry_in = December carry_out');
+update public.bazar_entries set amount = 1000 where items = 'চাল, ডাল';
+select pg_temp.ok((select meal_carry_in = 1600 from public.month_totals((select id from m2))), 'editing December recalculates January');
+
+-- members & roles ----------------------------------------------------------
+select pg_temp.fails($$select public.leave_mess()$$, 'SOLE_MANAGER', 'sole manager cannot leave');
+select pg_temp.fails($$select public.request_account_deletion()$$, 'SOLE_MANAGER', 'sole manager cannot delete account');
+select pg_temp.fails(format($$select public.set_member_role(%L, %L, 'member')$$, (select mess from ctx), '00000000-0000-0000-0000-00000000000a'), 'LAST_MANAGER', 'cannot demote last manager');
+select public.set_member_role((select mess from ctx), '00000000-0000-0000-0000-00000000000b', 'manager');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select pg_temp.ok(public.is_mess_manager((select mess from ctx)), 'promoted member is manager');
+select pg_temp.fails(format($$update public.mess_members set role = 'manager' where mess_id = %L$$, (select mess from ctx)), 'permission denied', 'role column not directly writable');
+
+-- outsider sees nothing --------------------------------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+select pg_temp.ok((select count(*) from public.messes) = 0 and (select count(*) from public.bazar_entries) = 0
+                  and (select count(*) from public.chat_messages) = 0, 'outsider sees no mess data');
+select pg_temp.ok((select count(*) from public.month_totals((select id from m1))) = 0, 'outsider gets no totals');
+
+-- chat, polls, notifications -------------------------------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+insert into public.chat_messages (mess_id, sender_id, body) values ((select mess from ctx), '00000000-0000-0000-0000-00000000000c', '@রাকিব ভাই গেস্ট আসবে');
+insert into public.chat_mentions (message_id, user_id) select id, '00000000-0000-0000-0000-00000000000a' from public.chat_messages where body like '@রাকিব%';
+select pg_temp.fails(format($$insert into public.chat_messages (mess_id, sender_id, type, body) values (%L, %L, 'system', 'fake')$$,
+  (select mess from ctx), '00000000-0000-0000-0000-00000000000c'), 'row-level security', 'members cannot post system messages');
+insert into public.polls (mess_id, created_by, question) values ((select mess from ctx), '00000000-0000-0000-0000-00000000000c', 'শুক্রবার কী রান্না?');
+insert into public.poll_options (poll_id, label, created_by) select id, 'বিরিয়ানি', '00000000-0000-0000-0000-00000000000c' from public.polls;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+insert into public.poll_options (poll_id, label, created_by) select id, 'খিচুড়ি', '00000000-0000-0000-0000-00000000000b' from public.polls;
+insert into public.poll_votes (poll_id, option_id, user_id) select poll_id, id, '00000000-0000-0000-0000-00000000000b' from public.poll_options where label = 'বিরিয়ানি';
+insert into public.poll_votes (poll_id, option_id, user_id) select poll_id, id, '00000000-0000-0000-0000-00000000000b' from public.poll_options where label = 'খিচুড়ি';
+select pg_temp.ok((select count(*) from public.poll_votes where user_id = '00000000-0000-0000-0000-00000000000b') = 1, 'single-choice poll keeps one vote');
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select pg_temp.ok((select count(*) from public.notifications where type = 'mention') = 1, 'mention notification');
+select pg_temp.ok((select count(*) from public.notifications where type = 'bazar') = 0, 'own bazar: no self notification');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.ok((select count(*) from public.notifications where type = 'bazar') = 3, 'members notified about bazar');
+select type, title, body from public.notifications order by created_at limit 3;
+
+-- report, ticket, admin chat ----------------------------------------------
+select public.report_content('message', (select id from public.chat_messages where body like '@রাকিব%'), 'abuse');
+select public.open_ticket('app', 'PDF সমস্যা', 'লেখা ভেঙে যাচ্ছে', null, '1.0.0', 'Android 14');
+select pg_temp.fails($$select public.my_admin_conversation()$$, 'NOT_MANAGER', 'members cannot message admin');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+create temp table conv as select public.my_admin_conversation() as id;  -- app: call the RPC first, then insert
+insert into public.admin_messages (conversation_id, sender_id, body) values ((select id from conv), '00000000-0000-0000-0000-00000000000a', 'একটা প্রশ্ন ছিল');
+select pg_temp.ok((select unread_for_admin = 1 from public.admin_conversations), 'admin conversation unread count');
+select pg_temp.ok((select count(*) from public.reports) = 0, 'other users cannot see a report');
+
+-- admin permissions --------------------------------------------------------
+select pg_temp.as_admin_db();
+insert into public.admins (user_id, role_id) select '00000000-0000-0000-0000-00000000000d', id from public.admin_roles where name = 'Support';
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+select pg_temp.ok((select count(*) from public.messes) = 1, 'support admin can view messes');
+select pg_temp.ok((select count(*) from public.support_tickets) = 1 and (select count(*) from public.reports) = 1, 'support admin sees tickets + reports');
+insert into public.ticket_messages (ticket_id, sender_id, is_admin, body) select id, '00000000-0000-0000-0000-00000000000d', true, 'ঠিক করা হয়েছে' from public.support_tickets;
+select pg_temp.ok((select status = 'answered' from public.support_tickets), 'admin reply marks ticket answered');
+update public.app_config set maintenance = true;   -- RLS: silently 0 rows
+select pg_temp.ok((select maintenance = false from public.app_config), 'app config unchanged');
+update public.admin_roles set permissions = '{}' where name = 'Support';
+select pg_temp.ok((select cardinality(permissions) = 4 from public.admin_roles where name = 'Support'), 'support cannot edit roles');
+
+select pg_temp.as_admin_db();
+select pg_temp.fails($$update public.admin_roles set name = 'X' where is_locked$$, 'ROLE_LOCKED', 'Super Admin role is locked');
+
+-- anon ----------------------------------------------------------------------
+set local role anon;
+select pg_temp.ok((select count(*) from public.app_config) = 1, 'anon can read app_config');
+reset role;
+
+-- account purge -------------------------------------------------------------
+insert into public.deletion_requests (user_id, purge_after) values ('00000000-0000-0000-0000-00000000000c', now() - interval '1 day');
+select pg_temp.ok(public.purge_due_accounts() = 1, 'purge ran');
+select pg_temp.ok((select full_name = 'সাবেক সদস্য' from public.profiles where id = '00000000-0000-0000-0000-00000000000c'), 'purged profile anonymised');
+select pg_temp.ok(not exists (select 1 from auth.users where id = '00000000-0000-0000-0000-00000000000c'), 'auth user deleted');
+select pg_temp.ok((select meal_cost > 0 from public.member_balances((select id from m1)) where user_id = '00000000-0000-0000-0000-00000000000c'), 'former member still in December accounts');
+
+select pg_temp.ok((select count(*) > 0 from public.activity_log), 'activity log written');
+
+\echo ALL SMOKE TESTS PASSED
+rollback;
