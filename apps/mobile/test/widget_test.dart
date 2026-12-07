@@ -5,6 +5,9 @@ import 'package:mess_manager/features/balance/balance_data.dart';
 import 'package:mess_manager/features/balance/my_balance_screen.dart' show balanceTone, shareBasis;
 import 'package:mess_manager/features/bazar/add_bazar_screen.dart' show bnFullDate;
 import 'package:mess_manager/features/bazar/bazar_data.dart';
+import 'package:mess_manager/features/chat/chat_data.dart';
+import 'package:mess_manager/features/chat/chat_bubble.dart' show splitMessageText, voiceLength;
+import 'package:mess_manager/features/chat/chat_screen.dart' show messInitials, bnPossessiveName, chatListItems, ChatDayItem, ChatUnreadItem;
 import 'package:mess_manager/features/deposit/deposit_data.dart';
 import 'package:mess_manager/features/deposit/deposit_screen.dart' show depositMeta;
 import 'package:mess_manager/features/duty/duty_data.dart' show stepLabel, turnLabel;
@@ -606,6 +609,123 @@ void main() {
       expect(initialOfName('রাকিব'), 'রা');
       expect(initialOfName('sakib'), 'S');
       expect(initialOfName(''), '?');
+    });
+  });
+
+  group('chat', () {
+    final names = {'u1': 'সাকিব রহমান', 'u2': 'সাকিব', 'u3': 'তানভীর'};
+
+    test('mentions match full names, longest first', () {
+      final r = findMentions('@সাকিব রহমান ভাই, @তানভীর কই?', names);
+      expect(r.users, unorderedEquals(['u1', 'u3']));
+      expect(r.all, isFalse);
+      expect(findMentions('@সবাই আজ মিটিং', names).all, isTrue);
+      expect(findMentions('email@test.com', names).users, isEmpty);
+    });
+
+    test('mention query only after @ at a word start', () {
+      expect(mentionQuery('হাই @সা', 7), 'সা');
+      expect(mentionQuery('@', 1), '');
+      expect(mentionQuery('mail@x', 6), isNull);
+      expect(mentionQuery('হাই', 3), isNull);
+    });
+
+    test('ticks: seen only when every other member looked', () {
+      final m = ChatMsg(
+        id: '1',
+        senderId: 'me',
+        type: 'text',
+        body: 'hi',
+        mediaPath: null,
+        replyTo: null,
+        mentionAll: false,
+        deleted: false,
+        at: DateTime(2026, 12, 7, 10),
+      );
+      final later = DateTime(2026, 12, 7, 11);
+      final earlier = DateTime(2026, 12, 7, 9);
+      expect(tickFor(m, 'me', ['me', 'a', 'b'], {}), Tick.sent);
+      expect(
+        tickFor(m, 'me', ['me', 'a', 'b'], {
+          'a': (delivered: later, seen: later),
+          'b': (delivered: later, seen: earlier),
+        }),
+        Tick.delivered,
+      );
+      expect(
+        tickFor(m, 'me', ['me', 'a', 'b'], {
+          'a': (delivered: later, seen: later),
+          'b': (delivered: later, seen: later),
+        }),
+        Tick.seen,
+      );
+    });
+
+    test('labels', () {
+      final today = DateTime(2026, 12, 7, 15);
+      expect(chatDayLabel(DateTime(2026, 12, 7, 1), today), 'আজ');
+      expect(chatDayLabel(DateTime(2026, 12, 6, 23), today), 'গতকাল');
+      expect(chatDayLabel(DateTime(2026, 12, 2), today), '২ ডিসেম্বর');
+      expect(chatClock(DateTime(2026, 1, 1, 22, 5)), '১০:০৫');
+      expect(chatClock(DateTime(2026, 1, 1, 0, 30)), '১২:৩০');
+      expect(messInitials('সবুজ ছায়া মেস'), 'সছ');
+      expect(bnPossessiveName('তানভীর'), 'তানভীরের');
+      expect(bnPossessiveName('রাকিব'), 'রাকিবের');
+      expect(bnPossessiveName('নাঈমা'), 'নাঈমার');
+    });
+
+    test('text splits into mentions and links', () {
+      final parts = splitMessageText('হাই @সাকিব রহমান দেখো https://x.com/a ok', names.values);
+      expect(parts.map((p) => p.kind).toList(), ['plain', 'mention', 'plain', 'link', 'plain']);
+      expect(parts[1].text, '@সাকিব রহমান');
+      expect(parts[3].text, 'https://x.com/a');
+      expect(voiceLength(78), '১:১৮');
+    });
+
+    test('list items: day labels and one unread line', () {
+      ChatMsg msg(String id, String from, DateTime at) => ChatMsg(
+        id: id,
+        senderId: from,
+        type: 'text',
+        body: id,
+        mediaPath: null,
+        replyTo: null,
+        mentionAll: false,
+        deleted: false,
+        at: at,
+      );
+      final list = [
+        msg('a', 'x', DateTime(2026, 12, 6, 10)),
+        msg('b', 'me', DateTime(2026, 12, 7, 9)),
+        msg('c', 'x', DateTime(2026, 12, 7, 10)),
+        msg('d', 'y', DateTime(2026, 12, 7, 11)),
+      ];
+      final items = chatListItems(list, 'me', DateTime(2026, 12, 7, 9, 30), DateTime(2026, 12, 7, 12));
+      String tag(Object o) => switch (o) {
+        ChatMsg m => m.id,
+        ChatDayItem d => d.label,
+        ChatUnreadItem u => 'unread${u.count}',
+        _ => '?',
+      };
+      // reversed list: newest first, labels sit after (= above) what they head
+      expect(items.map(tag).toList(), ['d', 'c', 'unread2', 'b', 'আজ', 'a', 'গতকাল']);
+    });
+
+    test('edit window is 15 minutes, own text only', () {
+      final m = ChatMsg(
+        id: '1',
+        senderId: 'me',
+        type: 'text',
+        body: 'x',
+        mediaPath: null,
+        replyTo: null,
+        mentionAll: false,
+        deleted: false,
+        at: DateTime(2026, 12, 7, 10),
+      );
+      expect(m.canEdit('me', DateTime(2026, 12, 7, 10, 14)), isTrue);
+      expect(m.canEdit('me', DateTime(2026, 12, 7, 10, 16)), isFalse);
+      expect(m.canEdit('other', DateTime(2026, 12, 7, 10, 1)), isFalse);
     });
   });
 }

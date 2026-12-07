@@ -8,6 +8,8 @@ import '../../core/theme.dart';
 import '../../widgets/common.dart';
 import '../session/session_controller.dart';
 import '../activity/activity_screen.dart';
+import '../chat/chat_data.dart' show chatProvider;
+import '../chat/chat_screen.dart';
 import '../bazar/add_bazar_screen.dart';
 import '../bazar/bazar_screen.dart';
 import '../balance/my_balance_screen.dart';
@@ -50,7 +52,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ? const MealEntryScreen()
           : const MealMonthScreen(),
       const BazarScreen(),
-      const _ComingSoon('চ্যাট'),
+      ChatTab(active: _tab == 3),
       const _MoreTab(),
     ];
     return PopScope(
@@ -63,16 +65,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           bottom: false,
           child: IndexedStack(index: _tab, children: tabs),
         ),
-        bottomNavigationBar: _BottomNav(index: _tab, onTap: _go),
+        bottomNavigationBar: _BottomNav(
+          index: _tab,
+          onTap: _go,
+          chatUnread: _tab == 3 ? 0 : ref.watch(chatProvider).unread,
+        ),
       ),
     );
   }
 }
 
 class _BottomNav extends StatelessWidget {
-  const _BottomNav({required this.index, required this.onTap});
+  const _BottomNav({
+    required this.index,
+    required this.onTap,
+    this.chatUnread = 0,
+  });
   final int index;
   final ValueChanged<int> onTap;
+  final int chatUnread;
 
   static const _items = [
     (Icons.home_outlined, Icons.home_rounded, 'হোম'),
@@ -104,12 +115,19 @@ class _BottomNav extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          i == index ? _items[i].$2 : _items[i].$1,
-                          size: 24,
-                          color: i == index
-                              ? AppColors.primary
-                              : AppColors.muted,
+                        Badge(
+                          isLabelVisible: i == 3 && chatUnread > 0,
+                          label: Text(
+                            chatUnread > 99 ? '৯৯+' : bnDigits(chatUnread),
+                          ),
+                          backgroundColor: AppColors.due,
+                          child: Icon(
+                            i == index ? _items[i].$2 : _items[i].$1,
+                            size: 24,
+                            color: i == index
+                                ? AppColors.primary
+                                : AppColors.muted,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -1303,30 +1321,6 @@ class _InviteCard extends StatelessWidget {
 }
 
 // ------------------------------------------------------------------ other tabs
-class _ComingSoon extends StatelessWidget {
-  const _ComingSoon(this.title);
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.fromLTRB(18, 20, 18, 24),
-    children: [
-      Text(
-        title,
-        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-      ),
-      const SizedBox(height: 120),
-      const Icon(Icons.construction_rounded, size: 40, color: AppColors.muted),
-      const SizedBox(height: 12),
-      const Text(
-        'এই screen পরের ধাপে আসছে',
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 15, color: AppColors.muted),
-      ),
-    ],
-  );
-}
-
 class _MoreTab extends ConsumerWidget {
   const _MoreTab();
 

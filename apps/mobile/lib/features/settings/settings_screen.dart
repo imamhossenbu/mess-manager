@@ -272,7 +272,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       icon: Icons.delete_outline_rounded,
                       label: 'Account মুছে ফেলুন',
                       color: AppColors.danger,
-                      onTap: () => _open(DeleteAccountScreen(soleManager: m.isManager && d.managers <= 1)),
+                      onTap: () =>
+                          _open(DeleteAccountScreen(soleManager: m.isManager && d.managers <= 1 && d.members > 1)),
                     ),
                   ],
                 ),
