@@ -780,4 +780,19 @@ void main() {
       expect(n.markedRead().read, isTrue);
     });
   });
+
+  group('app config', () {
+    test('feature switches default to on; only an explicit false turns one off', () {
+      final c = AppConfig.fromJson({
+        'latest_version': '1.1.0',
+        'min_version': '1.0.0',
+        'maintenance': false,
+        'feature_flags': {'poll': false, 'chat': true},
+      });
+      expect(c.feature('poll'), isFalse);
+      expect(c.feature('chat'), isTrue);
+      expect(c.feature('duty'), isTrue); // not set
+      expect(AppConfig.fromJson({}).feature('pdf'), isTrue);
+    });
+  });
 }

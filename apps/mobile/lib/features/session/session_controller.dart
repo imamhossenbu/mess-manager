@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -98,6 +99,7 @@ class SessionController extends ChangeNotifier {
   DateTime? _keepDeletionUntil;
 
   StreamSubscription<AuthState>? _authSub;
+  AppLifecycleListener? _lifecycle;
   String? _lastUserId;
 
   Session? get session => client.auth.currentSession;
@@ -109,6 +111,8 @@ class SessionController extends ChangeNotifier {
     } catch (_) {}
     await loadConfig();
     _authSub = client.auth.onAuthStateChange.listen(_onAuth);
+    // maintenance / force update / feature switches set from the admin panel
+    _lifecycle = AppLifecycleListener(onResume: loadConfig);
   }
 
   Future<void> loadConfig() async {
@@ -204,6 +208,7 @@ class SessionController extends ChangeNotifier {
   @override
   void dispose() {
     _authSub?.cancel();
+    _lifecycle?.dispose();
     super.dispose();
   }
 }

@@ -47,6 +47,9 @@ const actionLabel: Record<string, string> = {
   "broadcast.send": "Notification পাঠিয়েছেন",
   "broadcast.schedule": "Notification schedule করেছেন",
   "broadcast.cancel": "Schedule করা notification বাতিল করেছেন",
+  "app.config": "App setting বদলেছেন",
+  "app.maintenance_on": "Maintenance চালু করেছেন",
+  "app.maintenance_off": "Maintenance বন্ধ করেছেন",
   "audit.export": "Activity log download করেছেন",
 };
 
@@ -80,6 +83,13 @@ export function describeDetail(r: AuditRow): string {
     case "broadcast.schedule":
       parts.push(audienceText[s("target") ?? ""] ?? null);
       break;
+  }
+  if (r.action.startsWith("app.")) {
+    for (const [k, v] of Object.entries(d)) {
+      if (Array.isArray(v)) parts.push(`${k.replace("flag:", "")}: ${String(v[0])} → ${String(v[1])}`);
+      else if (k === "links") parts.push("link / email");
+      else if (k === "maintenance_text") parts.push("maintenance-এর লেখা বা সময়");
+    }
   }
   if (r.action === "audit.export") parts.push(`${bnNum(Number(d.rows ?? 0))}টি সারি`);
   if (s("reason")) parts.push(`কারণ: ${s("reason")}`);

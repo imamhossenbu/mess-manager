@@ -136,6 +136,7 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
       if (prev?.isLoading == false && next.isLoading) _load();
     });
     final isManager = ref.watch(sessionProvider).membership!.isManager;
+    final exportOn = ref.watch(sessionProvider).config?.feature('pdf') ?? true;
     final today = todayBd();
     final isCurrent = _month == DateTime(today.year, today.month);
     final d = _data;
@@ -200,10 +201,11 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: d == null || !d.exists
+      bottomNavigationBar: d == null || !d.exists || (!exportOn && !isManager)
           ? null
           : _BottomBar(
               busy: _busy,
+              export: exportOn,
               onPdf: () => _export(d, pdf: true),
               onShare: () => _export(d, pdf: false),
               closeLabel: !isManager
@@ -519,13 +521,14 @@ class MemberTable extends StatelessWidget {
 class _BottomBar extends StatelessWidget {
   const _BottomBar({
     required this.busy,
+    this.export = true,
     required this.onPdf,
     required this.onShare,
     required this.closeLabel,
     required this.closed,
     required this.onClose,
   });
-  final bool busy, closed;
+  final bool busy, closed, export;
   final VoidCallback onPdf, onShare, onClose;
   final String? closeLabel; // null for members
 
@@ -543,6 +546,7 @@ class _BottomBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (export)
               Row(
                 children: [
                   Expanded(
@@ -563,7 +567,7 @@ class _BottomBar extends StatelessWidget {
                 ],
               ),
               if (closeLabel != null) ...[
-                const SizedBox(height: 10),
+                if (export) const SizedBox(height: 10),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
                     backgroundColor: closed ? Colors.white : AppColors.ink,

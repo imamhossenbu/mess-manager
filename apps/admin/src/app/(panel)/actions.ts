@@ -124,3 +124,32 @@ export async function sendBroadcast(title: string, body: string, target: Audienc
 export async function cancelBroadcast(id: string) {
   return call("admin_cancel_broadcast", { p_id: id }, ["/broadcast"], "বাতিল করা হয়েছে");
 }
+
+// ---------- app control ----------
+export type AppConfigInput = {
+  latest_version: string;
+  min_version: string;
+  soft_update: boolean;
+  maintenance: boolean;
+  maintenance_message: string;
+  maintenance_until: string | null;
+  feature_flags: Record<string, boolean>;
+  privacy_url: string;
+  terms_url: string;
+  support_email: string;
+};
+
+export async function saveAppConfig(c: AppConfigInput) {
+  return call("admin_update_app_config", {
+    p_latest_version: c.latest_version.trim(),
+    p_min_version: c.min_version.trim(),
+    p_soft_update: c.soft_update,
+    p_maintenance: c.maintenance,
+    p_maintenance_message: c.maintenance_message,
+    p_maintenance_until: c.maintenance_until,
+    p_feature_flags: c.feature_flags,
+    p_privacy_url: c.privacy_url,
+    p_terms_url: c.terms_url,
+    p_support_email: c.support_email,
+  }, ["/app-control"], "Save হয়েছে। App খোলা বা সামনে আনার সময় নতুন setting পাবে।");
+}

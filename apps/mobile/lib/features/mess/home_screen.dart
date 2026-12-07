@@ -60,7 +60,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _push.pendingTap.addListener(_onPushTap);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _push.register(ref.read(sessionProvider).appVersion);
+      final s = ref.read(sessionProvider);
+      if (s.config?.feature('push') ?? true) _push.register(s.appVersion);
       _onPushTap();
     });
   }
@@ -91,7 +92,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ? const MealEntryScreen()
           : const MealMonthScreen(),
       const BazarScreen(),
-      ChatTab(active: _tab == 3),
+      if (ref.watch(sessionProvider).config?.feature('chat') ?? true)
+        ChatTab(active: _tab == 3)
+      else
+        const _FeatureOff(title: 'চ্যাট এখন বন্ধ'),
       const _MoreTab(),
     ];
     return PopScope(
@@ -107,7 +111,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         bottomNavigationBar: _BottomNav(
           index: _tab,
           onTap: _go,
-          chatUnread: _tab == 3 ? 0 : ref.watch(chatProvider).unread,
+          chatUnread: _tab == 3 || !(ref.watch(sessionProvider).config?.feature('chat') ?? true)
+              ? 0
+              : ref.watch(chatProvider).unread,
         ),
       ),
     );
@@ -253,7 +259,7 @@ class _HomeTab extends ConsumerWidget {
             ],
             data: (d) => m.isManager
                 ? _managerHome(context, d, m.inviteCode)
-                : _memberHome(context, d, name),
+                : _memberHome(context, d, name, s.config),
           ),
         ],
       ),
@@ -424,7 +430,7 @@ class _HomeTab extends ConsumerWidget {
   }
 
   // ---- member
-  List<Widget> _memberHome(BuildContext context, HomeData d, String name) {
+  List<Widget> _memberHome(BuildContext context, HomeData d, String name, AppConfig? cfg) {
     final duty = d.myNextDuty, bazar = d.myNextBazar;
     return [
       _WhiteBox(
@@ -491,7 +497,7 @@ class _HomeTab extends ConsumerWidget {
           ],
         ),
       ),
-      if (d.menu != null) ...[
+      if (d.menu != null && (cfg?.feature('weekly_menu') ?? true)) ...[
         const SizedBox(height: 14),
         _Panel(
           title: 'আজকের menu',
@@ -534,6 +540,7 @@ class _HomeTab extends ConsumerWidget {
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (cfg?.feature('duty') ?? true) ...[
           Expanded(
             child: _InfoTile(
               caption: 'আমার পরের duty',
@@ -545,6 +552,7 @@ class _HomeTab extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 10),
+          ],
           Expanded(
             child: _InfoTile(
               caption: 'আমার বাজারের পালা',
@@ -1432,6 +1440,7 @@ class _MoreTab extends ConsumerWidget {
         hint: 'মেসের ঘোষণা আর নিয়ম',
         onTap: () => open(const NoticesScreen()),
       ),
+      if (s.config?.feature('duty') ?? true)
       (
         icon: Icons.checklist_rounded,
         color: AppColors.amber,
@@ -1439,6 +1448,7 @@ class _MoreTab extends ConsumerWidget {
         hint: 'বাজার, রান্না, পরিষ্কারের পালা',
         onTap: () => open(const DutyScreen()),
       ),
+      if (s.config?.feature('weekly_menu') ?? true)
       (
         icon: Icons.restaurant_menu_rounded,
         color: AppColors.amber,
@@ -1446,6 +1456,7 @@ class _MoreTab extends ConsumerWidget {
         hint: 'কোন দিন কী রান্না হবে',
         onTap: () => open(const MenuScreen()),
       ),
+      if (s.config?.feature('poll') ?? true)
       (
         icon: Icons.how_to_vote_outlined,
         color: AppColors.amber,
@@ -1649,5 +1660,32 @@ class _MoreGroup extends StatelessWidget {
         ),
       ),
     ],
+  );
+}
+
+/// Shown in place of a feature the admin team has switched off.
+class _FeatureOff extends StatelessWidget {
+  const _FeatureOff({required this.title});
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.pause_circle_outline_rounded, size: 56, color: AppColors.muted),
+          const SizedBox(height: 12),
+          Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          const Text(
+            'কিছু সময়ের জন্য বন্ধ রাখা হয়েছে। শীঘ্রই আবার চালু হবে।',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: AppColors.muted),
+          ),
+        ],
+      ),
+    ),
   );
 }
