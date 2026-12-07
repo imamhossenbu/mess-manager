@@ -9,6 +9,7 @@ import '../members/members_screen.dart';
 import '../menu/menu_data.dart' show setMenuFlags;
 import '../menu/menu_screen.dart';
 import '../mess/home_data.dart' show homeDataProvider;
+import '../notifications/notifications_screen.dart' show NotificationPrefsScreen;
 import '../session/session_controller.dart';
 import '../summary/month_summary_screen.dart';
 import 'account_screens.dart';
@@ -238,6 +239,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               _Box(
                 child: Column(
                   children: [
+                    _Link(
+                      icon: Icons.notifications_none_rounded,
+                      label: 'Notification',
+                      onTap: () => _open(const NotificationPrefsScreen()),
+                    ),
+                    const Divider(height: 1, color: _lineSoft),
                     _Link(
                       icon: Icons.lock_outline_rounded,
                       label: 'Password বদলান',

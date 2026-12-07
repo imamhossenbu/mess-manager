@@ -17,6 +17,12 @@ import 'package:mess_manager/features/members/members_data.dart';
 import 'package:mess_manager/features/members/members_screen.dart' show memberSub;
 import 'package:mess_manager/features/notices/notice_create_screen.dart' show showUntil;
 import 'package:mess_manager/features/notices/notices_data.dart';
+import 'package:mess_manager/features/notifications/notifications_data.dart';
+import 'package:mess_manager/features/notifications/notifications_screen.dart' show notificationTab, notificationPage;
+import 'package:mess_manager/features/deposit/deposit_screen.dart' show DepositScreen;
+import 'package:mess_manager/features/duty/duty_screen.dart' show DutyScreen;
+import 'package:mess_manager/features/notices/notices_screen.dart' show NoticesScreen;
+import 'package:mess_manager/features/shared/shared_screen.dart' show SharedScreen;
 import 'package:mess_manager/features/menu/menu_data.dart';
 import 'package:mess_manager/features/menu/menu_edit_screen.dart' show splitMenuItems;
 import 'package:mess_manager/features/mess/home_data.dart';
@@ -726,6 +732,44 @@ void main() {
       expect(m.canEdit('me', DateTime(2026, 12, 7, 10, 14)), isTrue);
       expect(m.canEdit('me', DateTime(2026, 12, 7, 10, 16)), isFalse);
       expect(m.canEdit('other', DateTime(2026, 12, 7, 10, 1)), isFalse);
+    });
+  });
+
+  group('notifications', () {
+    test('a notification opens the right tab or screen', () {
+      expect(notificationTab('chat', {}), 3);
+      expect(notificationTab('mention', {}), 3);
+      expect(notificationTab('bazar', {}), 2);
+      expect(notificationTab('objection', {'entry_type': 'meal'}), 1);
+      expect(notificationTab('objection', {'entry_type': 'bazar'}), 2);
+      expect(notificationTab('notice', {}), isNull);
+      expect(notificationPage('notice', {}), isA<NoticesScreen>());
+      expect(notificationPage('deposit', {}), isA<DepositScreen>());
+      expect(notificationPage('duty', {}), isA<DutyScreen>());
+      expect(notificationPage('duty_swap', {}), isA<DutyScreen>());
+      expect(notificationPage('objection', {'entry_type': 'shared_expense'}), isA<SharedScreen>());
+      expect(notificationPage('ticket_reply', {}), isNull);
+    });
+
+    test('push categories match the database check and hide manager-only rows', () {
+      expect(pushCategories.map((c) => c.key).toSet(),
+          {'chat', 'mention', 'notice', 'bazar', 'deposit', 'objection', 'duty', 'poll'});
+      expect(pushCategories.where((c) => c.managerOnly).map((c) => c.key), ['objection']);
+    });
+
+    test('rows parse data values as strings and mark read', () {
+      final n = AppNotification.fromRow({
+        'id': 'n1',
+        'type': 'deposit',
+        'title': 'Meal-এর খাতায় ৳৫০০ জমা হয়েছে',
+        'body': null,
+        'data': {'deposit_id': 'd1', 'amount': 500},
+        'created_at': '2026-12-07T05:00:00Z',
+        'read_at': null,
+      });
+      expect(n.read, isFalse);
+      expect(n.data['amount'], '500');
+      expect(n.markedRead().read, isTrue);
     });
   });
 }

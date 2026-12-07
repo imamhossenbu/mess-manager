@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/env.dart';
 import 'core/theme.dart';
 import 'features/gate/gate_screens.dart';
+import 'features/notifications/push_service.dart';
 import 'features/session/session_controller.dart';
 import 'router.dart';
 
@@ -15,12 +16,18 @@ Future<void> main() async {
     runApp(const MissingConfigApp());
     return;
   }
-  await Supabase.initialize(url: Env.supabaseUrl, publishableKey: Env.supabaseKey);
+  await Supabase.initialize(
+    url: Env.supabaseUrl,
+    publishableKey: Env.supabaseKey,
+  );
+  await PushService.instance.init(Supabase.instance.client);
   final session = SessionController(Supabase.instance.client);
-  runApp(ProviderScope(
-    overrides: [sessionProvider.overrideWithValue(session)],
-    child: MessManagerApp(session: session),
-  ));
+  runApp(
+    ProviderScope(
+      overrides: [sessionProvider.overrideWithValue(session)],
+      child: MessManagerApp(session: session),
+    ),
+  );
 }
 
 class MessManagerApp extends StatefulWidget {
@@ -36,12 +43,12 @@ class _MessManagerAppState extends State<MessManagerApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-        title: 'মেস ম্যানেজার',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        routerConfig: _router,
-        locale: const Locale('bn'),
-        supportedLocales: const [Locale('bn'), Locale('en')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      );
+    title: 'মেস ম্যানেজার',
+    debugShowCheckedModeBanner: false,
+    theme: buildTheme(),
+    routerConfig: _router,
+    locale: const Locale('bn'),
+    supportedLocales: const [Locale('bn'), Locale('en')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
+  );
 }

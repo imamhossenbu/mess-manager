@@ -24,6 +24,9 @@ import '../meals/meal_entry_screen.dart';
 import '../meals/meal_month_screen.dart';
 import '../members/members_screen.dart';
 import '../notices/notices_screen.dart';
+import '../notifications/notifications_data.dart';
+import '../notifications/notifications_screen.dart';
+import '../notifications/push_service.dart';
 import '../settings/settings_screen.dart';
 import 'home_data.dart';
 
@@ -41,8 +44,44 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _tab = 0;
+  final _push = PushService.instance;
 
-  void _go(int i) => setState(() => _tab = i);
+  void _go(int i) {
+    setState(() => _tab = i);
+    if (i == 3) {
+      // opening the chat answers its mentions
+      ref.read(notificationsProvider).markReadWhere((n) => n.type == 'mention');
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _push.pendingTap.addListener(_onPushTap);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _push.register(ref.read(sessionProvider).appVersion);
+      _onPushTap();
+    });
+  }
+
+  @override
+  void dispose() {
+    _push.pendingTap.removeListener(_onPushTap);
+    super.dispose();
+  }
+
+  /// A tapped phone notification: mark it read and open what it is about.
+  void _onPushTap() {
+    final tap = _push.pendingTap.value;
+    if (tap == null || !mounted) return;
+    _push.pendingTap.value = null;
+    final id = tap['notification_id'];
+    if (id != null) {
+      ref.read(notificationsProvider).markReadWhere((n) => n.id == id);
+    }
+    openNotificationTarget(context, tap['type'] ?? '', tap, _go);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -180,8 +219,12 @@ class _HomeTab extends ConsumerWidget {
             title: m.messName,
             initial: _initial(name),
             avatarColor: m.isManager ? AppColors.primary : AppColors.shared,
-            showBell: m.isManager,
-            hasUnread: data.value?.hasUnread ?? false,
+            unread: ref.watch(notificationsProvider).unread,
+            onBell: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => NotificationsScreen(onOpenTab: onOpenTab),
+              ),
+            ),
             onAvatar: () => onOpenTab(4),
           ),
           const SizedBox(height: 16),
@@ -535,9 +578,6 @@ void _openSummary(BuildContext context) =>
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const MonthSummaryScreen()));
 
-void _soon(BuildContext context) =>
-    showSnack(context, 'এই screen পরের ধাপে আসছে', kind: ToastKind.info);
-
 // ------------------------------------------------------------------ pieces
 class _Header extends StatelessWidget {
   const _Header({
@@ -545,14 +585,14 @@ class _Header extends StatelessWidget {
     required this.title,
     required this.initial,
     required this.avatarColor,
-    required this.showBell,
-    required this.hasUnread,
+    required this.unread,
+    required this.onBell,
     required this.onAvatar,
   });
   final String subtitle, title, initial;
   final Color avatarColor;
-  final bool showBell, hasUnread;
-  final VoidCallback onAvatar;
+  final int unread;
+  final VoidCallback onBell, onAvatar;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -578,13 +618,15 @@ class _Header extends StatelessWidget {
           ],
         ),
       ),
-      if (showBell) ...[
+      ...[
         Semantics(
-          label: 'Notification',
+          label: unread > 0
+              ? 'Notification, ${bnDigits(unread)}টি না পড়া'
+              : 'Notification',
           button: true,
           child: InkWell(
             customBorder: const CircleBorder(),
-            onTap: () => _soon(context),
+            onTap: onBell,
             child: Container(
               width: 44,
               height: 44,
@@ -601,17 +643,28 @@ class _Header extends StatelessWidget {
                     size: 22,
                     color: AppColors.ink,
                   ),
-                  if (hasUnread)
+                  if (unread > 0)
                     Positioned(
-                      top: 10,
-                      right: 11,
+                      top: 4,
+                      right: 2,
                       child: Container(
-                        width: 10,
-                        height: 10,
+                        constraints: const BoxConstraints(minWidth: 19),
+                        height: 19,
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: AppColors.due,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
+                        child: Text(
+                          unread > 99 ? '৯৯+' : bnDigits(unread),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            height: 1.1,
+                          ),
                         ),
                       ),
                     ),

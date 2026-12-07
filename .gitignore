@@ -32,3 +32,7 @@ next-env.d.ts
 # Supabase CLI
 supabase/.temp/
 supabase/.branches/
+
+# Firebase service account keys (server secret)
+*firebase-adminsdk*.json
+service-account*.json

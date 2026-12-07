@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/bn.dart';
 import '../../core/errors.dart';
+import '../notifications/push_service.dart';
 
 enum GateStatus { loading, ok, maintenance, forceUpdate }
 
@@ -32,16 +33,16 @@ class AppConfig {
   bool feature(String key) => flags[key] != false;
 
   factory AppConfig.fromJson(Map<String, dynamic> j) => AppConfig(
-        latestVersion: j['latest_version'] as String? ?? '1.0.0',
-        minVersion: j['min_version'] as String? ?? '1.0.0',
-        softUpdate: j['soft_update'] as bool? ?? true,
-        maintenance: j['maintenance'] as bool? ?? false,
-        maintenanceMessage: j['maintenance_message'] as String?,
-        maintenanceUntil: j['maintenance_until'] == null
-            ? null
-            : DateTime.tryParse(j['maintenance_until'] as String)?.toLocal(),
-        flags: (j['feature_flags'] as Map?)?.cast<String, dynamic>() ?? const {},
-      );
+    latestVersion: j['latest_version'] as String? ?? '1.0.0',
+    minVersion: j['min_version'] as String? ?? '1.0.0',
+    softUpdate: j['soft_update'] as bool? ?? true,
+    maintenance: j['maintenance'] as bool? ?? false,
+    maintenanceMessage: j['maintenance_message'] as String?,
+    maintenanceUntil: j['maintenance_until'] == null
+        ? null
+        : DateTime.tryParse(j['maintenance_until'] as String)?.toLocal(),
+    flags: (j['feature_flags'] as Map?)?.cast<String, dynamic>() ?? const {},
+  );
 }
 
 class Membership {
@@ -187,6 +188,7 @@ class SessionController extends ChangeNotifier {
   bool get _keepingDeletion => _keepDeletionUntil?.isAfter(DateTime.now()) ?? false;
 
   Future<void> signOut() async {
+    await PushService.instance.unregister();
     await client.auth.signOut();
   }
 
