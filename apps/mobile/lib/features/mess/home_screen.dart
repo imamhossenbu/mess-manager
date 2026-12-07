@@ -13,6 +13,7 @@ import '../balance/my_balance_screen.dart';
 import '../deposit/deposit_data.dart' show Ledger;
 import '../duty/duty_screen.dart';
 import '../deposit/deposit_screen.dart';
+import '../polls/polls_screen.dart';
 import '../shared/shared_screen.dart';
 import '../summary/month_summary_screen.dart';
 import '../meals/meal_entry_screen.dart';
@@ -1455,6 +1456,18 @@ class _MoreTab extends ConsumerWidget {
                   onTap: () => Navigator.of(
                     context,
                   ).push(MaterialPageRoute(builder: (_) => const DutyScreen())),
+                ),
+                const Divider(height: 1, color: _lineSoft),
+                ListTile(
+                  leading: const Icon(
+                    Icons.how_to_vote_outlined,
+                    color: AppColors.amber,
+                  ),
+                  title: const Text('Poll'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const PollsScreen()),
+                  ),
                 ),
                 const Divider(height: 1, color: _lineSoft),
                 ListTile(

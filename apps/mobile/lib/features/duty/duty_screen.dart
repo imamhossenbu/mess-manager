@@ -299,12 +299,12 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
     if (choice == null || !mounted) return null;
     if (choice == 0) return from;
     if (choice == 1) return week;
-    final d = await showDatePicker(
-      context: context,
-      initialDate: week,
-      firstDate: from,
-      lastDate: from.add(const Duration(days: 60)),
-      helpText: '$who কোন দিন পর্যন্ত করবে',
+    final d = await showBnDatePicker(
+      context,
+      initial: week,
+      first: from,
+      last: from.add(const Duration(days: 60)),
+      title: '$who কোন দিন পর্যন্ত করবে',
     );
     return d == null ? null : DateTime(d.year, d.month, d.day);
   }

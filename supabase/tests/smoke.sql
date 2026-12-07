@@ -166,13 +166,30 @@ insert into public.chat_messages (mess_id, sender_id, body) values ((select mess
 insert into public.chat_mentions (message_id, user_id) select id, '00000000-0000-0000-0000-00000000000a' from public.chat_messages where body like '@রাকিব%';
 select pg_temp.fails(format($$insert into public.chat_messages (mess_id, sender_id, type, body) values (%L, %L, 'system', 'fake')$$,
   (select mess from ctx), '00000000-0000-0000-0000-00000000000c'), 'row-level security', 'members cannot post system messages');
-insert into public.polls (mess_id, created_by, question) values ((select mess from ctx), '00000000-0000-0000-0000-00000000000c', 'শুক্রবার কী রান্না?');
-insert into public.poll_options (poll_id, label, created_by) select id, 'বিরিয়ানি', '00000000-0000-0000-0000-00000000000c' from public.polls;
+select pg_temp.fails(format($$insert into public.polls (mess_id, created_by, question) values (%L, %L, 'x')$$, (select mess from ctx), '00000000-0000-0000-0000-00000000000c'),
+  'permission denied', 'polls are made through create_poll');
+select pg_temp.fails(format($$select public.create_poll(%L, 'x', array['এক', ' এক '])$$, (select mess from ctx)), 'POLL_OPTIONS', 'poll needs two different options');
+select pg_temp.fails(format($$select public.create_poll(%L, 'x', array['এক', 'দুই'], false, true, now() - interval '1 hour')$$, (select mess from ctx)), 'POLL_CLOSES', 'poll cannot close in the past');
+select public.create_poll((select mess from ctx), ' শুক্রবার কী রান্না? ', array['বিরিয়ানি', '', 'তেহারি']);
+select pg_temp.ok((select count(*) from public.poll_options) = 2 and (select question from public.polls) = 'শুক্রবার কী রান্না?', 'poll made with its options');
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
 insert into public.poll_options (poll_id, label, created_by) select id, 'খিচুড়ি', '00000000-0000-0000-0000-00000000000b' from public.polls;
 insert into public.poll_votes (poll_id, option_id, user_id) select poll_id, id, '00000000-0000-0000-0000-00000000000b' from public.poll_options where label = 'বিরিয়ানি';
 insert into public.poll_votes (poll_id, option_id, user_id) select poll_id, id, '00000000-0000-0000-0000-00000000000b' from public.poll_options where label = 'খিচুড়ি';
 select pg_temp.ok((select count(*) from public.poll_votes where user_id = '00000000-0000-0000-0000-00000000000b') = 1, 'single-choice poll keeps one vote');
+select pg_temp.ok((select count(*) from public.notifications where type = 'poll' and data->>'poll_id' = (select id::text from public.polls)) = 1, 'new poll notified to the others');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+select pg_temp.fails(format($$select public.close_poll(%L)$$, (select id from public.polls)), 'NOT_FOUND', 'outsider cannot close a poll');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select public.close_poll((select id from public.polls));
+select pg_temp.ok((select closes_at <= now() from public.polls), 'manager closes the poll');
+select pg_temp.fails($$insert into public.poll_votes (poll_id, option_id, user_id) select poll_id, id, '00000000-0000-0000-0000-00000000000b' from public.poll_options where label = 'তেহারি'$$, 'POLL_CLOSED', 'closed poll takes no votes');
+select pg_temp.fails($$delete from public.poll_votes where user_id = '00000000-0000-0000-0000-00000000000b'$$, 'POLL_CLOSED', 'closed poll keeps its votes');
+select pg_temp.fails($$insert into public.poll_options (poll_id, label, created_by) select id, 'পোলাও', '00000000-0000-0000-0000-00000000000b' from public.polls$$, 'POLL_CLOSED', 'closed poll takes no options');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+create temp table pl as select id from public.polls;
+delete from public.polls where id = (select id from pl);
+select pg_temp.ok(not exists (select 1 from public.poll_votes where poll_id = (select id from pl)), 'creator deletes a closed poll with its votes');
 
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 select pg_temp.ok((select count(*) from public.notifications where type = 'mention') = 1, 'mention notification');

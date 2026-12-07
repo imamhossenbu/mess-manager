@@ -14,6 +14,8 @@ import 'package:mess_manager/features/members/members_screen.dart' show memberSu
 import 'package:mess_manager/features/notices/notice_create_screen.dart' show showUntil;
 import 'package:mess_manager/features/notices/notices_data.dart';
 import 'package:mess_manager/features/mess/home_data.dart';
+import 'package:mess_manager/features/polls/poll_create_sheet.dart' show pollEndChoices;
+import 'package:mess_manager/features/polls/polls_data.dart';
 import 'package:mess_manager/features/session/session_controller.dart';
 import 'package:mess_manager/features/shared/shared_data.dart';
 import 'package:mess_manager/features/shared/shared_screen.dart' show splitSummary;
@@ -392,6 +394,75 @@ void main() {
       expect(turnLabel(7, 1), '১ সপ্তাহ');
       expect(turnLabel(3, 1), '৩ দিন');
       expect(turnLabel(2, 7), '২ বার');
+    });
+  });
+
+  group('polls', () {
+    final now = DateTime(2026, 12, 7, 15, 0); // Monday
+    Poll poll({DateTime? closes, List<List<String>> votes = const [[], []]}) => Poll(
+      id: 'p',
+      question: 'q',
+      multiple: false,
+      memberOptions: true,
+      createdAt: now,
+      closesAt: closes,
+      options: [
+        for (final (i, v) in votes.indexed) PollOption(id: 'o$i', label: ['রুটি', 'খিচুড়ি', 'পরোটা'][i], voters: v),
+      ],
+    );
+
+    test('clock words', () {
+      expect(bnClock(DateTime(2026, 1, 1, 22)), 'রাত ১০টা');
+      expect(bnClock(DateTime(2026, 1, 1, 13, 30)), 'দুপুর ১:৩০');
+      expect(bnClock(DateTime(2026, 1, 1, 7, 5)), 'সকাল ৭:০৫');
+    });
+
+    test('status line', () {
+      expect(pollStatus(poll(), now), 'চলছে');
+      expect(pollStatus(poll(closes: DateTime(2026, 12, 8, 22)), now), 'চলছে · কাল রাত ১০টায় শেষ');
+      expect(pollStatus(poll(closes: DateTime(2026, 12, 11, 13, 30)), now), 'চলছে · শুক্রবার দুপুর ১:৩০-এ শেষ');
+      expect(pollStatus(poll(closes: DateTime(2026, 11, 29, 22)), now), 'শেষ হয়েছে · ২৯ নভেম্বর');
+    });
+
+    test('result line', () {
+      expect(pollResult(poll()), 'কেউ ভোট দেয়নি');
+      expect(
+        pollResult(
+          poll(
+            votes: [
+              ['a'],
+              ['b', 'c', 'd'],
+            ],
+          ),
+        ),
+        'জয়ী: খিচুড়ি (৩ ভোট)',
+      );
+      expect(
+        pollResult(
+          poll(
+            votes: [
+              ['a', 'b'],
+              ['c', 'd'],
+              ['e'],
+            ],
+          ),
+        ),
+        'সমান: রুটি ও খিচুড়ি (২ ভোট করে)',
+      );
+      expect(
+        poll(
+          votes: [
+            ['a', 'b'],
+            ['a'],
+          ],
+        ).voters.length,
+        2,
+      );
+    });
+
+    test('ending choices drop tonight once it is late', () {
+      expect(pollEndChoices(now).map((c) => c.$1), contains('আজ রাত ১০টা'));
+      expect(pollEndChoices(DateTime(2026, 12, 7, 21, 45)).map((c) => c.$1), isNot(contains('আজ রাত ১০টা')));
     });
   });
 }

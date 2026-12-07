@@ -1,0 +1,586 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/bn.dart';
+import '../../core/errors.dart';
+import '../../core/theme.dart';
+import '../../widgets/common.dart';
+import '../meals/meal_data.dart' show MemberLite, firstName, messMembersProvider;
+import '../session/session_controller.dart';
+import 'poll_create_sheet.dart';
+import 'polls_data.dart';
+
+class PollsScreen extends ConsumerStatefulWidget {
+  const PollsScreen({super.key});
+
+  @override
+  ConsumerState<PollsScreen> createState() => _PollsScreenState();
+}
+
+class _PollsScreenState extends ConsumerState<PollsScreen> {
+  List<Poll>? _list;
+  String? _error;
+  final _open = <String>{}; // closed polls shown in full
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _error = null);
+    final s = ref.read(sessionProvider);
+    try {
+      final list = await loadPolls(s.client, s.membership!.messId);
+      if (mounted) setState(() => _list = list);
+    } catch (e) {
+      if (mounted) setState(() => _error = friendlyError(e));
+    }
+  }
+
+  /// Runs a change, then reloads. Errors become a toast.
+  Future<void> _run(Future<void> Function() f, [String? done]) async {
+    try {
+      await f();
+      if (mounted && done != null) showSnack(context, done);
+    } catch (e) {
+      if (mounted) showSnack(context, friendlyError(e), kind: ToastKind.error);
+    }
+    await _load();
+  }
+
+  Future<void> _create() async {
+    final made = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: Colors.white,
+      builder: (_) => const PollCreateSheet(),
+    );
+    if (made == true) await _load();
+  }
+
+  Future<void> _menu(Poll p, String action) async {
+    final db = ref.read(sessionProvider).client;
+    if (action == 'close') {
+      final ok = await showConfirmDialog(
+        context,
+        title: 'Poll এখনই শেষ করবেন?',
+        message: 'এরপর আর কেউ ভোট দিতে বা বদলাতে পারবে না।',
+        confirmLabel: 'শেষ করুন',
+      );
+      if (ok) await _run(() => closePoll(db, p.id), 'Poll শেষ হয়েছে');
+    } else {
+      final ok = await showConfirmDialog(
+        context,
+        title: 'Poll মুছে ফেলবেন?',
+        message: '"${p.question}" আর এর সব ভোট মুছে যাবে।',
+        confirmLabel: 'মুছে ফেলুন',
+        danger: true,
+      );
+      if (ok) await _run(() => deletePoll(db, p.id), 'Poll মুছে ফেলা হয়েছে');
+    }
+  }
+
+  void _showVoters(Poll p, Map<String, MemberLite> people) {
+    final voted = p.voters;
+    final missing = people.values.where((m) => m.active && !voted.contains(m.userId)).toList();
+    String nameOf(String id) => people[id]?.name ?? 'আগের member';
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: Colors.white,
+      builder: (c) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * .75),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+            children: [
+              const Text('কে কোথায় ভোট দিয়েছে', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(p.question, style: const TextStyle(fontSize: 14, color: AppColors.muted)),
+              for (final o in p.options) ...[
+                const SizedBox(height: 14),
+                Text(
+                  '${o.label} · ${bnDigits(o.voters.length)} ভোট',
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  o.voters.isEmpty ? 'কেউ না' : o.voters.map(nameOf).join(', '),
+                  style: TextStyle(fontSize: 14, color: o.voters.isEmpty ? AppColors.muted : AppColors.ink),
+                ),
+              ],
+              if (missing.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                const Divider(height: 1, color: AppColors.line),
+                const SizedBox(height: 12),
+                Text(
+                  'ভোট দেয়নি · ${bnDigits(missing.length)} জন',
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.muted),
+                ),
+                const SizedBox(height: 4),
+                Text(missing.map((m) => m.name).join(', '), style: const TextStyle(fontSize: 14)),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(sessionProvider);
+    final me = s.user!.id;
+    final manager = s.membership!.isManager;
+    final members = ref.watch(messMembersProvider).value ?? const <MemberLite>[];
+    final people = {for (final m in members) m.userId: m};
+    final now = DateTime.now();
+    final list = _list;
+    final running = list?.where((p) => !p.closedAt(now)).toList() ?? const <Poll>[];
+    final ended = list?.where((p) => p.closedAt(now)).toList() ?? const <Poll>[];
+    final db = s.client;
+
+    Widget full(Poll p) => Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: PollCard(
+        poll: p,
+        me: me,
+        now: now,
+        people: people,
+        canManage: p.canManage(me, manager),
+        onVote: (o) => _run(() => togglePollVote(db, p, o, me)),
+        onAddOption: (label) => _run(() => addPollOption(db, p.id, label, me), 'Option যোগ হয়েছে'),
+        onMenu: (a) => _menu(p, a),
+        onVoters: () => _showVoters(p, people),
+        onCollapse: p.closedAt(now) ? () => setState(() => _open.remove(p.id)) : null,
+      ),
+    );
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Poll')),
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(18, 4, 18, 32),
+          children: [
+            if (_error != null) ...[
+              MessageBox(_error!),
+              const SizedBox(height: 12),
+              OutlinedButton(onPressed: _load, child: const Text('আবার চেষ্টা করুন')),
+            ] else if (list == null)
+              const Padding(
+                padding: EdgeInsets.only(top: 80),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else ...[
+              if (running.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(8, 28, 8, 20),
+                  child: Column(
+                    children: [
+                      Icon(Icons.how_to_vote_outlined, size: 44, color: AppColors.muted),
+                      SizedBox(height: 10),
+                      Text('এখন কোনো poll চলছে না', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      SizedBox(height: 4),
+                      Text(
+                        'শুক্রবারের menu, নতুন নিয়ম বা কিছু কিনবেন কিনা, সবার মত নিতে poll দিন।',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted),
+                      ),
+                    ],
+                  ),
+                ),
+              for (final p in running) full(p),
+              _DashedButton(label: '+ নতুন Poll', onTap: _create),
+              if (ended.isNotEmpty) ...[
+                const SizedBox(height: 22),
+                const Text(
+                  'শেষ হওয়া poll',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.muted),
+                ),
+                const SizedBox(height: 10),
+                for (final p in ended)
+                  _open.contains(p.id)
+                      ? full(p)
+                      : Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: _EndedCard(poll: p, now: now, onTap: () => setState(() => _open.add(p.id))),
+                        ),
+              ],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A poll with its options as vote bars. Read-only once closed.
+class PollCard extends StatefulWidget {
+  const PollCard({
+    super.key,
+    required this.poll,
+    required this.me,
+    required this.now,
+    required this.people,
+    required this.canManage,
+    required this.onVote,
+    required this.onAddOption,
+    required this.onMenu,
+    required this.onVoters,
+    this.onCollapse,
+  });
+  final Poll poll;
+  final String me;
+  final DateTime now;
+  final Map<String, MemberLite> people;
+  final bool canManage;
+  final Future<void> Function(String option) onVote;
+  final Future<void> Function(String label) onAddOption;
+  final void Function(String action) onMenu;
+  final VoidCallback onVoters;
+  final VoidCallback? onCollapse;
+
+  @override
+  State<PollCard> createState() => _PollCardState();
+}
+
+class _PollCardState extends State<PollCard> {
+  bool _adding = false;
+  String? _busy; // option being voted on
+  final _new = TextEditingController();
+
+  @override
+  void dispose() {
+    _new.dispose();
+    super.dispose();
+  }
+
+  Future<void> _vote(String option) async {
+    if (_busy != null) return;
+    setState(() => _busy = option);
+    await widget.onVote(option);
+    if (mounted) setState(() => _busy = null);
+  }
+
+  Future<void> _add() async {
+    final label = _new.text.trim();
+    if (label.isEmpty) return;
+    FocusScope.of(context).unfocus();
+    await widget.onAddOption(label);
+    if (mounted) {
+      _new.clear();
+      setState(() => _adding = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.poll;
+    final closed = p.closedAt(widget.now);
+    final mine = p.myChoices(widget.me);
+    final total = p.voters.length;
+    final most = p.topVotes;
+    final canAdd = !closed && p.options.length < 10 && (p.memberOptions || widget.canManage);
+    String who(String? id) => id == widget.me ? 'আপনি' : firstName(widget.people[id]?.name ?? 'আগের member');
+
+    final footer = closed
+        ? (total == 0 ? 'কেউ ভোট দেয়নি' : '${bnDigits(total)} জন ভোট দিয়েছে')
+        : mine.isEmpty
+        ? (p.multiple
+              ? 'এক বা একাধিক option-এ ট্যাপ করে ভোট দিন।'
+              : 'একটা option-এ ট্যাপ করে ভোট দিন। ভোট পরে বদলানো যাবে।')
+        : 'আপনার ভোট দেওয়া হয়েছে · ${bnDigits(total)} জন ভোট দিয়েছে';
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 6, 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: closed ? const Color(0xFFEEF1EE) : AppColors.primarySoft,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      pollStatus(p, widget.now),
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: closed ? AppColors.muted : AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (p.multiple) ...[
+                const SizedBox(width: 6),
+                const Text('একাধিক ভোট', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              ],
+              Text(who(p.createdBy), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              if (widget.canManage)
+                SizedBox(
+                  width: 36,
+                  height: 32,
+                  child: PopupMenuButton<String>(
+                    padding: EdgeInsets.zero,
+                    icon: const Icon(Icons.more_vert_rounded, size: 20, color: AppColors.muted),
+                    onSelected: widget.onMenu,
+                    itemBuilder: (_) => [
+                      if (!closed) const PopupMenuItem(value: 'close', child: Text('এখনই শেষ করুন')),
+                      const PopupMenuItem(
+                        value: 'delete',
+                        child: Text('মুছে ফেলুন', style: TextStyle(color: AppColors.danger)),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                const SizedBox(width: 8),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Text(p.question, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, height: 1.35)),
+          ),
+          const SizedBox(height: 10),
+          for (final o in p.options)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8, right: 8),
+              child: _OptionBar(
+                label: o.label,
+                by: o.createdBy != p.createdBy ? '${who(o.createdBy)} যোগ করেছে' : null,
+                votes: o.voters.length,
+                share: total == 0 ? 0 : o.voters.length / total,
+                mine: mine.contains(o.id),
+                winner: closed && most > 0 && o.voters.length == most,
+                busy: _busy == o.id,
+                onTap: closed ? null : () => _vote(o.id),
+              ),
+            ),
+          if (_adding)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8, right: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _new,
+                      autofocus: true,
+                      maxLength: 100,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _add(),
+                      decoration: const InputDecoration(hintText: 'নতুন option', counterText: ''),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(onPressed: _add, child: const Text('যোগ')),
+                ],
+              ),
+            )
+          else if (canAdd)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8, right: 8),
+              child: _DashedButton(
+                label: '+ নতুন option যোগ করুন',
+                onTap: () => setState(() => _adding = true),
+                compact: true,
+              ),
+            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(footer, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+              ),
+              if (total > 0)
+                TextButton(
+                  onPressed: widget.onVoters,
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                  child: const Text('কে কী দিল'),
+                ),
+              if (widget.onCollapse != null)
+                IconButton(
+                  onPressed: widget.onCollapse,
+                  visualDensity: VisualDensity.compact,
+                  tooltip: 'ছোট করুন',
+                  icon: const Icon(Icons.expand_less_rounded, color: AppColors.muted),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OptionBar extends StatelessWidget {
+  const _OptionBar({
+    required this.label,
+    required this.votes,
+    required this.share,
+    required this.mine,
+    required this.winner,
+    required this.busy,
+    this.by,
+    this.onTap,
+  });
+  final String label;
+  final String? by;
+  final int votes;
+  final double share;
+  final bool mine, winner, busy;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final strong = mine || winner;
+    return Semantics(
+      button: onTap != null,
+      selected: mine,
+      label: '$label, ${bnDigits(votes)} ভোট',
+      child: Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: strong ? AppColors.primary : AppColors.field, width: 1.5),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: AnimatedFractionallySizedBox(
+                    duration: const Duration(milliseconds: 250),
+                    widthFactor: share.clamp(0, 1),
+                    heightFactor: 1,
+                    child: ColoredBox(color: strong ? const Color(0xFFCDEBDD) : const Color(0xFFEEF1EE)),
+                  ),
+                ),
+              ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  child: Row(
+                    children: [
+                      if (mine) ...[
+                        const Icon(Icons.check_circle_rounded, size: 18, color: AppColors.primary),
+                        const SizedBox(width: 8),
+                      ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                            if (by != null) Text(by!, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      busy
+                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                          : Text(
+                              '${bnDigits(votes)} ভোট',
+                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                            ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A closed poll in one glance: when it ended, the question, who won. Tap for the full result.
+class _EndedCard extends StatelessWidget {
+  const _EndedCard({required this.poll, required this.now, required this.onTap});
+  final Poll poll;
+  final DateTime now;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.white,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: const BorderSide(color: AppColors.line),
+    ),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(pollStatus(poll, now), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  const SizedBox(height: 2),
+                  Text(poll.question, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 2),
+                  Text(
+                    pollResult(poll),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: poll.leaders.isEmpty ? AppColors.muted : const Color(0xFF0F6B45),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.expand_more_rounded, color: AppColors.muted),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _DashedButton extends StatelessWidget {
+  const _DashedButton({required this.label, required this.onTap, this.compact = false});
+  final String label;
+  final VoidCallback onTap;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton(
+    onPressed: onTap,
+    style: OutlinedButton.styleFrom(
+      minimumSize: Size.fromHeight(compact ? 46 : 50),
+      foregroundColor: AppColors.primary,
+      side: BorderSide(color: compact ? const Color(0xFFA9B4AD) : AppColors.primary),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(compact ? 12 : 14)),
+      textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, fontFamily: kFontFamily),
+    ),
+    child: Text(label),
+  );
+}
