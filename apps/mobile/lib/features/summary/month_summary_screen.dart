@@ -1,0 +1,717 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/bn.dart';
+import '../../core/errors.dart';
+import '../../core/theme.dart';
+import '../../widgets/common.dart';
+import '../bazar/add_bazar_screen.dart' show BnDigitsFormatter;
+import '../bazar/bazar_data.dart' show parseAmount;
+import '../deposit/deposit_data.dart' show Ledger;
+import '../deposit/deposit_screen.dart' show ledgerColor, ledgerName, ledgerSoft;
+import '../mess/home_data.dart';
+import '../session/session_controller.dart';
+import 'summary_data.dart';
+import 'summary_export.dart';
+
+const okGreen = Color(0xFF0F6B45);
+const rowLine = Color(0xFFEEF1EE);
+
+String monthName(DateTime m) => bnMonthYear(m).split(' ').first;
+
+Color moneyColor(num v) => v > 0 ? okGreen : (v < 0 ? AppColors.due : AppColors.ink);
+
+/// Whole-taka figure for tight table cells: 2694.68 -> "২,৬৯৫"
+String tableMoney(num v, {bool sign = false}) {
+  final s = bnNumber(v.abs().round(), maxDecimals: 0);
+  if (v.round() < 0) return '−$s';
+  return sign && v.round() > 0 ? '+$s' : s;
+}
+
+/// The mess's month: carry in, deposits, costs, carry out, and every member's line.
+/// Managers also fix the carry-in, close the month and reopen it.
+class MonthSummaryScreen extends ConsumerStatefulWidget {
+  const MonthSummaryScreen({super.key, this.initial = Ledger.meal, this.month});
+  final Ledger initial;
+  final DateTime? month;
+
+  @override
+  ConsumerState<MonthSummaryScreen> createState() => _MonthSummaryScreenState();
+}
+
+class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
+  late Ledger _ledger = widget.initial;
+  late DateTime _month = widget.month ?? DateTime(todayBd().year, todayBd().month);
+  MonthSummary? _data;
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _error = null);
+    final s = ref.read(sessionProvider);
+    try {
+      final d = await loadMonthSummary(s.client, s.membership!.messId, _month);
+      if (mounted) setState(() => _data = d);
+    } catch (e) {
+      if (mounted) setState(() => _error = friendlyError(e));
+    }
+  }
+
+  void _shiftMonth(int by) {
+    setState(() {
+      _month = DateTime(_month.year, _month.month + by);
+      _data = null;
+    });
+    _load();
+  }
+
+  Future<void> _editCarry(MonthSummary d) async {
+    final changed = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _CarrySheet(summary: d, ledger: _ledger),
+    );
+    if (changed != true || !mounted) return;
+    showSnack(context, '"আগের মাস থেকে এসেছে" ঠিক করা হয়েছে');
+    ref.invalidate(homeDataProvider);
+    await _load();
+  }
+
+  Future<void> _setClosed(MonthSummary d, bool close) async {
+    final next = DateTime(d.month.year, d.month.month + 1);
+    final ok = await showConfirmDialog(
+      context,
+      title: close ? '${monthName(d.month)} মাস শেষ করবেন?' : '${monthName(d.month)} মাস আবার খুলবেন?',
+      message: close
+          ? 'মাস শেষ হলে এই মাসের মিল, বাজার, deposit আর shared খরচ আর বদলানো যাবে না। '
+                'Mess-এর হাতে থাকা টাকা ${monthName(next)} মাসে "আগের মাস থেকে এসেছে" হয়ে যাবে। দরকার হলে পরে আবার খুলতে পারবেন।'
+          : 'আবার খুললে এই মাসের হিসাব বদলানো যাবে। বদলালে পরের মাসের "আগের মাস থেকে এসেছে"-ও বদলে যাবে।',
+      confirmLabel: close ? 'মাস শেষ করুন' : 'আবার খুলুন',
+    );
+    if (!ok || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await closeMonth(ref.read(sessionProvider).client, d.monthId!, close: close);
+      if (!mounted) return;
+      showSnack(context, close ? '${monthName(d.month)} শেষ হয়েছে, ${monthName(next)} শুরু' : 'মাস আবার খোলা হয়েছে');
+      ref.invalidate(homeDataProvider);
+      await _load();
+    } catch (e) {
+      if (mounted) showSnack(context, friendlyError(e), kind: ToastKind.error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _export(MonthSummary d, {required bool pdf}) async {
+    setState(() => _busy = true);
+    try {
+      final s = ref.read(sessionProvider);
+      final report = await loadReportData(s.client, s.membership!.messId, s.membership!.messName, d);
+      if (!mounted) return;
+      final file = 'mess-summary-${d.month.year}-${d.month.month.toString().padLeft(2, '0')}';
+      if (pdf) {
+        await saveReportPdf(context, report, file);
+      } else {
+        await shareReportImage(context, report, file);
+      }
+    } catch (e) {
+      if (mounted) showSnack(context, friendlyError(e), kind: ToastKind.error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(homeDataProvider, (prev, next) {
+      if (prev?.isLoading == false && next.isLoading) _load();
+    });
+    final isManager = ref.watch(sessionProvider).membership!.isManager;
+    final today = todayBd();
+    final isCurrent = _month == DateTime(today.year, today.month);
+    final d = _data;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('মাসের Summary')),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 6, 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(bnMonthYear(_month), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                ),
+                if (d != null && d.exists) _StatusChip(closed: d.closed),
+                IconButton(
+                  tooltip: 'আগের মাস',
+                  onPressed: () => _shiftMonth(-1),
+                  icon: const Icon(Icons.chevron_left_rounded),
+                ),
+                IconButton(
+                  tooltip: 'পরের মাস',
+                  onPressed: isCurrent ? null : () => _shiftMonth(1),
+                  icon: const Icon(Icons.chevron_right_rounded),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+            child: PillTabs(
+              labels: const ['Meal খাতা', 'Shared খাতা'],
+              index: _ledger.index,
+              color: ledgerColor(_ledger),
+              onChanged: (i) => setState(() => _ledger = Ledger.values[i]),
+            ),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _load,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+                children: [
+                  if (_error != null) ...[
+                    MessageBox(_error!),
+                    const SizedBox(height: 12),
+                    OutlinedButton(onPressed: _load, child: const Text('আবার চেষ্টা করুন')),
+                  ] else if (d == null)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 80),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (!d.exists)
+                    _NoMonth(month: _month)
+                  else
+                    ..._body(d, isManager: isManager),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: d == null || !d.exists
+          ? null
+          : _BottomBar(
+              busy: _busy,
+              onPdf: () => _export(d, pdf: true),
+              onShare: () => _export(d, pdf: false),
+              closeLabel: !isManager
+                  ? null
+                  : d.closed
+                  ? '${monthName(d.month)} মাস আবার খুলুন'
+                  : 'মাস শেষ করুন ও ${monthName(DateTime(d.month.year, d.month.month + 1))} শুরু',
+              closed: d.closed,
+              onClose: () => _setClosed(d, !d.closed),
+            ),
+    );
+  }
+
+  List<Widget> _body(MonthSummary d, {required bool isManager}) {
+    final l = _ledger;
+    final prev = DateTime(d.month.year, d.month.month - 1);
+    final next = DateTime(d.month.year, d.month.month + 1);
+    final canEditCarry = isManager && !d.closed;
+    final out = d.carryOut(l);
+
+    return [
+      _Box(
+        children: [
+          InkWell(
+            onTap: canEditCarry ? () => _editCarry(d) : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('আগের মাস থেকে এসেছে', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                        Text(
+                          d.carryManual ? 'Manager নিজে লিখে দিয়েছে' : '${monthName(prev)} মাসে mess-এর হাতে যা ছিল',
+                          style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(bnMoney(d.carryIn(l)), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                  if (canEditCarry) ...[
+                    const SizedBox(width: 6),
+                    const Icon(Icons.edit_outlined, size: 16, color: AppColors.muted, semanticLabel: 'বদলান'),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          _SumRow('+ এ মাসের জমা', bnMoney(d.deposits(l)), okGreen),
+          _SumRow(l == Ledger.meal ? '− মোট বাজার' : '− মোট shared খরচ', bnMoney(d.cost(l)), AppColors.due),
+          Container(
+            color: ledgerSoft(l),
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        d.closed ? 'পরের মাসে গেছে' : 'পরের মাসে যাবে',
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ledgerColor(l)),
+                      ),
+                      Text(
+                        '${monthName(next)} মাসে "আগের মাস থেকে এসেছে" ${d.closed ? 'হয়েছে' : 'হবে'}',
+                        style: const TextStyle(fontSize: 12, color: Color(0xFF3D4A43)),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  bnMoney(out),
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: moneyColor(out)),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      if (l == Ledger.meal) ...[
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(child: _Stat('মোট মিল', bnNumber(d.totalMeals, maxDecimals: 1))),
+            const SizedBox(width: 8),
+            Expanded(child: _Stat('Meal rate', '৳${bnNumber(d.mealRate)}')),
+          ],
+        ),
+      ],
+      const SizedBox(height: 16),
+      const Text('Member অনুযায়ী (শুধু এ মাস)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+      const SizedBox(height: 8),
+      MemberTable(members: d.members, ledger: l),
+      const SizedBox(height: 14),
+      Text(
+        isManager
+            ? 'শুধু mess-এর মোট টাকা পরের মাসে যায়, member-দের আলাদা balance না। প্রথম মাসে বা ভুল থাকলে "আগের মাস থেকে এসেছে"-তে ট্যাপ করে ঠিক করুন।'
+            : 'শুধু mess-এর মোট টাকা পরের মাসে যায়, member-দের আলাদা balance না। কোনো সংখ্যা ভুল মনে হলে manager-কে জানান।',
+        style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
+      ),
+    ];
+  }
+}
+
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({required this.closed});
+  final bool closed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: closed ? AppColors.primarySoft : const Color(0xFFFFF4DC),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (closed) ...[const Icon(Icons.lock_outline, size: 13, color: AppColors.primary), const SizedBox(width: 4)],
+          Text(
+            closed ? 'শেষ' : 'চলছে',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: closed ? AppColors.primary : AppColors.amber,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NoMonth extends StatelessWidget {
+  const _NoMonth({required this.month});
+  final DateTime month;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 50),
+      child: Column(
+        children: [
+          const Icon(Icons.event_note_outlined, size: 40, color: AppColors.muted),
+          const SizedBox(height: 10),
+          Text(
+            '${bnMonthYear(month)}-এ এই mess-এর কোনো হিসাব নেই।',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 15, color: AppColors.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Box extends StatelessWidget {
+  const _Box({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const Divider(height: 1, color: rowLine),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SumRow extends StatelessWidget {
+  const _SumRow(this.label, this.value, this.color);
+  final String label, value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: const TextStyle(fontSize: 14))),
+          Text(
+            value,
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: color),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat(this.label, this.value);
+  final String label, value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: AppColors.line),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text(value, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Member | জমা | খরচ | পাবে/দেবে — used on screen and in the shared image/PDF.
+class MemberTable extends StatelessWidget {
+  const MemberTable({super.key, required this.members, required this.ledger});
+  final List<MemberLine> members;
+  final Ledger ledger;
+
+  @override
+  Widget build(BuildContext context) {
+    const widths = [68.0, 68.0, 78.0];
+    Widget row(List<Widget> cells, {Color? bg, bool top = true}) => Container(
+      decoration: BoxDecoration(
+        color: bg,
+        border: top ? const Border(top: BorderSide(color: rowLine)) : null,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      child: Row(
+        children: [
+          Expanded(child: cells[0]),
+          for (var i = 1; i < cells.length; i++)
+            SizedBox(
+              width: widths[i - 1],
+              child: Align(alignment: Alignment.centerRight, child: cells[i]),
+            ),
+        ],
+      ),
+    );
+    const head = TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted);
+
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: AppColors.line),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          row(
+            [
+              const Text('Member', style: head),
+              const Text('জমা', style: head),
+              const Text('খরচ', style: head),
+              const Text('পাবে/দেবে', style: head),
+            ],
+            bg: const Color(0xFFF8FAF8),
+            top: false,
+          ),
+          if (members.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('এই মাসে এখনো কোনো হিসাব নেই।', style: TextStyle(fontSize: 14, color: AppColors.muted)),
+            ),
+          for (final m in members)
+            row([
+              Text(
+                m.active ? m.name : '${m.name} (চলে গেছে)',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: m.active ? AppColors.ink : AppColors.muted,
+                ),
+              ),
+              Text(tableMoney(m.deposit(ledger)), style: const TextStyle(fontSize: 14)),
+              Text(tableMoney(m.cost(ledger)), style: const TextStyle(fontSize: 14)),
+              Text(
+                tableMoney(m.balance(ledger), sign: true),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: moneyColor(m.balance(ledger).round()),
+                ),
+              ),
+            ]),
+        ],
+      ),
+    );
+  }
+}
+
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({
+    required this.busy,
+    required this.onPdf,
+    required this.onShare,
+    required this.closeLabel,
+    required this.closed,
+    required this.onClose,
+  });
+  final bool busy, closed;
+  final VoidCallback onPdf, onShare, onClose;
+  final String? closeLabel; // null for members
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.ground,
+        border: Border(top: BorderSide(color: AppColors.line)),
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: busy ? null : onPdf,
+                      icon: const Icon(Icons.download_rounded, size: 20),
+                      label: const Text('PDF Download'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: busy ? null : onShare,
+                      icon: const Icon(Icons.share_outlined, size: 20),
+                      label: const Text('Share'),
+                    ),
+                  ),
+                ],
+              ),
+              if (closeLabel != null) ...[
+                const SizedBox(height: 10),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: closed ? Colors.white : AppColors.ink,
+                    foregroundColor: closed ? AppColors.ink : Colors.white,
+                    side: closed ? const BorderSide(color: AppColors.field) : null,
+                  ),
+                  onPressed: busy ? null : onClose,
+                  icon: Icon(closed ? Icons.lock_open_rounded : Icons.lock_outline_rounded, size: 20),
+                  label: Text(closeLabel!),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Manager fixes a khata's carry-in: money the mess had (+) or was short (−), or back to automatic.
+class _CarrySheet extends ConsumerStatefulWidget {
+  const _CarrySheet({required this.summary, required this.ledger});
+  final MonthSummary summary;
+  final Ledger ledger;
+
+  @override
+  ConsumerState<_CarrySheet> createState() => _CarrySheetState();
+}
+
+class _CarrySheetState extends ConsumerState<_CarrySheet> {
+  late final num _start = widget.summary.carryIn(widget.ledger);
+  late final _amount = TextEditingController(text: _start == 0 ? '' : bnDigits(_plain(_start.abs())));
+  late bool _short = _start < 0;
+  bool _saving = false;
+  String? _error;
+
+  static String _plain(num v) => v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save({bool auto = false}) async {
+    num? value;
+    if (!auto) {
+      final raw = _amount.text.trim();
+      final a = raw.isEmpty ? 0 : parseAmount(raw);
+      if (a == null) {
+        setState(() => _error = 'টাকার পরিমাণ ঠিক করে লিখুন');
+        return;
+      }
+      value = _short ? -a : a;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await setCarry(ref.read(sessionProvider).client, widget.summary, widget.ledger, value);
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (mounted) setState(() => _error = friendlyError(e));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = widget.ledger;
+    final c = ledgerColor(l);
+    final prev = DateTime(widget.summary.month.year, widget.summary.month.month - 1);
+
+    Widget choice(String label, bool selected, VoidCallback onTap) => ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onTap(),
+      showCheckmark: false,
+      labelStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: selected ? c : AppColors.ink),
+      selectedColor: ledgerSoft(l),
+      backgroundColor: Colors.white,
+      side: BorderSide(color: selected ? c : AppColors.field, width: selected ? 1.5 : 1),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    );
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                '${ledgerName(l)} খাতা · আগের মাস থেকে এসেছে',
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${monthName(prev)} শেষে mess-এর ${ledgerName(l)} খাতায় কত টাকা ছিল? '
+                'App শুরুর প্রথম মাসে বা হিসাবে ভুল থাকলে এখানে লিখে দিন।',
+                style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
+              ),
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 8,
+                children: [
+                  choice('হাতে টাকা ছিল', !_short, () => setState(() => _short = false)),
+                  choice('ঘাটতি ছিল', _short, () => setState(() => _short = true)),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _amount,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.]')), const BnDigitsFormatter()],
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                decoration: InputDecoration(
+                  hintText: '০',
+                  prefixText: _short ? '−৳ ' : '৳ ',
+                  prefixStyle: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: _short ? AppColors.due : AppColors.muted,
+                  ),
+                ),
+              ),
+              if (_error != null) ...[const SizedBox(height: 12), MessageBox(_error!)],
+              const SizedBox(height: 16),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: c),
+                onPressed: _saving ? null : _save,
+                child: Text(_saving ? 'সেভ হচ্ছে…' : 'সেভ করুন'),
+              ),
+              if (widget.summary.carryManual) ...[
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: _saving ? null : () => _save(auto: true),
+                  child: const Text('আগের মাসের হিসাব থেকে নিজে বসুক (দুই খাতাই)'),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

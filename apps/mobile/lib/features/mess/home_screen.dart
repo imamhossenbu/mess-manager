@@ -13,6 +13,7 @@ import '../balance/my_balance_screen.dart';
 import '../deposit/deposit_data.dart' show Ledger;
 import '../deposit/deposit_screen.dart';
 import '../shared/shared_screen.dart';
+import '../summary/month_summary_screen.dart';
 import '../meals/meal_entry_screen.dart';
 import '../meals/meal_month_screen.dart';
 import 'home_data.dart';
@@ -214,7 +215,14 @@ class _HomeTab extends ConsumerWidget {
         _InviteCard(code: inviteCode, prominent: true),
         const SizedBox(height: 16),
       ],
-      _RateCard(d: d),
+      Semantics(
+        button: true,
+        label: 'মাসের Summary দেখুন',
+        child: GestureDetector(
+          onTap: () => _openSummary(context),
+          child: _RateCard(d: d),
+        ),
+      ),
       const SizedBox(height: 12),
       Row(
         children: [
@@ -488,6 +496,10 @@ class _HomeTab extends ConsumerWidget {
 
 void _openBalance(BuildContext context, Ledger ledger) => Navigator.of(context)
     .push(MaterialPageRoute(builder: (_) => MyBalanceScreen(initial: ledger)));
+
+void _openSummary(BuildContext context) =>
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const MonthSummaryScreen()));
 
 void _soon(BuildContext context) =>
     showSnack(context, 'এই screen পরের ধাপে আসছে', kind: ToastKind.info);
@@ -1376,6 +1388,16 @@ class _MoreTab extends ConsumerWidget {
                   title: const Text('আমার হিসাব'),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => _openBalance(context, Ledger.meal),
+                ),
+                const Divider(height: 1, color: _lineSoft),
+                ListTile(
+                  leading: const Icon(
+                    Icons.summarize_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: const Text('মাসের Summary'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => _openSummary(context),
                 ),
                 const Divider(height: 1, color: _lineSoft),
                 ListTile(

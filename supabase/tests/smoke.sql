@@ -209,6 +209,26 @@ set local role anon;
 select pg_temp.ok((select count(*) from public.app_config) = 1, 'anon can read app_config');
 reset role;
 
+-- closing a month locks it ----------------------------------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.fails($$select public.close_month((select id from m1))$$, 'NOT_MANAGER', 'member cannot close a month');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select public.close_month((select id from m1));
+select pg_temp.ok((select closed_at is not null from public.months where id = (select id from m1)), 'December closed');
+select pg_temp.ok(exists (select 1 from public.months where mess_id = (select mess from ctx) and period = '2027-01-01'), 'next month exists after closing');
+select pg_temp.fails($$select public.upsert_meal((select mess from ctx), '00000000-0000-0000-0000-00000000000b', '2026-12-20', 1, 1, 1)$$, 'MONTH_CLOSED', 'no meals in a closed month');
+select pg_temp.fails($$update public.bazar_entries set amount = 1 where items = 'চাল, ডাল'$$, 'MONTH_CLOSED', 'no bazar edits in a closed month');
+select pg_temp.fails($$delete from public.deposits where date < '2027-01-01'$$, 'MONTH_CLOSED', 'no deposit deletes in a closed month');
+select pg_temp.fails($$update public.bazar_entries set date = '2026-12-31' where date = '2027-01-03'$$, 'MONTH_CLOSED', 'cannot move an entry into a closed month');
+select pg_temp.fails($$select public.set_month_carry((select id from m1), 1, 1)$$, 'MONTH_CLOSED', 'carry of a closed month is frozen');
+insert into public.bazar_entries (mess_id, date, shopper_id, amount) values ((select mess from ctx), '2027-01-04', '00000000-0000-0000-0000-00000000000a', 50);
+select pg_temp.ok(true, 'open month still takes entries');
+select public.close_month((select id from m1), false);
+select public.upsert_meal((select mess from ctx), '00000000-0000-0000-0000-00000000000b', '2026-12-20', 1, 1, 1);
+select pg_temp.ok(true, 'reopened month takes entries again');
+select public.close_month((select id from m1));  -- stays closed: the mess delete below must still cascade
+select pg_temp.as_admin_db();
+
 -- account purge -------------------------------------------------------------
 insert into public.deletion_requests (user_id, purge_after) values ('00000000-0000-0000-0000-00000000000c', now() - interval '1 day');
 select pg_temp.ok(public.purge_due_accounts() = 1, 'purge ran');

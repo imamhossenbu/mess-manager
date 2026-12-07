@@ -10,6 +10,7 @@ import '../deposit/deposit_screen.dart' show depositMeta, ledgerColor, ledgerNam
 import '../mess/home_data.dart';
 import '../session/session_controller.dart';
 import '../shared/shared_data.dart';
+import '../summary/month_summary_screen.dart';
 import 'balance_data.dart';
 
 const _okGreen = Color(0xFF0F6B45);
@@ -253,6 +254,16 @@ class _MyBalanceScreenState extends ConsumerState<MyBalanceScreen> {
           ],
         ),
       const SizedBox(height: 16),
+      OutlinedButton.icon(
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => MonthSummaryScreen(initial: _ledger, month: _month),
+          ),
+        ),
+        icon: const Icon(Icons.summarize_outlined, size: 20),
+        label: const Text('পুরো mess-এর মাসের Summary দেখুন'),
+      ),
+      const SizedBox(height: 14),
       Text(
         isManager ? 'হিসাব হয় এই মাসের মিল, বাজার, জমা আর shared খরচ থেকে। কিছু বদলালে এখানে সাথে সাথে দেখাবে।' : 'টাকা manager-কে দিন। Manager deposit যোগ করলে এখানে সাথে সাথে দেখাবে। কোনো হিসাব ভুল মনে হলে manager-কে জানান।',
         style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),

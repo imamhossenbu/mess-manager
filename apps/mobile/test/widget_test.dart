@@ -11,6 +11,8 @@ import 'package:mess_manager/features/mess/home_data.dart';
 import 'package:mess_manager/features/session/session_controller.dart';
 import 'package:mess_manager/features/shared/shared_data.dart';
 import 'package:mess_manager/features/shared/shared_screen.dart' show splitSummary;
+import 'package:mess_manager/features/summary/month_summary_screen.dart' show tableMoney;
+import 'package:mess_manager/features/summary/summary_data.dart';
 import 'package:mess_manager/router.dart';
 
 void main() {
@@ -229,6 +231,44 @@ void main() {
       );
       expect(shareBasis(e(false)), '৳১৫,০০০ ÷ ৫ জন');
       expect(shareBasis(e(true)), '৳১৫,০০০-এর Custom ভাগ');
+    });
+  });
+
+  group('month summary', () {
+    test('carry out = carry in + deposits - cost, per khata', () {
+      final s = MonthSummary(
+        month: DateTime(2026, 12),
+        mealCarryIn: 2000,
+        mealDeposits: 11000,
+        bazarTotal: 12450,
+        sharedCarryIn: 500,
+        sharedDeposits: 13500,
+        sharedTotal: 21750,
+      );
+      expect(s.carryOut(Ledger.meal), 550);
+      expect(s.carryOut(Ledger.shared), -7750);
+    });
+
+    test('member line balance', () {
+      final m = MemberLine.fromRow({
+        'user_id': 'u',
+        'full_name': null,
+        'is_active': false,
+        'meal_deposit': 2000,
+        'meal_cost': 2694.68,
+        'shared_deposit': 3500,
+        'shared_cost': 4350,
+      });
+      expect(m.name, 'সাবেক সদস্য');
+      expect(m.balance(Ledger.meal), -694.68);
+      expect(m.balance(Ledger.shared), -850);
+    });
+
+    test('table money rounds to whole taka', () {
+      expect(tableMoney(2694.68), '২,৬৯৫');
+      expect(tableMoney(-694.68, sign: true), '−৬৯৫');
+      expect(tableMoney(120, sign: true), '+১২০');
+      expect(tableMoney(0.3, sign: true), '০');
     });
   });
 }
