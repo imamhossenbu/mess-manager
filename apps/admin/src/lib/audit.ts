@@ -50,6 +50,17 @@ const actionLabel: Record<string, string> = {
   "app.config": "App setting বদলেছেন",
   "app.maintenance_on": "Maintenance চালু করেছেন",
   "app.maintenance_off": "Maintenance বন্ধ করেছেন",
+  "admin.add": "Admin যোগ করেছেন",
+  "admin.invite": "Admin হওয়ার invite পাঠিয়েছেন",
+  "admin.invite_cancel": "Invite বাতিল করেছেন",
+  "admin.invite_accept": "Invite গ্রহণ করে admin হয়েছেন",
+  "admin.role_change": "Admin-এর role বদলেছেন",
+  "admin.disable": "Admin access বন্ধ করেছেন",
+  "admin.enable": "Admin access চালু করেছেন",
+  "admin.remove": "Admin টিম থেকে সরিয়েছেন",
+  "admin.role_create": "নতুন role বানিয়েছেন",
+  "admin.role_update": "Role-এর অনুমতি বদলেছেন",
+  "admin.role_delete": "Role মুছেছেন",
   "audit.export": "Activity log download করেছেন",
 };
 
@@ -84,6 +95,9 @@ export function describeDetail(r: AuditRow): string {
       parts.push(audienceText[s("target") ?? ""] ?? null);
       break;
   }
+  if (r.action === "admin.role_change") parts.push(`${s("from")} → ${s("to")}`);
+  if (["admin.add", "admin.invite"].includes(r.action)) parts.push([s("email"), s("role")].filter(Boolean).join(" · "));
+  if (r.action.startsWith("admin.role_")) parts.push(s("name"));
   if (r.action.startsWith("app.")) {
     for (const [k, v] of Object.entries(d)) {
       if (Array.isArray(v)) parts.push(`${k.replace("flag:", "")}: ${String(v[0])} → ${String(v[1])}`);
@@ -113,6 +127,10 @@ export function targetHref(r: AuditRow): string | null {
       return "/broadcast";
     case "report":
       return "/reports?status=all";
+    case "admin":
+    case "role":
+    case "invite":
+      return "/team";
     default:
       return null;
   }
@@ -128,4 +146,12 @@ export function auditArgs(f: AuditFilter) {
     p_to: date(f.to),
     p_q: f.q?.trim() || null,
   };
+}
+
+/** What was touched, in words (falls back to what the log row itself remembers). */
+export function targetText(r: AuditRow): string | null {
+  if (r.target_label) return r.target_label;
+  if (r.target_type === "invite") return r.target_id;
+  if (r.target_type === "role" && typeof r.detail?.name === "string") return r.detail.name;
+  return null;
 }

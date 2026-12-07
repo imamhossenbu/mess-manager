@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Card, Empty, NoAccess, PageHeader, Pagination, Skeleton } from "@/components/ui";
 import { can, requireAdmin } from "@/lib/admin";
-import { auditArgs, auditKinds, describeAction, describeDetail, targetHref, type AuditFilter, type AuditRow } from "@/lib/audit";
+import { auditArgs, auditKinds, describeAction, describeDetail, targetHref, targetText, type AuditFilter, type AuditRow } from "@/lib/audit";
 import { bnDateTime, bnNum } from "@/lib/format";
 import { supabase } from "@/lib/supabase/server";
 
@@ -113,10 +113,10 @@ async function Content({ searchParams }: { searchParams: Promise<Search> }) {
                       <td className="px-3 py-3">
                         {to ? (
                           <Link href={to} className="text-primary hover:underline">
-                            {r.target_label ?? "দেখুন"}
+                            {targetText(r) ?? "দেখুন"}
                           </Link>
                         ) : (
-                          (r.target_label ?? <span className="text-muted">{r.target_id ? "মুছে গেছে" : "—"}</span>)
+                          (targetText(r) ?? <span className="text-muted">{r.target_id ? "মুছে গেছে" : "—"}</span>)
                         )}
                       </td>
                       <td className="max-w-md px-5 py-3 text-muted">{describeDetail(r) || "—"}</td>

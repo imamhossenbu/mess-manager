@@ -153,3 +153,44 @@ export async function saveAppConfig(c: AppConfigInput) {
     p_support_email: c.support_email,
   }, ["/app-control"], "Save হয়েছে। App খোলা বা সামনে আনার সময় নতুন setting পাবে।");
 }
+
+// ---------- admin team & roles ----------
+export async function inviteAdmin(email: string, role: string): Promise<ActionResult> {
+  if (!(await getAdmin())) return { ok: false, error: "আবার login করুন।" };
+  const sb = await supabase();
+  const { data, error } = await sb.rpc("admin_invite", { p_email: email, p_role: role });
+  if (error) return { ok: false, error: friendlyError(error) };
+  revalidatePath("/team");
+  return {
+    ok: true,
+    message: data === "added"
+      ? "Admin টিমে যোগ হয়েছে। এখনই admin panel-এ login করতে পারবেন।"
+      : "Invite রাখা হয়েছে। ওই email দিয়ে app-এ account খুলে admin panel-এ login করলেই admin হবেন (৭ দিনের মধ্যে)।",
+  };
+}
+
+export async function cancelInvite(id: string) {
+  return call("admin_cancel_invite", { p_id: id }, ["/team"], "Invite বাতিল হয়েছে");
+}
+
+export async function setAdminRole(user: string, role: string) {
+  return call("admin_set_admin_role", { p_user: user, p_role: role }, ["/team"], "Role বদলানো হয়েছে");
+}
+
+export async function setAdminDisabled(user: string, disabled: boolean) {
+  return call("admin_set_admin_disabled", { p_user: user, p_disabled: disabled }, ["/team"],
+    disabled ? "Admin access বন্ধ করা হয়েছে" : "Admin access আবার চালু হয়েছে");
+}
+
+export async function removeAdmin(user: string) {
+  return call("admin_remove", { p_user: user }, ["/team"], "Admin টিম থেকে সরানো হয়েছে");
+}
+
+export async function saveRole(id: string | null, name: string, description: string, permissions: string[]) {
+  return call("admin_save_role", { p_id: id, p_name: name, p_description: description, p_permissions: permissions },
+    ["/team"], id ? "Role save হয়েছে" : "নতুন role তৈরি হয়েছে");
+}
+
+export async function deleteRole(id: string) {
+  return call("admin_delete_role", { p_id: id }, ["/team"], "Role মুছে ফেলা হয়েছে");
+}

@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { getAdmin } from "@/lib/admin";
-import { auditArgs, describeAction, describeDetail, type AuditFilter, type AuditRow } from "@/lib/audit";
+import { auditArgs, describeAction, describeDetail, targetText, type AuditFilter, type AuditRow } from "@/lib/audit";
 import { supabase } from "@/lib/supabase/server";
 
 const BATCH = 1000;
@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
           r.action,
           r.target_type,
           r.target_id,
-          r.target_label,
+          targetText(r),
           describeDetail(r),
           JSON.stringify(r.detail ?? {}),
         ]

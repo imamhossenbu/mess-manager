@@ -15,7 +15,12 @@ export async function signIn(_prev: LoginState, form: FormData): Promise<LoginSt
   const { error } = await sb.auth.signInWithPassword({ email, password });
   if (error) return { error: friendlyError(error), email };
 
-  const { data: me } = await sb.rpc("admin_me");
+  let { data: me } = await sb.rpc("admin_me");
+  if (!me) {
+    // invited by email before the account existed: the invite becomes access now
+    const { data: accepted } = await sb.rpc("accept_admin_invite");
+    if (accepted) ({ data: me } = await sb.rpc("admin_me"));
+  }
   if (!me) {
     await sb.auth.signOut();
     return { error: "এই account-এর admin panel-এ ঢোকার অনুমতি নেই।", email };

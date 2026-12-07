@@ -14,7 +14,7 @@ const items: (NavItem & { need?: Permission })[] = [
   { href: "/broadcast", label: "Notification পাঠান", icon: "📣", need: "broadcast" },
   { href: "/audit", label: "Activity log", icon: "☰", need: "audit_log" },
   { href: "/app-control", label: "App control", icon: "⚙", need: "app_control" },
-  { href: "/team", label: "Admin টিম ও Role", icon: "★", need: "manage_admins", soon: true },
+  { href: "/team", label: "Admin টিম ও Role", icon: "★", need: "manage_admins" },
 ];
 
 async function Sidebar() {
