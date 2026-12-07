@@ -11,6 +11,7 @@ import '../bazar/add_bazar_screen.dart';
 import '../bazar/bazar_screen.dart';
 import '../balance/my_balance_screen.dart';
 import '../deposit/deposit_data.dart' show Ledger;
+import '../duty/duty_screen.dart';
 import '../deposit/deposit_screen.dart';
 import '../shared/shared_screen.dart';
 import '../summary/month_summary_screen.dart';
@@ -468,6 +469,8 @@ class _HomeTab extends ConsumerWidget {
           Expanded(
             child: _InfoTile(
               caption: 'আমার পরের duty',
+              onTap: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const DutyScreen())),
               title: duty == null
                   ? 'এখনো ঠিক হয়নি'
                   : '${bnRelativeDay(duty.date, d.today)} · ${duty.duty}',
@@ -1440,6 +1443,18 @@ class _MoreTab extends ConsumerWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const NoticesScreen()),
                   ),
+                ),
+                const Divider(height: 1, color: _lineSoft),
+                ListTile(
+                  leading: const Icon(
+                    Icons.checklist_rounded,
+                    color: AppColors.amber,
+                  ),
+                  title: const Text('Duty Roster'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute(builder: (_) => const DutyScreen())),
                 ),
                 const Divider(height: 1, color: _lineSoft),
                 ListTile(

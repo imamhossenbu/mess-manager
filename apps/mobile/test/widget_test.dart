@@ -6,6 +6,8 @@ import 'package:mess_manager/features/bazar/add_bazar_screen.dart' show bnFullDa
 import 'package:mess_manager/features/bazar/bazar_data.dart';
 import 'package:mess_manager/features/deposit/deposit_data.dart';
 import 'package:mess_manager/features/deposit/deposit_screen.dart' show depositMeta;
+import 'package:mess_manager/features/duty/duty_data.dart' show stepLabel, turnLabel;
+import 'package:mess_manager/features/duty/duty_screen.dart' show dutyDayLabel, dutyWhen;
 import 'package:mess_manager/features/meals/meal_data.dart';
 import 'package:mess_manager/features/members/members_data.dart';
 import 'package:mess_manager/features/members/members_screen.dart' show memberSub;
@@ -365,6 +367,31 @@ void main() {
       expect(noticeWhen(DateTime(2026, 12, 6, 0, 30), today), 'গতকাল, ১২:৩০');
       expect(noticeWhen(DateTime(2026, 12, 1, 9), today), '১ ডিসেম্বর');
       expect(noticeWhen(DateTime(2025, 12, 1, 9), today), '১ ডিসেম্বর ২০২৫');
+    });
+  });
+
+  group('duty', () {
+    final today = DateTime(2026, 12, 7); // সোমবার
+
+    test('day headers', () {
+      expect(dutyDayLabel(today, today), 'আজ · সোমবার ৭');
+      expect(dutyDayLabel(DateTime(2026, 12, 8), today), 'কাল · মঙ্গলবার ৮');
+      expect(dutyDayLabel(DateTime(2026, 12, 9), today), 'বুধবার ৯');
+    });
+
+    test('one-line when', () {
+      expect(dutyWhen(today, today), 'আজ, সোমবার, ৭ ডিসেম্বর');
+      expect(dutyWhen(DateTime(2026, 12, 11), today), 'শুক্রবার, ১১ ডিসেম্বর');
+    });
+
+    test('step labels', () {
+      expect(stepLabel(1), 'প্রতিদিন');
+      expect(stepLabel(2), 'একদিন পর পর');
+      expect(stepLabel(7), 'সপ্তাহে ১ দিন');
+      expect(stepLabel(3), '৩ দিন পর পর');
+      expect(turnLabel(7, 1), '১ সপ্তাহ');
+      expect(turnLabel(3, 1), '৩ দিন');
+      expect(turnLabel(2, 7), '২ বার');
     });
   });
 }

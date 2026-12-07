@@ -263,6 +263,55 @@ delete from public.notices where id = (select id from nt);
 select pg_temp.ok((select count(*) from public.entry_comments where entry_type = 'notice') = 0, 'notice comments removed with the notice');
 select pg_temp.as_admin_db();
 
+-- duty roster -----------------------------------------------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.fails(format($$insert into public.duty_types (mess_id, name) values (%L, 'x')$$, (select mess from ctx)),
+  'row-level security', 'member cannot add a duty type');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+insert into public.duty_types (mess_id, name, rotation, start_date)
+values ((select mess from ctx), 'রান্না', array['00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000c']::uuid[], public.today_bd());
+create temp table dt as select id from public.duty_types where name = 'রান্না';
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.ok(public.extend_duty_rosters((select mess from ctx)) = 31, 'any member extends the roster 30 days ahead');
+select pg_temp.ok(public.extend_duty_rosters((select mess from ctx)) = 0, 'extending again adds nothing');
+select pg_temp.ok((select user_id = '00000000-0000-0000-0000-00000000000a' from public.duty_roster where duty_type_id = (select id from dt) and date = public.today_bd())
+  and (select user_id = '00000000-0000-0000-0000-00000000000c' from public.duty_roster where duty_type_id = (select id from dt) and date = public.today_bd() + 2), 'rotation order kept');
+select pg_temp.fails(format($$select public.mark_duty_done(%L)$$, (select id from public.duty_roster where duty_type_id = (select id from dt) and date = public.today_bd())),
+  'NOT_ALLOWED', 'member cannot tick someone else''s duty');
+select pg_temp.fails(format($$select public.mark_duty_done(%L)$$, (select id from public.duty_roster where duty_type_id = (select id from dt) and date = public.today_bd() + 2)),
+  'DUTY_FUTURE', 'future duty cannot be ticked');
+create temp table mine as select id from public.duty_roster where duty_type_id = (select id from dt) and date = public.today_bd() + 2;
+select public.request_duty_swap((select id from mine), '00000000-0000-0000-0000-00000000000b', null, 'পরীক্ষা আছে');
+select pg_temp.fails(format($$select public.request_duty_swap(%L, %L)$$, (select id from mine), '00000000-0000-0000-0000-00000000000b'), 'SWAP_PENDING', 'one open swap per duty');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select pg_temp.ok((select count(*) from public.notifications where type = 'duty_swap') = 1, 'swap request notified');
+select public.respond_duty_swap((select id from public.duty_swaps where roster_id = (select id from mine)), true);
+select pg_temp.ok((select user_id = '00000000-0000-0000-0000-00000000000b' from public.duty_roster where id = (select id from mine)), 'accepted swap moves the duty');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select public.mark_duty_done((select id from public.duty_roster where duty_type_id = (select id from dt) and date = public.today_bd()));
+select pg_temp.ok((select done_by = '00000000-0000-0000-0000-00000000000a' from public.duty_roster where duty_type_id = (select id from dt) and date = public.today_bd()), 'own duty ticked');
+select public.generate_duty_roster((select id from dt), public.today_bd(), public.today_bd() + 30);
+select pg_temp.ok((select done_at is not null from public.duty_roster where duty_type_id = (select id from dt) and date = public.today_bd()), 'rebuilding keeps done duties');
+-- one person keeps a turn for several days in a row
+insert into public.duty_types (mess_id, name, rotation, start_date, turn_days)
+values ((select mess from ctx), 'বাজার সপ্তাহ', array['00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000c']::uuid[], public.today_bd(), 7);
+create temp table wk as select id from public.duty_types where name = 'বাজার সপ্তাহ';
+select public.generate_duty_roster((select id from wk), public.today_bd(), public.today_bd() + 20);
+select pg_temp.ok((select count(*) = 7 and bool_and(user_id = '00000000-0000-0000-0000-00000000000b') from public.duty_roster where duty_type_id = (select id from wk) and date < public.today_bd() + 7)
+  and (select count(*) = 7 and bool_and(user_id = '00000000-0000-0000-0000-00000000000c') from public.duty_roster where duty_type_id = (select id from wk) and date between public.today_bd() + 7 and public.today_bd() + 13)
+  and (select user_id = '00000000-0000-0000-0000-00000000000b' from public.duty_roster where duty_type_id = (select id from wk) and date = public.today_bd() + 14), 'week-long turns rotate');
+select pg_temp.ok(public.assign_duty_range((select id from wk), public.today_bd() + 3, public.today_bd() + 40, '00000000-0000-0000-0000-00000000000a') = 38, 'manager hands a date range to one person');
+select pg_temp.ok((select bool_and(user_id = '00000000-0000-0000-0000-00000000000a') from public.duty_roster where duty_type_id = (select id from wk) and date between public.today_bd() + 3 and public.today_bd() + 40)
+  and (select user_id = '00000000-0000-0000-0000-00000000000b' from public.duty_roster where duty_type_id = (select id from wk) and date = public.today_bd() + 2), 'range assigned, days before untouched');
+select pg_temp.fails(format($$select public.assign_duty_range(%L, public.today_bd() - 1, public.today_bd(), %L)$$, (select id from wk), '00000000-0000-0000-0000-00000000000a'), 'DUTY_PAST', 'range cannot start in the past');
+select pg_temp.fails(format($$select public.assign_duty_range(%L, public.today_bd() + 5, public.today_bd() + 2, %L)$$, (select id from wk), '00000000-0000-0000-0000-00000000000a'), 'BAD_RANGE', 'range must end after it starts');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.fails(format($$select public.assign_duty_range(%L, public.today_bd(), public.today_bd() + 2, %L)$$, (select id from wk), '00000000-0000-0000-0000-00000000000c'), 'NOT_MANAGER', 'member cannot assign a range');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+select pg_temp.fails(format($$select public.extend_duty_rosters(%L)$$, (select mess from ctx)), 'NOT_MEMBER', 'non-member cannot extend');
+select pg_temp.as_admin_db();
+select pg_temp.ok(public.extend_all_duty_rosters() >= 0, 'nightly extend runs');
+
 -- removing a member ---------------------------------------------------------
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 select pg_temp.fails(format($$select public.remove_member(%L, %L)$$, (select mess from ctx), '00000000-0000-0000-0000-00000000000a'), 'USE_LEAVE', 'manager cannot remove themselves');
