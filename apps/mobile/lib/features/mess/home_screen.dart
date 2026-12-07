@@ -7,6 +7,7 @@ import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
 import '../session/session_controller.dart';
+import '../activity/activity_screen.dart';
 import '../bazar/add_bazar_screen.dart';
 import '../bazar/bazar_screen.dart';
 import '../balance/my_balance_screen.dart';
@@ -307,7 +308,8 @@ class _HomeTab extends ConsumerWidget {
       _SectionTitle(
         'সাম্প্রতিক পরিবর্তন',
         action: 'সব দেখুন',
-        onAction: () => _soon(context),
+        onAction: () => Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const ActivityScreen())),
       ),
       const SizedBox(height: 8),
       _WhiteBox(
@@ -1434,6 +1436,18 @@ class _MoreTab extends ConsumerWidget {
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const SharedScreen()),
+                  ),
+                ),
+                const Divider(height: 1, color: _lineSoft),
+                ListTile(
+                  leading: const Icon(
+                    Icons.history_rounded,
+                    color: AppColors.primary,
+                  ),
+                  title: const Text('Activity Log'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const ActivityScreen()),
                   ),
                 ),
                 const Divider(height: 1, color: _lineSoft),

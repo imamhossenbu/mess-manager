@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_manager/core/bn.dart';
+import 'package:mess_manager/features/activity/activity_data.dart';
 import 'package:mess_manager/features/balance/balance_data.dart';
 import 'package:mess_manager/features/balance/my_balance_screen.dart' show balanceTone, shareBasis;
 import 'package:mess_manager/features/bazar/add_bazar_screen.dart' show bnFullDate;
@@ -506,6 +507,86 @@ void main() {
       expect(week(false).items(3, 'lunch'), isEmpty);
       expect(week(true).editWeek, isNull);
       expect(week(false).editWeek, '2026-12-05');
+    });
+  });
+
+  group('activity log', () {
+    final today = DateTime(2026, 12, 7);
+    const names = {'a': 'রাকিব হাসান', 'b': 'সাকিব হোসেন', 't': 'তানভীর আহমেদ'};
+    ActivityLine line(String table, String action, {Map? old, Map? now, String? actor = 'a'}) => describeActivity(
+      {
+        'table_name': table,
+        'action': action,
+        'old_data': old,
+        'new_data': now,
+        'actor_id': actor,
+        'created_at': '2026-12-07T04:20:00Z',
+      },
+      names,
+      today,
+    );
+
+    test('Bangla suffixes', () {
+      expect(bnPossessive('সাকিব'), 'সাকিবের');
+      expect(bnPossessive('রাজু'), 'রাজুর');
+      expect(bnPossessive('২০২৬'), '২০২৬-এর');
+      expect(bnPossessive('Fahim'), 'Fahim-এর');
+      expect(bnObject('তানভীর'), 'তানভীরকে');
+      expect(bnObject('Fahim'), 'Fahim-কে');
+      expect(bnOf('রাকিব হাসান'), 'রাকিবের');
+    });
+
+    test('bazar edit shows the amount change', () {
+      final l = line(
+        'bazar_entries',
+        'update',
+        old: {'shopper_id': 'b', 'date': '2026-12-07', 'amount': 850},
+        now: {'shopper_id': 'b', 'date': '2026-12-07', 'amount': 800},
+      );
+      expect(l.who, 'রাকিব');
+      expect(l.text, 'সাকিবের আজকের বাজার edit করেছে');
+      expect((l.old, l.now), ('৳৮৫০', '৳৮০০'));
+      expect(l.kind, 'বাজার · বদল');
+    });
+
+    test('own entries say নিজের, one meal change is shown as a number', () {
+      final l = line(
+        'meals',
+        'update',
+        old: {'user_id': 'a', 'date': '2026-12-06', 'dinner': 1, 'guest': 0},
+        now: {'user_id': 'a', 'date': '2026-12-06', 'dinner': 1, 'guest': 2},
+      );
+      expect(l.text, 'নিজের গতকাল গেস্টের মিল');
+      expect((l.old, l.now), ('০', '২'));
+    });
+
+    test('role change, leaving, deletes and automatic changes', () {
+      final role = line(
+        'mess_members',
+        'update',
+        old: {'user_id': 't', 'role': 'member'},
+        now: {'user_id': 't', 'role': 'manager'},
+      );
+      expect(role.text, 'তানভীরকে Manager বানিয়েছে');
+      expect((role.old, role.now), ('Member', 'Manager'));
+      final left = line(
+        'mess_members',
+        'update',
+        old: {'user_id': 'b', 'left_at': null},
+        now: {'user_id': 'b', 'left_at': '2026-12-07'},
+        actor: 'b',
+      );
+      expect(left.text, 'mess ছেড়ে দিয়েছে');
+      final gone = line('shared_expenses', 'delete', old: {'title': 'ইন্টারনেট বিল', 'amount': 1200});
+      expect(gone.text, '"ইন্টারনেট বিল" মুছে দিয়েছে');
+      expect((gone.old, gone.now), ('৳১,২০০', '—'));
+      expect(line('months', 'insert', now: {'period': '2026-12-01'}, actor: null).who, 'App');
+    });
+
+    test('time on the right', () {
+      expect(activityTime(DateTime(2026, 12, 7, 22, 5), today), '১০:০৫');
+      expect(activityTime(DateTime(2026, 12, 6, 9), today), 'গতকাল');
+      expect(activityTime(DateTime(2026, 12, 2, 9), today), '২ ডিসেম্বর');
     });
   });
 }
