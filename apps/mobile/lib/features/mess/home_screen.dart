@@ -17,6 +17,7 @@ import '../summary/month_summary_screen.dart';
 import '../meals/meal_entry_screen.dart';
 import '../meals/meal_month_screen.dart';
 import '../members/members_screen.dart';
+import '../notices/notices_screen.dart';
 import 'home_data.dart';
 
 const _okGreen = Color(0xFF0F6B45);
@@ -489,7 +490,11 @@ class _HomeTab extends ConsumerWidget {
       ),
       if (d.notice != null) ...[
         const SizedBox(height: 14),
-        _NoticeCard(n: d.notice!, today: d.today),
+        GestureDetector(
+          onTap: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const NoticesScreen())),
+          child: _NoticeCard(n: d.notice!, today: d.today),
+        ),
       ],
     ];
   }
@@ -1422,6 +1427,18 @@ class _MoreTab extends ConsumerWidget {
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const SharedScreen()),
+                  ),
+                ),
+                const Divider(height: 1, color: _lineSoft),
+                ListTile(
+                  leading: const Icon(
+                    Icons.campaign_outlined,
+                    color: AppColors.amber,
+                  ),
+                  title: const Text('Notice Board'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const NoticesScreen()),
                   ),
                 ),
                 const Divider(height: 1, color: _lineSoft),

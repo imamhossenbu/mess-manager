@@ -232,6 +232,37 @@ select pg_temp.ok(true, 'reopened month takes entries again');
 select public.close_month((select id from m1));  -- stays closed: the mess delete below must still cascade
 select pg_temp.as_admin_db();
 
+-- notice board ----------------------------------------------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.fails(format($$insert into public.notices (mess_id, title) values (%L, 'fake')$$, (select mess from ctx)),
+  'row-level security', 'member cannot post a notice');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+insert into public.notices (mess_id, author_id, category, title, body, pinned)
+values ((select mess from ctx), '00000000-0000-0000-0000-00000000000c', 'urgent', 'ভাড়া ১০ তারিখের মধ্যে', 'সবাই deposit দিও', true);
+create temp table nt as select id from public.notices where title = 'ভাড়া ১০ তারিখের মধ্যে';
+select pg_temp.ok((select author_id = '00000000-0000-0000-0000-00000000000a' from public.notices where id = (select id from nt)), 'notice author is the poster, not forged');
+select pg_temp.ok(exists (select 1 from public.notice_reads where notice_id = (select id from nt) and user_id = '00000000-0000-0000-0000-00000000000a'), 'author has seen their own notice');
+update public.notices set title = 'ভাড়া ৯ তারিখের মধ্যে', author_id = '00000000-0000-0000-0000-00000000000b' where id = (select id from nt);
+select pg_temp.ok((select author_id = '00000000-0000-0000-0000-00000000000a' from public.notices where id = (select id from nt)), 'editing keeps the author');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.ok((select count(*) from public.notifications where type = 'notice' and title like 'জরুরি notice:%') = 1, 'urgent notice notified');
+select public.mark_notice_seen((select id from nt));
+select public.mark_notice_seen((select id from nt));
+select pg_temp.fails($$insert into public.notice_reads (notice_id, user_id) select id, '00000000-0000-0000-0000-00000000000b' from nt$$,
+  'permission denied', 'reads only through mark_notice_seen');
+insert into public.entry_comments (mess_id, entry_type, entry_id, author_id, body)
+values ((select mess from ctx), 'notice', (select id from nt), '00000000-0000-0000-0000-00000000000c', 'ঠিক আছে ভাই');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select public.mark_notice_seen((select id from nt));
+select pg_temp.ok((select count(*) from public.notice_reads where notice_id = (select id from nt)) = 2, 'seen counted once per member (author counted on posting)');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+select pg_temp.fails(format($$select public.mark_notice_seen(%L)$$, (select id from nt)), 'NOT_FOUND', 'outsider cannot mark seen');
+select pg_temp.ok((select count(*) from public.notice_reads) = 2, 'support admin (view_data, not a member) can view reads');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+delete from public.notices where id = (select id from nt);
+select pg_temp.ok((select count(*) from public.entry_comments where entry_type = 'notice') = 0, 'notice comments removed with the notice');
+select pg_temp.as_admin_db();
+
 -- removing a member ---------------------------------------------------------
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 select pg_temp.fails(format($$select public.remove_member(%L, %L)$$, (select mess from ctx), '00000000-0000-0000-0000-00000000000a'), 'USE_LEAVE', 'manager cannot remove themselves');

@@ -508,8 +508,9 @@ class _ReceiptBox extends ConsumerWidget {
 
 /// Loads a private receipt through a short-lived signed URL (fetched once per path).
 class ReceiptImage extends ConsumerStatefulWidget {
-  const ReceiptImage({super.key, required this.path, this.fit = BoxFit.cover});
+  const ReceiptImage({super.key, required this.path, this.fit = BoxFit.cover, this.bucket = 'receipts'});
   final String path;
+  final String bucket;
   final BoxFit fit;
 
   @override
@@ -520,7 +521,7 @@ class _ReceiptImageState extends ConsumerState<ReceiptImage> {
   late Future<String> _url = _sign();
 
   Future<String> _sign() =>
-      ref.read(sessionProvider).client.storage.from('receipts').createSignedUrl(widget.path, 3600);
+      ref.read(sessionProvider).client.storage.from(widget.bucket).createSignedUrl(widget.path, 3600);
 
   @override
   void didUpdateWidget(ReceiptImage old) {

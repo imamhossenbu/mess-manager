@@ -9,6 +9,8 @@ import 'package:mess_manager/features/deposit/deposit_screen.dart' show depositM
 import 'package:mess_manager/features/meals/meal_data.dart';
 import 'package:mess_manager/features/members/members_data.dart';
 import 'package:mess_manager/features/members/members_screen.dart' show memberSub;
+import 'package:mess_manager/features/notices/notice_create_screen.dart' show showUntil;
+import 'package:mess_manager/features/notices/notices_data.dart';
 import 'package:mess_manager/features/mess/home_data.dart';
 import 'package:mess_manager/features/session/session_controller.dart';
 import 'package:mess_manager/features/shared/shared_data.dart';
@@ -320,6 +322,49 @@ void main() {
         leftAt: DateTime(2026, 11, 3),
       );
       expect(memberSub(gone, me: false), 'রুম নেই · ৩ নভেম্বর ছেড়েছে');
+    });
+  });
+
+  group('notices', () {
+    test('kind maps from the DB value', () {
+      expect(NoticeKind.of('urgent'), NoticeKind.urgent);
+      expect(NoticeKind.of('bogus'), NoticeKind.general);
+      expect(NoticeKind.money.label, 'টাকা-পয়সা');
+    });
+
+    test('expiry is the start of the day after, Dhaka time', () {
+      expect(expiryFor(DateTime(2026, 12, 31)), '2027-01-01T00:00:00+06:00');
+      final n = Notice(
+        id: 'n',
+        kind: NoticeKind.general,
+        title: 't',
+        createdAt: DateTime(2026, 12, 1),
+        pinned: false,
+        push: true,
+        seenBy: const {},
+        comments: 0,
+        expiresAt: DateTime.parse('2026-12-12T00:00:00+06:00'),
+      );
+      expect(n.lastDay, DateTime(2026, 12, 11));
+      expect(n.expiredAt(DateTime.parse('2026-12-11T17:59:00Z')), isFalse);
+      expect(n.expiredAt(DateTime.parse('2026-12-11T18:00:00Z')), isTrue);
+    });
+
+    test('show-until wording', () {
+      final today = DateTime(2026, 12, 7); // সোমবার
+      expect(showUntil(null, today), 'সবসময় দেখাবে');
+      expect(showUntil(today, today), 'আজ পর্যন্ত');
+      expect(showUntil(DateTime(2026, 12, 8), today), 'কাল পর্যন্ত');
+      expect(showUntil(DateTime(2026, 12, 11), today), 'শুক্রবার পর্যন্ত');
+      expect(showUntil(DateTime(2026, 12, 20), today), '২০ ডিসেম্বর পর্যন্ত');
+    });
+
+    test('when line', () {
+      final today = DateTime(2026, 12, 7);
+      expect(noticeWhen(DateTime(2026, 12, 7, 21, 5), today), 'আজ, ৯:০৫');
+      expect(noticeWhen(DateTime(2026, 12, 6, 0, 30), today), 'গতকাল, ১২:৩০');
+      expect(noticeWhen(DateTime(2026, 12, 1, 9), today), '১ ডিসেম্বর');
+      expect(noticeWhen(DateTime(2025, 12, 1, 9), today), '১ ডিসেম্বর ২০২৫');
     });
   });
 }
