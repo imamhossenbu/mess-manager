@@ -1,0 +1,56 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mess_manager/core/bn.dart';
+import 'package:mess_manager/features/session/session_controller.dart';
+import 'package:mess_manager/router.dart';
+
+void main() {
+  group('bn formatting', () {
+    test('digits', () => expect(bnDigits('2026-12'), '২০২৬-১২'));
+    test('lakh grouping', () => expect(bnNumber(125000), '১,২৫,০০০'));
+    test('money signs', () {
+      expect(bnMoney(12450), '৳১২,৪৫০');
+      expect(bnMoney(-850), '−৳৮৫০');
+      expect(bnMoney(120, withPlus: true), '+৳১২০');
+      expect(bnMoney(46.46), '৳৪৬.৪৬');
+    });
+    test('month', () => expect(bnMonthYear(DateTime(2026, 12)), 'ডিসেম্বর ২০২৬'));
+  });
+
+  group('version compare', () {
+    test('numeric, not string', () => expect(compareVersions('1.4.2', '1.10.0'), lessThan(0)));
+    test('equal with build suffix', () => expect(compareVersions('1.0.0+3', '1.0.0'), 0));
+    test('newer', () => expect(compareVersions('2.0.0', '1.9.9'), greaterThan(0)));
+  });
+
+  group('router redirect', () {
+    String? r(String loc,
+            {GateStatus gate = GateStatus.ok,
+            bool signedIn = true,
+            bool loaded = true,
+            bool error = false,
+            bool hasMess = true}) =>
+        redirectFor(
+            location: loc,
+            gate: gate,
+            signedIn: signedIn,
+            membershipLoaded: loaded,
+            membershipError: error,
+            hasMess: hasMess);
+
+    test('loading config -> splash', () => expect(r('/login', gate: GateStatus.loading), '/splash'));
+    test('maintenance wins', () => expect(r('/home', gate: GateStatus.maintenance), '/maintenance'));
+    test('force update', () => expect(r('/home', gate: GateStatus.forceUpdate), '/update'));
+    test('signed out stays on auth pages', () {
+      expect(r('/signup', signedIn: false), isNull);
+      expect(r('/home', signedIn: false), '/login');
+      expect(r('/maintenance', signedIn: false), '/login');
+    });
+    test('signed in without mess -> setup', () => expect(r('/verify', hasMess: false), '/setup'));
+    test('signed in with mess leaves auth pages', () {
+      expect(r('/login'), '/home');
+      expect(r('/setup'), '/home');
+      expect(r('/home'), isNull);
+    });
+    test('membership error -> splash with retry', () => expect(r('/home', error: true), '/splash'));
+  });
+}

@@ -7,7 +7,7 @@ chat, notice, duty, poll আর সাপ্তাহিক menu। বাংল
 |---|---|---|
 | Database (Supabase, Postgres 17, Mumbai) | [`supabase/`](supabase/) | ✅ চালু |
 | Email template (OTP) | [`supabase/templates/`](supabase/templates/) | ✅ চালু |
-| Mobile app (Flutter) | [`apps/mobile/`](apps/mobile/) | শুরু হয়নি |
+| Mobile app (Flutter) | [`apps/mobile/`](apps/mobile/) | 🚧 login, OTP, mess তৈরি/join, home |
 | Admin panel (Next.js) | [`apps/admin/`](apps/admin/) | শুরু হয়নি |
 | Feature list | [`docs/SPEC.md`](docs/SPEC.md) | ✅ |
 

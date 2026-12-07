@@ -1,0 +1,188 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../core/bn.dart';
+import '../../core/errors.dart';
+
+enum GateStatus { loading, ok, maintenance, forceUpdate }
+
+class AppConfig {
+  AppConfig({
+    required this.latestVersion,
+    required this.minVersion,
+    required this.softUpdate,
+    required this.maintenance,
+    this.maintenanceMessage,
+    this.maintenanceUntil,
+    required this.flags,
+  });
+
+  final String latestVersion;
+  final String minVersion;
+  final bool softUpdate;
+  final bool maintenance;
+  final String? maintenanceMessage;
+  final DateTime? maintenanceUntil;
+  final Map<String, dynamic> flags;
+
+  bool feature(String key) => flags[key] != false;
+
+  factory AppConfig.fromJson(Map<String, dynamic> j) => AppConfig(
+        latestVersion: j['latest_version'] as String? ?? '1.0.0',
+        minVersion: j['min_version'] as String? ?? '1.0.0',
+        softUpdate: j['soft_update'] as bool? ?? true,
+        maintenance: j['maintenance'] as bool? ?? false,
+        maintenanceMessage: j['maintenance_message'] as String?,
+        maintenanceUntil: j['maintenance_until'] == null
+            ? null
+            : DateTime.tryParse(j['maintenance_until'] as String)?.toLocal(),
+        flags: (j['feature_flags'] as Map?)?.cast<String, dynamic>() ?? const {},
+      );
+}
+
+class Membership {
+  Membership({
+    required this.messId,
+    required this.messName,
+    required this.inviteCode,
+    required this.role,
+    this.address,
+    this.room,
+  });
+
+  final String messId;
+  final String messName;
+  final String inviteCode;
+  final String role;
+  final String? address;
+  final String? room;
+
+  bool get isManager => role == 'manager';
+}
+
+/// Single source of truth for "where should the app be?".
+/// The router listens to it (refreshListenable) and redirects.
+class SessionController extends ChangeNotifier {
+  SessionController(this.client) {
+    _start();
+  }
+
+  final SupabaseClient client;
+
+  GateStatus gate = GateStatus.loading;
+  AppConfig? config;
+  String appVersion = '0.0.0';
+
+  Membership? membership;
+  bool membershipLoaded = false;
+  String? membershipError;
+
+  /// While true the router does not redirect (used mid password-reset).
+  bool holdRedirect = false;
+
+  StreamSubscription<AuthState>? _authSub;
+  String? _lastUserId;
+
+  Session? get session => client.auth.currentSession;
+  User? get user => client.auth.currentUser;
+
+  Future<void> _start() async {
+    try {
+      appVersion = (await PackageInfo.fromPlatform()).version;
+    } catch (_) {}
+    await loadConfig();
+    _authSub = client.auth.onAuthStateChange.listen(_onAuth);
+  }
+
+  Future<void> loadConfig() async {
+    try {
+      final row = await client.from('app_config').select().eq('id', 1).maybeSingle();
+      config = row == null ? null : AppConfig.fromJson(row);
+    } catch (e) {
+      debugPrint('app_config failed: $e'); // offline: don't block the app
+    }
+    final c = config;
+    if (c != null && c.maintenance) {
+      gate = GateStatus.maintenance;
+    } else if (c != null && compareVersions(appVersion, c.minVersion) < 0) {
+      gate = GateStatus.forceUpdate;
+    } else {
+      gate = GateStatus.ok;
+    }
+    notifyListeners();
+  }
+
+  bool get updateAvailable {
+    final c = config;
+    return c != null && c.softUpdate && compareVersions(appVersion, c.latestVersion) < 0;
+  }
+
+  void _onAuth(AuthState state) {
+    final uid = state.session?.user.id;
+    if (state.event == AuthChangeEvent.signedIn && uid != null) {
+      // a pending account deletion is cancelled by logging in again
+      client.rpc('cancel_account_deletion').catchError((_) {});
+    }
+    if (uid != _lastUserId || state.event == AuthChangeEvent.initialSession) {
+      _lastUserId = uid;
+      refreshMembership();
+    } else {
+      notifyListeners();
+    }
+  }
+
+  Future<void> refreshMembership() async {
+    final uid = user?.id;
+    if (uid == null) {
+      membership = null;
+      membershipLoaded = true;
+      membershipError = null;
+      notifyListeners();
+      return;
+    }
+    try {
+      final row = await client
+          .from('mess_members')
+          .select('role, room, mess:messes(id, name, invite_code, address)')
+          .eq('user_id', uid)
+          .isFilter('left_at', null)
+          .maybeSingle();
+      if (row == null) {
+        membership = null;
+      } else {
+        final mess = row['mess'] as Map<String, dynamic>;
+        membership = Membership(
+          messId: mess['id'] as String,
+          messName: mess['name'] as String,
+          inviteCode: mess['invite_code'] as String,
+          address: mess['address'] as String?,
+          role: row['role'] as String,
+          room: row['room'] as String?,
+        );
+      }
+      membershipError = null;
+    } catch (e) {
+      membershipError = friendlyError(e);
+    }
+    membershipLoaded = true;
+    notifyListeners();
+  }
+
+  Future<void> signOut() async {
+    await client.auth.signOut();
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    super.dispose();
+  }
+}
+
+final sessionProvider = Provider<SessionController>((ref) {
+  throw UnimplementedError('overridden in main()');
+});
