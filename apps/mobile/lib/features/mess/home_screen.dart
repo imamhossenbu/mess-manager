@@ -1321,6 +1321,15 @@ class _InviteCard extends StatelessWidget {
 }
 
 // ------------------------------------------------------------------ other tabs
+/// One row of the More tab.
+typedef MoreItem = ({
+  IconData icon,
+  Color color,
+  String title,
+  String hint,
+  VoidCallback onTap,
+});
+
 class _MoreTab extends ConsumerWidget {
   const _MoreTab();
 
@@ -1329,6 +1338,93 @@ class _MoreTab extends ConsumerWidget {
     final s = ref.watch(sessionProvider);
     final m = s.membership!;
     final name = _HomeTab._myName(s, ref.watch(homeDataProvider).value);
+    void open(Widget page) =>
+        Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+
+    final money = <MoreItem>[
+      (
+        icon: Icons.receipt_long_outlined,
+        color: AppColors.primary,
+        title: 'আমার হিসাব',
+        hint: 'Meal আর Shared খাতা, কত বাকি',
+        onTap: () => _openBalance(context, Ledger.meal),
+      ),
+      (
+        icon: Icons.summarize_outlined,
+        color: AppColors.primary,
+        title: 'মাসের Summary',
+        hint: 'Meal rate, সবার হিসাব, মাস বন্ধ',
+        onTap: () => _openSummary(context),
+      ),
+      (
+        icon: Icons.account_balance_wallet_outlined,
+        color: AppColors.shared,
+        title: 'Deposit',
+        hint: 'কে কত টাকা দিয়েছে',
+        onTap: () => open(const DepositScreen()),
+      ),
+      (
+        icon: Icons.house_outlined,
+        color: AppColors.shared,
+        title: 'Shared খরচ',
+        hint: 'বাসা ভাড়া, বিদ্যুৎ, গ্যাস, বুয়া',
+        onTap: () => open(const SharedScreen()),
+      ),
+    ];
+    final life = <MoreItem>[
+      (
+        icon: Icons.campaign_outlined,
+        color: AppColors.amber,
+        title: 'Notice Board',
+        hint: 'মেসের ঘোষণা আর নিয়ম',
+        onTap: () => open(const NoticesScreen()),
+      ),
+      (
+        icon: Icons.checklist_rounded,
+        color: AppColors.amber,
+        title: 'Duty Roster',
+        hint: 'বাজার, রান্না, পরিষ্কারের পালা',
+        onTap: () => open(const DutyScreen()),
+      ),
+      (
+        icon: Icons.restaurant_menu_rounded,
+        color: AppColors.amber,
+        title: 'সাপ্তাহিক Menu',
+        hint: 'কোন দিন কী রান্না হবে',
+        onTap: () => open(const MenuScreen()),
+      ),
+      (
+        icon: Icons.how_to_vote_outlined,
+        color: AppColors.amber,
+        title: 'Poll',
+        hint: 'ভোট দিয়ে সিদ্ধান্ত নিন',
+        onTap: () => open(const PollsScreen()),
+      ),
+    ];
+    final mess = <MoreItem>[
+      (
+        icon: Icons.group_outlined,
+        color: AppColors.primary,
+        title: 'Member',
+        hint: m.isManager ? 'Member যোগ, বাদ, manager করা' : 'মেসে কারা আছে',
+        onTap: () => open(const MembersScreen()),
+      ),
+      (
+        icon: Icons.history_rounded,
+        color: AppColors.primary,
+        title: 'Activity Log',
+        hint: 'কে কখন কী বদলেছে',
+        onTap: () => open(const ActivityScreen()),
+      ),
+      (
+        icon: Icons.settings_outlined,
+        color: AppColors.primary,
+        title: 'Settings',
+        hint: 'Profile, password, মেসের নিয়ম',
+        onTap: () => open(const SettingsScreen()),
+      ),
+    ];
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 20, 18, 24),
       children: [
@@ -1338,201 +1434,87 @@ class _MoreTab extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         _WhiteBox(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 26,
-                backgroundColor: m.isManager
-                    ? AppColors.primary
-                    : AppColors.shared,
-                child: Text(
-                  _HomeTab._initial(name),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => open(const SettingsScreen()),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
                   children: [
-                    Text(
-                      name,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
+                    CircleAvatar(
+                      radius: 26,
+                      backgroundColor: m.isManager
+                          ? AppColors.primary
+                          : AppColors.shared,
+                      child: Text(
+                        _HomeTab._initial(name),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                    Text(
-                      '${m.messName} · ${m.isManager ? 'Manager' : 'Member'}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.muted,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            '${m.messName} · '
+                            '${m.isManager ? 'Manager' : 'Member'}',
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: AppColors.muted,
+                            ),
+                          ),
+                        ],
                       ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.muted,
                     ),
                   ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
         if (m.isManager) ...[
           const SizedBox(height: 12),
           _InviteCard(code: m.inviteCode),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: 22),
+        _MoreGroup(title: 'হিসাব-নিকাশ', items: money),
+        const SizedBox(height: 22),
+        _MoreGroup(title: 'মেসের কাজ', items: life),
+        const SizedBox(height: 22),
+        _MoreGroup(title: 'মেস', items: mess),
+        const SizedBox(height: 22),
         _WhiteBox(
           child: Material(
             type: MaterialType.transparency,
             child: Column(
               children: [
-                ListTile(
-                  leading: const Icon(
-                    Icons.receipt_long_outlined,
-                    color: AppColors.primary,
-                  ),
-                  title: const Text('আমার হিসাব'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => _openBalance(context, Ledger.meal),
-                ),
-                const Divider(height: 1, color: _lineSoft),
-                ListTile(
-                  leading: const Icon(
-                    Icons.summarize_outlined,
-                    color: AppColors.primary,
-                  ),
-                  title: const Text('মাসের Summary'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => _openSummary(context),
-                ),
-                const Divider(height: 1, color: _lineSoft),
-                ListTile(
-                  leading: const Icon(
-                    Icons.account_balance_wallet_outlined,
-                    color: AppColors.shared,
-                  ),
-                  title: const Text('Deposit'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const DepositScreen()),
-                  ),
-                ),
-                const Divider(height: 1, color: _lineSoft),
-                ListTile(
-                  leading: const Icon(
-                    Icons.house_outlined,
-                    color: AppColors.shared,
-                  ),
-                  title: const Text('Shared খরচ'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const SharedScreen()),
-                  ),
-                ),
-                const Divider(height: 1, color: _lineSoft),
-                ListTile(
-                  leading: const Icon(
-                    Icons.history_rounded,
-                    color: AppColors.primary,
-                  ),
-                  title: const Text('Activity Log'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const ActivityScreen()),
-                  ),
-                ),
-                const Divider(height: 1, color: _lineSoft),
-                ListTile(
-                  leading: const Icon(
-                    Icons.campaign_outlined,
-                    color: AppColors.amber,
-                  ),
-                  title: const Text('Notice Board'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const NoticesScreen()),
-                  ),
-                ),
-                const Divider(height: 1, color: _lineSoft),
-                ListTile(
-                  leading: const Icon(
-                    Icons.checklist_rounded,
-                    color: AppColors.amber,
-                  ),
-                  title: const Text('Duty Roster'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.of(
-                    context,
-                  ).push(MaterialPageRoute(builder: (_) => const DutyScreen())),
-                ),
-                const Divider(height: 1, color: _lineSoft),
-                ListTile(
-                  leading: const Icon(
-                    Icons.how_to_vote_outlined,
-                    color: AppColors.amber,
-                  ),
-                  title: const Text('Poll'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const PollsScreen()),
-                  ),
-                ),
-                const Divider(height: 1, color: _lineSoft),
-                ListTile(
-                  leading: const Icon(
-                    Icons.restaurant_menu_rounded,
-                    color: AppColors.amber,
-                  ),
-                  title: const Text('সাপ্তাহিক Menu'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.of(
-                    context,
-                  ).push(MaterialPageRoute(builder: (_) => const MenuScreen())),
-                ),
-                const Divider(height: 1, color: _lineSoft),
-                ListTile(
-                  leading: const Icon(
-                    Icons.group_outlined,
-                    color: AppColors.primary,
-                  ),
-                  title: const Text('Member'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const MembersScreen()),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        _WhiteBox(
-          child: Material(
-            type: MaterialType.transparency,
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(
-                    Icons.settings_outlined,
-                    color: AppColors.primary,
-                  ),
-                  title: const Text('Settings'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const SettingsScreen()),
-                  ),
-                ),
-                const Divider(height: 1, color: _lineSoft),
                 ListTile(
                   leading: const Icon(
                     Icons.logout_rounded,
                     color: AppColors.due,
                   ),
-                  title: const Text('Mess ছেড়ে দিন'),
+                  title: const Text(
+                    'Mess ছেড়ে দিন',
+                    style: TextStyle(color: AppColors.due),
+                  ),
                   onTap: () => confirmLeaveMess(context, s),
                 ),
                 const Divider(height: 1, color: _lineSoft),
@@ -1551,4 +1533,68 @@ class _MoreTab extends ConsumerWidget {
       ],
     );
   }
+}
+
+class _MoreGroup extends StatelessWidget {
+  const _MoreGroup({required this.title, required this.items});
+  final String title;
+  final List<MoreItem> items;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(left: 4, bottom: 8),
+        child: Text(
+          title,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: AppColors.muted,
+          ),
+        ),
+      ),
+      _WhiteBox(
+        child: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            children: [
+              for (final (i, it) in items.indexed) ...[
+                if (i > 0)
+                  const Divider(height: 1, indent: 64, color: _lineSoft),
+                ListTile(
+                  leading: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: it.color.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(it.icon, color: it.color, size: 20),
+                  ),
+                  title: Text(
+                    it.title,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    it.hint,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: AppColors.muted,
+                    ),
+                  ),
+                  trailing: const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.muted,
+                  ),
+                  onTap: it.onTap,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    ],
+  );
 }
