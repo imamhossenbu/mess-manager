@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_manager/core/bn.dart';
+import 'package:mess_manager/features/mess/home_data.dart';
 import 'package:mess_manager/features/session/session_controller.dart';
 import 'package:mess_manager/router.dart';
 
@@ -52,5 +53,24 @@ void main() {
       expect(r('/home'), isNull);
     });
     test('membership error -> splash with retry', () => expect(r('/home', error: true), '/splash'));
+  });
+
+  group('home helpers', () {
+    test('day month', () => expect(bnDayMonth(DateTime(2026, 12, 7)), '৭ ডিসেম্বর'));
+    test('relative day', () {
+      final today = DateTime(2026, 12, 7);
+      expect(bnRelativeDay(DateTime(2026, 12, 7), today), 'আজ');
+      expect(bnRelativeDay(DateTime(2026, 12, 8), today), 'কাল');
+      expect(bnRelativeDay(DateTime(2026, 12, 10), today), '১০ ডিসেম্বর');
+    });
+    test('menu day: 0 = শনিবার', () {
+      expect(menuDay(DateTime(2026, 12, 5)), 0); // Saturday
+      expect(menuDay(DateTime(2026, 12, 6)), 1); // Sunday
+      expect(menuDay(DateTime(2026, 12, 11)), 6); // Friday
+    });
+    test('meal counts add up', () {
+      final c = const MealCounts() + {'breakfast': 1, 'lunch': 1, 'dinner': 0.5, 'guest': 2};
+      expect(c.total, 4.5);
+    });
   });
 }

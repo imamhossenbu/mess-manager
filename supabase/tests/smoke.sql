@@ -196,5 +196,11 @@ select pg_temp.ok((select meal_cost > 0 from public.member_balances((select id f
 
 select pg_temp.ok((select count(*) > 0 from public.activity_log), 'activity log written');
 
+-- deleting a whole mess (admin) cascades without tripping the activity log FK
+select pg_temp.as_admin_db();
+delete from public.messes where id = (select mess from ctx);
+select pg_temp.ok(not exists (select 1 from public.messes where id = (select mess from ctx)), 'mess delete cascades');
+select pg_temp.ok(not exists (select 1 from public.activity_log where mess_id = (select mess from ctx)), 'its activity log went with it');
+
 \echo ALL SMOKE TESTS PASSED
 rollback;

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/bn.dart';
+import '../../core/env.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
@@ -67,6 +68,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _password = TextEditingController();
   bool _loading = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    // debug builds only: open a screen directly for screenshots (no email is sent)
+    final start = Env.takeDebugStartRoute();
+    if (start != null) WidgetsBinding.instance.addPostFrameCallback((_) => context.push(start));
+  }
 
   @override
   void dispose() {
@@ -335,20 +344,53 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> with _ResendC
     }
   }
 
+  String get _countdown =>
+      '${bnDigits(secondsLeft ~/ 60)}:${bnDigits((secondsLeft % 60).toString().padLeft(2, '0'))}';
+
   @override
   Widget build(BuildContext context) => _AuthPage(showBack: true, children: [
-        _Heading('কোড দিন', '${widget.email}-এ একটা ৬ সংখ্যার কোড পাঠানো হয়েছে'),
-        OtpInput(controller: _code, onCompleted: _verify),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(20)),
+            child: const Icon(Icons.mail_outline_rounded, size: 30, color: AppColors.primary),
+          ),
+        ),
+        const SizedBox(height: 24),
+        const Text('Email চেক করুন', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, height: 1.3)),
         const SizedBox(height: 8),
+        Text.rich(
+          TextSpan(children: [
+            TextSpan(text: widget.email, style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w700)),
+            const TextSpan(text: '-এ পাঠানো ৬ সংখ্যার code দিন'),
+          ]),
+          style: const TextStyle(fontSize: 15, color: AppColors.muted, height: 1.5),
+        ),
+        const SizedBox(height: 24),
+        OtpInput(controller: _code, onCompleted: _verify),
+        const SizedBox(height: 24),
         if (_error != null) ...[MessageBox(_error!), const SizedBox(height: 12)],
         if (_info != null) ...[MessageBox(_info!, error: false), const SizedBox(height: 12)],
-        PrimaryButton(label: 'যাচাই করুন', loading: _loading, onPressed: () => _verify()),
-        const SizedBox(height: 16),
-        Center(
-          child: secondsLeft > 0
-              ? Text('আবার কোড পাঠানো যাবে ${bnDigits(secondsLeft)} সেকেন্ড পর',
-                  style: const TextStyle(color: AppColors.muted))
-              : TextButton(onPressed: _resend, child: const Text('আবার কোড পাঠান')),
+        PrimaryButton(label: 'Verify করুন', loading: _loading, onPressed: () => _verify()),
+        const SizedBox(height: 12),
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            const Text('Code পাননি? Spam folder দেখুন, অথবা',
+                style: TextStyle(fontSize: 14, color: AppColors.muted)),
+            TextButton(
+              onPressed: secondsLeft > 0 ? null : _resend,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                disabledForegroundColor: AppColors.primary.withValues(alpha: 0.6),
+              ),
+              child: Text(secondsLeft > 0 ? 'আবার পাঠান ($_countdown)' : 'আবার পাঠান',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            ),
+          ],
         ),
         Center(
           child: TextButton(
@@ -356,9 +398,6 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> with _ResendC
             child: const Text('Email বদলান', style: TextStyle(color: AppColors.muted)),
           ),
         ),
-        const SizedBox(height: 8),
-        const Text('Email না পেলে Spam folder-ও দেখুন।',
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: AppColors.muted)),
       ]);
 }
 

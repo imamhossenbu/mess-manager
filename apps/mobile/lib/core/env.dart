@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Build-time config. Pass with:
 ///   flutter run --dart-define-from-file=env/dev.json
 class Env {
@@ -8,4 +10,14 @@ class Env {
 
   static const playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.messmanager.mess_manager';
+
+  /// Debug only: --dart-define=DEBUG_START=/verify?email=a@b.c opens that screen once
+  /// from the login page, so screens behind an email step can be checked without sending email.
+  static const _debugStart = String.fromEnvironment('DEBUG_START');
+  static bool _debugStartUsed = false;
+  static String? takeDebugStartRoute() {
+    if (!kDebugMode || _debugStart.isEmpty || _debugStartUsed) return null;
+    _debugStartUsed = true;
+    return _debugStart;
+  }
 }

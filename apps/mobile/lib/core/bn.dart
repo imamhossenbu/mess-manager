@@ -40,3 +40,14 @@ int compareVersions(String a, String b) {
   }
   return 0;
 }
+
+/// DateTime(2026, 12, 7) -> "৭ ডিসেম্বর"
+String bnDayMonth(DateTime d) => '${bnDigits(d.day)} ${_bnMonths[d.month - 1]}';
+
+/// "আজ" / "কাল" / "৯ ডিসেম্বর" relative to [today] (dates without time).
+String bnRelativeDay(DateTime d, DateTime today) {
+  final diff = DateTime(d.year, d.month, d.day).difference(today).inDays;
+  if (diff == 0) return 'আজ';
+  if (diff == 1) return 'কাল';
+  return bnDayMonth(d);
+}
