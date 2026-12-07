@@ -10,6 +10,8 @@ type Props = {
   detail?: string;
   /** Show a reason box in the dialog (saved in the audit log). */
   reason?: boolean;
+  /** Label for the reason box. */
+  reasonLabel?: string;
   tone?: "primary" | "danger" | "plain";
   action: (reason?: string) => Promise<ActionResult>;
 };
@@ -21,7 +23,7 @@ const styles = {
 };
 
 /** A button that runs a server action, optionally after a confirm dialog, and shows the outcome. */
-export function ActionButton({ label, confirm, detail, reason, tone = "plain", action }: Props) {
+export function ActionButton({ label, confirm, detail, reason, reasonLabel = "কারণ (log-এ থাকবে)", tone = "plain", action }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -55,7 +57,7 @@ export function ActionButton({ label, confirm, detail, reason, tone = "plain", a
             {detail && <p className="mt-2 text-sm text-muted">{detail}</p>}
             {reason && (
               <label className="mt-4 block">
-                <span className="mb-1 block text-sm font-medium">কারণ (log-এ থাকবে)</span>
+                <span className="mb-1 block text-sm font-medium">{reasonLabel}</span>
                 <textarea
                   value={why}
                   onChange={(e) => setWhy(e.target.value)}

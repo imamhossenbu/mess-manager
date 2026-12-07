@@ -6,6 +6,9 @@ const byHint: Record<string, string> = {
   SELF_BLOCK: "নিজেকে block করা যায় না।",
   BLOCK_SUPER_ADMIN: "Super Admin-কে block করা যায় না।",
   ROLE_LOCKED: "Super Admin role বদলানো বা মোছা যায় না।",
+  EMPTY: "কিছু লিখুন।",
+  BAD_TARGET: "এটা মোছা যায় না।",
+  NOT_TICKET_ADMIN: "এই admin ticket দেখার অনুমতি পাননি।",
   LAST_SUPER_ADMIN: "অন্তত একজন সক্রিয় Super Admin থাকতে হবে।",
 };
 

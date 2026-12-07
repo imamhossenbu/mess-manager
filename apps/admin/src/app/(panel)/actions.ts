@@ -51,3 +51,29 @@ export async function sendPasswordReset(user: string, email: string): Promise<Ac
   await sb.rpc("admin_note_action", { p_action: "user.password_reset", p_target_type: "user", p_target_id: user, p_detail: {} });
   return { ok: true, message: `${email}-এ password reset-এর code পাঠানো হয়েছে` };
 }
+
+// ---------- reports ----------
+export async function handleReport(report: string, status: "open" | "resolved" | "dismissed", removeMessage: boolean, note?: string) {
+  const done = removeMessage
+    ? "Message মুছে দেওয়া হয়েছে, report সমাধান হয়েছে"
+    : { open: "Report আবার খোলা হয়েছে", resolved: "সমাধান হয়েছে বলে রাখা হলো", dismissed: "Report বাতিল করা হয়েছে" }[status];
+  return call("admin_handle_report", { p_report: report, p_status: status, p_note: note ?? null, p_remove_message: removeMessage },
+    ["/reports", "/"], done);
+}
+
+// ---------- tickets ----------
+export async function replyTicket(ticket: string, body: string, internal: boolean, close: boolean) {
+  return call("admin_reply_ticket", { p_ticket: ticket, p_body: body, p_internal: internal, p_close: close },
+    [`/tickets/${ticket}`, "/tickets", "/"],
+    internal ? "Note রাখা হয়েছে" : close ? "উত্তর পাঠানো হয়েছে, ticket বন্ধ" : "উত্তর পাঠানো হয়েছে, user notification পাবে");
+}
+
+export async function setTicketStatus(ticket: string, status: "open" | "answered" | "closed") {
+  return call("admin_set_ticket_status", { p_ticket: ticket, p_status: status }, [`/tickets/${ticket}`, "/tickets", "/"],
+    status === "closed" ? "Ticket বন্ধ করা হয়েছে" : "Ticket আবার খোলা হয়েছে");
+}
+
+export async function assignTicket(ticket: string, admin: string | null) {
+  return call("admin_assign_ticket", { p_ticket: ticket, p_admin: admin }, [`/tickets/${ticket}`, "/tickets"],
+    admin ? "দায়িত্ব দেওয়া হয়েছে" : "কারও দায়িত্বে নেই এখন");
+}

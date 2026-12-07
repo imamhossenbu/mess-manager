@@ -35,8 +35,8 @@ where u.email = 'you@example.com' and r.is_locked;
 
 | Status | Screens |
 |---|---|
-| Done | Login, Dashboard, সব Mess (search, status filter, paging), Mess-এর বিস্তারিত (block / close / reopen, new invite code, Manager বানানো, Activity), সব User (search, filters, block, logout everywhere, password reset code) |
-| Next | Report, Support ticket, Manager-দের message, Notification পাঠান, Activity log, App control, Admin টিম ও Role |
+| Done | Login, Dashboard, সব Mess (search, status filter, paging), Mess-এর বিস্তারিত (block / close / reopen, new invite code, Manager বানানো, Activity), সব User (search, filters, block, logout everywhere, password reset code), Report ও অভিযোগ (resolve / dismiss / reported chat message মুছে দেওয়া), Support ticket (reply, team-only note, assign, close / reopen) |
+| Next | Manager-দের message, Notification পাঠান, Activity log, App control, Admin টিম ও Role |
 
 Next.js 16: Cache Components and Partial Prefetching are on. Anything that reads cookies or
 `searchParams` sits inside `<Suspense>`.
