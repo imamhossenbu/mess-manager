@@ -9,6 +9,8 @@ import '../../widgets/common.dart';
 import '../session/session_controller.dart';
 import '../bazar/add_bazar_screen.dart';
 import '../bazar/bazar_screen.dart';
+import '../balance/my_balance_screen.dart';
+import '../deposit/deposit_data.dart' show Ledger;
 import '../deposit/deposit_screen.dart';
 import '../shared/shared_screen.dart';
 import '../meals/meal_entry_screen.dart';
@@ -220,6 +222,7 @@ class _HomeTab extends ConsumerWidget {
             child: _LedgerTile(
               label: 'আমার Meal খাতা',
               value: d.m('meal_balance'),
+              onTap: () => _openBalance(context, Ledger.meal),
             ),
           ),
           const SizedBox(width: 12),
@@ -227,6 +230,7 @@ class _HomeTab extends ConsumerWidget {
             child: _LedgerTile(
               label: 'আমার Shared খাতা',
               value: d.m('shared_balance'),
+              onTap: () => _openBalance(context, Ledger.shared),
             ),
           ),
         ],
@@ -363,6 +367,7 @@ class _HomeTab extends ConsumerWidget {
                   child: _SoftLedger(
                     label: 'আমার Meal খাতা',
                     value: d.m('meal_balance'),
+                    onTap: () => _openBalance(context, Ledger.meal),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -370,6 +375,7 @@ class _HomeTab extends ConsumerWidget {
                   child: _SoftLedger(
                     label: 'আমার Shared খাতা',
                     value: d.m('shared_balance'),
+                    onTap: () => _openBalance(context, Ledger.shared),
                   ),
                 ),
               ],
@@ -479,6 +485,9 @@ class _HomeTab extends ConsumerWidget {
     ];
   }
 }
+
+void _openBalance(BuildContext context, Ledger ledger) => Navigator.of(context)
+    .push(MaterialPageRoute(builder: (_) => MyBalanceScreen(initial: ledger)));
 
 void _soon(BuildContext context) =>
     showSnack(context, 'এই screen পরের ধাপে আসছে', kind: ToastKind.info);
@@ -731,95 +740,113 @@ class _RateCard extends StatelessWidget {
 }
 
 class _LedgerTile extends StatelessWidget {
-  const _LedgerTile({required this.label, required this.value});
+  const _LedgerTile({required this.label, required this.value, this.onTap});
   final String label;
   final num value;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = _tone(value);
     return _WhiteBox(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(fontSize: 13, color: AppColors.muted),
-          ),
-          const SizedBox(height: 4),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              bnMoney(value, withPlus: true),
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: value == 0 ? AppColors.ink : t.fg,
-              ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                ),
+                const SizedBox(height: 4),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    bnMoney(value, withPlus: true),
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: value == 0 ? AppColors.ink : t.fg,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: t.bg,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    t.word,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: t.fg,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 4),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(
-              color: t.bg,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              t.word,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: t.fg,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
 class _SoftLedger extends StatelessWidget {
-  const _SoftLedger({required this.label, required this.value});
+  const _SoftLedger({required this.label, required this.value, this.onTap});
   final String label;
   final num value;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = _tone(value, member: true);
     final ink = value < 0 ? _dueText : (value > 0 ? _okGreen : AppColors.muted);
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: t.bg,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: TextStyle(fontSize: 12, color: ink)),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              bnMoney(value, withPlus: true),
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: value == 0 ? AppColors.ink : t.fg,
+    return Material(
+      color: t.bg,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: TextStyle(fontSize: 12, color: ink)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  bnMoney(value, withPlus: true),
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: value == 0 ? AppColors.ink : t.fg,
+                  ),
+                ),
               ),
-            ),
+              Text(
+                t.word,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: ink,
+                ),
+              ),
+            ],
           ),
-          Text(
-            t.word,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: ink,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -1335,6 +1362,49 @@ class _MoreTab extends ConsumerWidget {
           const SizedBox(height: 12),
           _InviteCard(code: m.inviteCode),
         ],
+        const SizedBox(height: 12),
+        _WhiteBox(
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(
+                    Icons.receipt_long_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: const Text('আমার হিসাব'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => _openBalance(context, Ledger.meal),
+                ),
+                const Divider(height: 1, color: _lineSoft),
+                ListTile(
+                  leading: const Icon(
+                    Icons.account_balance_wallet_outlined,
+                    color: AppColors.shared,
+                  ),
+                  title: const Text('Deposit'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const DepositScreen()),
+                  ),
+                ),
+                const Divider(height: 1, color: _lineSoft),
+                ListTile(
+                  leading: const Icon(
+                    Icons.house_outlined,
+                    color: AppColors.shared,
+                  ),
+                  title: const Text('Shared খরচ'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SharedScreen()),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
         const SizedBox(height: 12),
         _WhiteBox(
           child: Material(

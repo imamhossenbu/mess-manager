@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_manager/core/bn.dart';
+import 'package:mess_manager/features/balance/balance_data.dart';
+import 'package:mess_manager/features/balance/my_balance_screen.dart' show balanceTone, shareBasis;
 import 'package:mess_manager/features/bazar/add_bazar_screen.dart' show bnFullDate;
 import 'package:mess_manager/features/bazar/bazar_data.dart';
 import 'package:mess_manager/features/deposit/deposit_data.dart';
@@ -199,6 +201,34 @@ void main() {
         'shared_expense_shares': [{'user_id': 'me', 'amount': 4}, {'user_id': 'o', 'amount': 6}],
       });
       expect(myShareTotal([e, e], 'me'), 8);
+    });
+  });
+
+  group('my balance', () {
+    test('balance = deposit - cost, rounded to paisa', () {
+      const b = MyBalance(mealCost: 2694.68, mealDeposit: 2000, sharedCost: 4350, sharedDeposit: 3500);
+      expect(b.mealBalance, -694.68);
+      expect(b.sharedBalance, -850);
+      expect(const MyBalance(mealCost: 0.1 + 0.2, mealDeposit: 0.3).mealBalance, 0);
+    });
+
+    test('tone words follow the sign', () {
+      expect(balanceTone(-695).caption, 'আপনাকে দিতে হবে');
+      expect(balanceTone(120).caption, 'আপনি ফেরত পাবেন');
+      expect(balanceTone(0).caption, 'হিসাব সমান');
+    });
+
+    test('share basis text', () {
+      SharedExpense e(bool custom) => SharedExpense(
+        id: 'x',
+        date: DateTime(2026, 12, 1),
+        title: 'ভাড়া',
+        amount: 15000,
+        custom: custom,
+        shares: const {'a': 3000, 'b': 3000, 'c': 3000, 'd': 3000, 'e': 3000},
+      );
+      expect(shareBasis(e(false)), '৳১৫,০০০ ÷ ৫ জন');
+      expect(shareBasis(e(true)), '৳১৫,০০০-এর Custom ভাগ');
     });
   });
 }
