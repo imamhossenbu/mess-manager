@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../core/bn.dart';
 import '../core/theme.dart';
+import 'feedback.dart';
 
 /// 6 boxes backed by one hidden TextField, so paste / SMS-style autofill
 /// / keyboard suggestions all work. Watches the clipboard: when the user
@@ -78,9 +79,7 @@ class _OtpInputState extends State<OtpInput> with WidgetsBindingObserver {
     final code = _extract(data?.text);
     if (!mounted) return;
     if (code == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Copy করা লেখায় ৬ সংখ্যার কোড পাওয়া যায়নি')),
-      );
+      showSnack(context, 'Copy করা লেখায় ৬ সংখ্যার কোড পাওয়া যায়নি', kind: ToastKind.error);
       return;
     }
     _fill(code);

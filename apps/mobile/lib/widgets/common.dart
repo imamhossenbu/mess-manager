@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 
+export 'feedback.dart';
+
 /// Logo mark used on auth screens.
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.size = 56});
@@ -129,8 +131,62 @@ String? validateNewPassword(String? v) {
   return null;
 }
 
-void showSnack(BuildContext context, String text) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
+/// Grey pill tabs from the design (Deposit / Shared / Balance screens).
+class PillTabs extends StatelessWidget {
+  const PillTabs({
+    super.key,
+    required this.labels,
+    required this.index,
+    required this.onChanged,
+    this.color = AppColors.primary,
+  });
+  final List<String> labels;
+  final int index;
+  final ValueChanged<int> onChanged;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(
+      color: const Color(0xFFE6EAE6),
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Row(
+      children: [
+        for (var i = 0; i < labels.length; i++)
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: i == index,
+              child: GestureDetector(
+                onTap: () => onChanged(i),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  constraints: const BoxConstraints(minHeight: 42),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 8,
+                  ),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: i == index ? Colors.white : Colors.transparent,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Text(
+                    labels[i],
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: i == index ? color : AppColors.muted,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }

@@ -97,7 +97,12 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
-            child: _LedgerTabs(value: _ledger, onChanged: (l) => setState(() => _ledger = l)),
+            child: PillTabs(
+              labels: const ['Meal deposit', 'Shared deposit'],
+              index: _ledger.index,
+              color: ledgerColor(_ledger),
+              onChanged: (i) => setState(() => _ledger = Ledger.values[i]),
+            ),
           ),
           Expanded(
             child: RefreshIndicator(
@@ -204,6 +209,7 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                                   ? () => showSnack(
                                       context,
                                       'এই জমা বাজার থেকে এসেছে। বদলাতে বাজারের তালিকা থেকে সেই বাজার এডিট করুন।',
+                                      kind: ToastKind.info,
                                     )
                                   : () => _openForm(list[i]),
                             ),
@@ -232,49 +238,6 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
           : null,
     );
   }
-}
-
-class _LedgerTabs extends StatelessWidget {
-  const _LedgerTabs({required this.value, required this.onChanged});
-  final Ledger value;
-  final ValueChanged<Ledger> onChanged;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(color: const Color(0xFFE6EAE6), borderRadius: BorderRadius.circular(14)),
-    child: Row(
-      children: [
-        for (final l in Ledger.values)
-          Expanded(
-            child: Semantics(
-              button: true,
-              selected: l == value,
-              child: GestureDetector(
-                onTap: () => onChanged(l),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  height: 42,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: l == value ? Colors.white : Colors.transparent,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Text(
-                    '${ledgerName(l)} deposit',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: l == value ? ledgerColor(l) : AppColors.muted,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
 }
 
 class _DepositRow extends StatelessWidget {
@@ -357,12 +320,13 @@ class _DepositFormState extends ConsumerState<DepositForm> {
 
   Future<void> _pickDate() async {
     final today = todayBd();
-    final d = await showDatePicker(
-      context: context,
-      initialDate: _date,
-      firstDate: DateTime(today.year - 1),
-      lastDate: today,
-      helpText: 'কবে টাকা দিয়েছে',
+    final d = await showBnDatePicker(
+      context,
+      initial: _date,
+      first: DateTime(today.year - 1),
+      last: today,
+      title: 'কবে টাকা দিয়েছে',
+      color: ledgerColor(widget.ledger),
     );
     if (d != null) setState(() => _date = d);
   }
@@ -403,19 +367,13 @@ class _DepositFormState extends ConsumerState<DepositForm> {
   }
 
   Future<void> _delete() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Deposit মুছবেন?'),
-        content: Text('${bnMoney(widget.existing!.amount)}-এর এই জমা মুছে গেলে পাবে/দেবে আবার হিসাব হবে।'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('না')),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('মুছুন', style: TextStyle(color: AppColors.danger)),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Deposit মুছবেন?',
+      message: '${bnMoney(widget.existing!.amount)}-এর এই জমা মুছে গেলে পাবে/দেবে আবার হিসাব হবে।',
+      cancelLabel: 'না',
+      confirmLabel: 'মুছুন',
+      danger: true,
     );
     if (ok != true) return;
     setState(() => _saving = true);

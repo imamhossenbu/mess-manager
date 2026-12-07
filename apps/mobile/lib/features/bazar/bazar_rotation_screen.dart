@@ -109,14 +109,10 @@ class _BazarRotationScreenState extends ConsumerState<BazarRotationScreen> {
               const SizedBox(height: 18),
               const Text('কবে থেকে শুরু', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
-              SegmentedButton<bool>(
-                segments: [
-                  ButtonSegment(value: false, label: Text('আজ (${bnDayMonth(today)})')),
-                  ButtonSegment(value: true, label: Text('কাল (${bnDayMonth(today.add(const Duration(days: 1)))})')),
-                ],
-                selected: {_startTomorrow},
-                showSelectedIcon: false,
-                onSelectionChanged: (v) => setState(() => _startTomorrow = v.first),
+              PillTabs(
+                labels: ['আজ (${bnDayMonth(today)})', 'কাল (${bnDayMonth(today.add(const Duration(days: 1)))})'],
+                index: _startTomorrow ? 1 : 0,
+                onChanged: (i) => setState(() => _startTomorrow = i == 1),
               ),
               const SizedBox(height: 18),
               const Text('পালার ক্রম', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),

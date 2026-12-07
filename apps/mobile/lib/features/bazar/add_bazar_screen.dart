@@ -71,12 +71,12 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
 
   Future<void> _pickDate() async {
     final today = todayBd();
-    final d = await showDatePicker(
-      context: context,
-      initialDate: _date,
-      firstDate: DateTime(today.year - 1),
-      lastDate: today,
-      helpText: 'বাজারের তারিখ',
+    final d = await showBnDatePicker(
+      context,
+      initial: _date,
+      first: DateTime(today.year - 1),
+      last: today,
+      title: 'বাজারের তারিখ',
     );
     if (d == null || d == _date) return;
     final monthChanged = d.month != _date.month || d.year != _date.year;
@@ -93,7 +93,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
       if (f == null) return;
       final bytes = await f.readAsBytes();
       if (bytes.length > 5 * 1024 * 1024) {
-        if (mounted) showSnack(context, 'ছবিটা ৫ MB-এর বেশি বড়। ছোট ছবি দিন।');
+        if (mounted) showSnack(context, 'ছবিটা ৫ MB-এর বেশি বড়। ছোট ছবি দিন।', kind: ToastKind.error);
         return;
       }
       setState(() {
@@ -101,7 +101,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
         _newReceiptBytes = bytes;
       });
     } catch (e) {
-      if (mounted) showSnack(context, 'ছবি নেওয়া যায়নি');
+      if (mounted) showSnack(context, 'ছবি নেওয়া যায়নি', kind: ToastKind.error);
     }
   }
 
@@ -201,19 +201,13 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
   }
 
   Future<void> _delete() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('বাজার মুছবেন?'),
-        content: Text('${bnMoney(widget.existing!.amount)}-এর এই বাজার মুছে গেলে meal rate আবার হিসাব হবে।'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('না')),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('মুছুন', style: TextStyle(color: AppColors.danger)),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: 'বাজার মুছবেন?',
+      message: '${bnMoney(widget.existing!.amount)}-এর এই বাজার মুছে গেলে meal rate আবার হিসাব হবে।',
+      cancelLabel: 'না',
+      confirmLabel: 'মুছুন',
+      danger: true,
     );
     if (ok != true) return;
     setState(() => _saving = true);
@@ -455,7 +449,6 @@ class _SelfPaidCard extends StatelessWidget {
       child: SwitchListTile(
         value: value,
         onChanged: onChanged,
-        activeThumbColor: AppColors.primary,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: const Text('নিজের টাকায় বাজার করেছে', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
         subtitle: Text(

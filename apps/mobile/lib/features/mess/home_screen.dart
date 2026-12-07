@@ -10,6 +10,7 @@ import '../session/session_controller.dart';
 import '../bazar/add_bazar_screen.dart';
 import '../bazar/bazar_screen.dart';
 import '../deposit/deposit_screen.dart';
+import '../shared/shared_screen.dart';
 import '../meals/meal_entry_screen.dart';
 import '../meals/meal_month_screen.dart';
 import 'home_data.dart';
@@ -270,7 +271,8 @@ class _HomeTab extends ConsumerWidget {
             icon: Icons.house_outlined,
             label: 'Shared খরচ',
             shared: true,
-            onTap: () => _soon(context),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const SharedScreen())),
           ),
         ],
       ),
@@ -479,7 +481,7 @@ class _HomeTab extends ConsumerWidget {
 }
 
 void _soon(BuildContext context) =>
-    showSnack(context, 'এই screen পরের ধাপে আসছে');
+    showSnack(context, 'এই screen পরের ধাপে আসছে', kind: ToastKind.info);
 
 // ------------------------------------------------------------------ pieces
 class _Header extends StatelessWidget {
@@ -1365,34 +1367,21 @@ class _MoreTab extends ConsumerWidget {
   }
 
   Future<void> _confirmLeave(BuildContext context, SessionController s) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Mess ছেড়ে দেবেন?'),
-        content: const Text(
-          'আপনার পুরনো হিসাব mess-এ থেকে যাবে। পরে invite code দিয়ে আবার যোগ দিতে পারবেন।',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('না'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text(
-              'ছেড়ে দিন',
-              style: TextStyle(color: AppColors.danger),
-            ),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Mess ছেড়ে দেবেন?',
+      message: 'আপনার পুরনো হিসাব mess-এ থেকে যাবে। পরে invite code দিয়ে আবার যোগ দিতে পারবেন।',
+      confirmLabel: 'ছেড়ে দিন',
+      danger: true,
     );
     if (ok != true) return;
     try {
       await s.client.rpc('leave_mess');
       await s.refreshMembership();
     } catch (e) {
-      if (context.mounted) showSnack(context, friendlyError(e));
+      if (context.mounted) {
+        showSnack(context, friendlyError(e), kind: ToastKind.error);
+      }
     }
   }
 }

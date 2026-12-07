@@ -7,6 +7,8 @@ import 'package:mess_manager/features/deposit/deposit_screen.dart' show depositM
 import 'package:mess_manager/features/meals/meal_data.dart';
 import 'package:mess_manager/features/mess/home_data.dart';
 import 'package:mess_manager/features/session/session_controller.dart';
+import 'package:mess_manager/features/shared/shared_data.dart';
+import 'package:mess_manager/features/shared/shared_screen.dart' show splitSummary;
 import 'package:mess_manager/router.dart';
 
 void main() {
@@ -167,6 +169,36 @@ void main() {
     test('meta line', () {
       expect(depositMeta(dep(1, method: 'bkash')), '৬ ডিসেম্বর · bKash');
       expect(depositMeta(dep(1)), '৬ ডিসেম্বর');
+    });
+  });
+
+  group('shared', () {
+    test('equal shares match the database rule', () {
+      expect(equalShares(1000, ['a', 'b', 'c']), {'a': 333.34, 'b': 333.33, 'c': 333.33});
+      expect(equalShares(100.01, ['a', 'b']), {'a': 50.01, 'b': 50.0});
+      expect(equalShares(500, []), isEmpty);
+    });
+    test('shares sum is paisa exact', () => expect(sharesSum([0.1, 0.2, 1799.7]), 1800));
+    test('split summary', () {
+      SharedExpense e(bool custom) => SharedExpense.fromRow({
+        'id': 'x',
+        'date': '2026-12-01',
+        'title': 'বিদ্যুৎ',
+        'amount': 1800,
+        'split': custom ? 'custom' : 'equal',
+        'shared_expense_shares': [
+          for (final u in ['a', 'b', 'c', 'd', 'e']) {'user_id': u, 'amount': 360},
+        ],
+      });
+      expect(splitSummary(e(false)), '৫ জনে সমান ভাগ · ৳৩৬০ করে');
+      expect(splitSummary(e(true)), 'Custom ভাগ · ৫ জন');
+    });
+    test('my share total', () {
+      final e = SharedExpense.fromRow({
+        'id': 'x', 'date': '2026-12-01', 'title': 't', 'amount': 10, 'split': 'equal',
+        'shared_expense_shares': [{'user_id': 'me', 'amount': 4}, {'user_id': 'o', 'amount': 6}],
+      });
+      expect(myShareTotal([e, e], 'me'), 8);
     });
   });
 }

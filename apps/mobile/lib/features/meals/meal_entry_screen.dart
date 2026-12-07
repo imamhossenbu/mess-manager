@@ -86,16 +86,13 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
 
   Future<bool> _confirmDiscard() async {
     if (!_dirty) return true;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('সেভ করা হয়নি'),
-        content: const Text('এই দিনের পরিবর্তন সেভ করা হয়নি। সেভ না করেই চলে যাবেন?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('থাকুন')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('সেভ ছাড়া যান')),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: 'সেভ করা হয়নি',
+      message: 'এই দিনের পরিবর্তন সেভ করা হয়নি। সেভ না করেই চলে যাবেন?',
+      cancelLabel: 'থাকুন',
+      confirmLabel: 'সেভ ছাড়া যান',
+      danger: true,
     );
     return ok == true;
   }
@@ -117,7 +114,7 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
     try {
       final prev = await mealsOn(_s.client, _s.membership!.messId, _day.subtract(const Duration(days: 1)));
       if (!mounted) return;
-      if (prev.isEmpty) return showSnack(context, 'আগের দিনের কোনো মিল নেই');
+      if (prev.isEmpty) return showSnack(context, 'আগের দিনের কোনো মিল নেই', kind: ToastKind.info);
       final active = members.where((m) => m.active).map((m) => m.userId).toSet();
       setState(() {
         for (final e in prev.entries) {
@@ -125,7 +122,7 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
         }
       });
     } catch (e) {
-      if (mounted) showSnack(context, friendlyError(e));
+      if (mounted) showSnack(context, friendlyError(e), kind: ToastKind.error);
     }
   }
 
@@ -151,7 +148,7 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
       await _load();
       if (mounted) showSnack(context, 'মিল সেভ হয়েছে');
     } catch (e) {
-      if (mounted) showSnack(context, friendlyError(e));
+      if (mounted) showSnack(context, friendlyError(e), kind: ToastKind.error);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

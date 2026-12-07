@@ -96,6 +96,12 @@ set constraints all deferred;
 select pg_temp.ok((select array_agg(s.amount order by s.amount desc) from public.shared_expense_shares s
                    join public.shared_expenses e on e.id = s.expense_id where e.title = 'বিদ্যুৎ') = array[333.34, 333.33, 333.33]::numeric[],
                   'equal split 1000/3 = 333.34 + 333.33 + 333.33');
+select public.add_shared_expense((select mess from ctx), '2026-12-01', 'পানি', 100.01, 'equal', 'পানি',
+  '[{"user_id":"00000000-0000-0000-0000-00000000000b"},{"user_id":"00000000-0000-0000-0000-00000000000c"}]');
+select pg_temp.ok((select array_agg(s.amount order by s.user_id) from public.shared_expense_shares s
+                   join public.shared_expenses e on e.id = s.expense_id where e.title = 'পানি') = array[50.01, 50.00]::numeric[],
+                  'equal split among chosen members only');
+delete from public.shared_expenses where title = 'পানি';
 
 -- calculations -----------------------------------------------------------
 create temp table m1 as select public.get_or_create_month((select mess from ctx), '2026-12-15') as id;

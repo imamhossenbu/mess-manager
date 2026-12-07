@@ -165,10 +165,10 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
                 children: [
                   const Text('বাজার', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 12),
-                  _Tabs(
+                  PillTabs(
                     index: _tab,
                     labels: const ['বাজারের তালিকা', 'বাজারের পালা'],
-                    onTap: (i) => setState(() => _tab = i),
+                    onChanged: (i) => setState(() => _tab = i),
                   ),
                 ],
               ),
@@ -347,50 +347,6 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
       ],
     );
   }
-}
-
-class _Tabs extends StatelessWidget {
-  const _Tabs({required this.index, required this.labels, required this.onTap});
-  final int index;
-  final List<String> labels;
-  final ValueChanged<int> onTap;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(color: const Color(0xFFE6EAE6), borderRadius: BorderRadius.circular(14)),
-    child: Row(
-      children: [
-        for (var i = 0; i < labels.length; i++)
-          Expanded(
-            child: Semantics(
-              selected: i == index,
-              button: true,
-              child: GestureDetector(
-                onTap: () => onTap(i),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  height: 42,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: i == index ? Colors.white : Colors.transparent,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Text(
-                    labels[i],
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: i == index ? AppColors.primary : AppColors.muted,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
 }
 
 class _EntryCard extends StatelessWidget {
