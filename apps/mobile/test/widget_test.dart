@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_manager/core/bn.dart';
 import 'package:mess_manager/features/bazar/add_bazar_screen.dart' show bnFullDate;
 import 'package:mess_manager/features/bazar/bazar_data.dart';
+import 'package:mess_manager/features/deposit/deposit_data.dart';
+import 'package:mess_manager/features/deposit/deposit_screen.dart' show depositMeta;
 import 'package:mess_manager/features/meals/meal_data.dart';
 import 'package:mess_manager/features/mess/home_data.dart';
 import 'package:mess_manager/features/session/session_controller.dart';
@@ -141,5 +143,30 @@ void main() {
       expect(const BazarDuty(id: 'x', rotation: [], frequency: 'every_n_days', intervalDays: 3).step, 3);
     });
     test('full Bangla date', () => expect(bnFullDate(DateTime(2026, 12, 7)), '৭ ডিসেম্বর ২০২৬, সোমবার'));
+  });
+
+  group('deposit', () {
+    Deposit dep(num amount, {String ledger = 'meal', String? method}) => Deposit.fromRow({
+      'id': 'x',
+      'user_id': 'u',
+      'ledger': ledger,
+      'amount': amount,
+      'date': '2026-12-06',
+      'method': method,
+      'note': null,
+    });
+    test('row parsing and ledger', () {
+      expect(dep(1, ledger: 'shared').ledger, Ledger.shared);
+      expect(dep(1).ledger, Ledger.meal);
+    });
+    test('total', () => expect(depositTotal([dep(2000), dep(1500.5)]), 3500.5));
+    test('method labels', () {
+      expect(methodLabel('bkash'), 'bKash');
+      expect(methodLabel(null), '');
+    });
+    test('meta line', () {
+      expect(depositMeta(dep(1, method: 'bkash')), '৬ ডিসেম্বর · bKash');
+      expect(depositMeta(dep(1)), '৬ ডিসেম্বর');
+    });
   });
 }

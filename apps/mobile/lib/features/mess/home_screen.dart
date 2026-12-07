@@ -9,6 +9,7 @@ import '../../widgets/common.dart';
 import '../session/session_controller.dart';
 import '../bazar/add_bazar_screen.dart';
 import '../bazar/bazar_screen.dart';
+import '../deposit/deposit_screen.dart';
 import '../meals/meal_entry_screen.dart';
 import '../meals/meal_month_screen.dart';
 import 'home_data.dart';
@@ -262,7 +263,8 @@ class _HomeTab extends ConsumerWidget {
             icon: Icons.account_balance_wallet_outlined,
             label: 'Deposit',
             shared: true,
-            onTap: () => _soon(context),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const DepositScreen())),
           ),
           _QuickAction(
             icon: Icons.house_outlined,

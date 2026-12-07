@@ -113,6 +113,13 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
                 Text(bnMoney(e.amount), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
               ],
             ),
+            if (e.paidBySelf) ...[
+              const SizedBox(height: 10),
+              Text(
+                '${firstName(names[e.shopperId] ?? '')} নিজের টাকায় বাজার করেছে, তাই এই টাকা তার Meal deposit-এ জমা হয়েছে।',
+                style: const TextStyle(fontSize: 13, color: AppColors.primary),
+              ),
+            ],
             if ((e.items ?? '').isNotEmpty) ...[
               const SizedBox(height: 14),
               Text(e.items!, style: const TextStyle(fontSize: 15, height: 1.5)),
@@ -137,6 +144,10 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // bazar/deposit saved elsewhere (home quick action etc.) refreshes home data; follow it
+    ref.listen(homeDataProvider, (prev, next) {
+      if (prev?.isLoading == false && next.isLoading) _load();
+    });
     final s = ref.watch(sessionProvider);
     final isManager = s.membership!.isManager;
     final members = ref.watch(messMembersProvider).value ?? const <MemberLite>[];
@@ -439,13 +450,21 @@ class _EntryCard extends StatelessWidget {
                   style: const TextStyle(fontSize: 13, color: AppColors.muted, height: 1.4),
                 ),
               ],
-              if (entry.receiptPath != null) ...[
+              if (entry.receiptPath != null || entry.paidBySelf) ...[
                 const SizedBox(height: 6),
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.receipt_long_outlined, size: 16, color: AppColors.muted),
-                    SizedBox(width: 4),
-                    Text('রশিদ আছে', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                    if (entry.receiptPath != null) ...const [
+                      Icon(Icons.receipt_long_outlined, size: 16, color: AppColors.muted),
+                      SizedBox(width: 4),
+                      Text('রশিদ আছে', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                      SizedBox(width: 12),
+                    ],
+                    if (entry.paidBySelf) ...const [
+                      Icon(Icons.account_balance_wallet_outlined, size: 16, color: AppColors.primary),
+                      SizedBox(width: 4),
+                      Text('নিজের টাকায় · deposit-এ জমা', style: TextStyle(fontSize: 12, color: AppColors.primary)),
+                    ],
                   ],
                 ),
               ],

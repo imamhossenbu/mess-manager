@@ -120,6 +120,22 @@ select pg_temp.ok((select meal_carry_in = 1700 and shared_carry_in = -5500 from 
 update public.bazar_entries set amount = 1000 where items = 'চাল, ডাল';
 select pg_temp.ok((select meal_carry_in = 1600 from public.month_totals((select id from m2))), 'editing December recalculates January');
 
+-- bazar paid from the shopper's own pocket becomes their meal deposit
+insert into public.bazar_entries (mess_id, date, shopper_id, amount, items, paid_by_self)
+values ((select mess from ctx), '2027-01-05', '00000000-0000-0000-0000-00000000000c', 250, 'নিজের টাকায়', true);
+select pg_temp.ok((select count(*) = 1 and sum(d.amount) = 250 from public.deposits d join public.bazar_entries b on b.id = d.bazar_id
+                   where b.items = 'নিজের টাকায়' and d.user_id = '00000000-0000-0000-0000-00000000000c' and d.ledger = 'meal'),
+                  'self-paid bazar adds a meal deposit');
+update public.bazar_entries set amount = 300 where items = 'নিজের টাকায়';
+select pg_temp.ok((select d.amount = 300 from public.deposits d join public.bazar_entries b on b.id = d.bazar_id where b.items = 'নিজের টাকায়'),
+                  'editing the bazar updates its deposit');
+update public.bazar_entries set paid_by_self = false where items = 'নিজের টাকায়';
+select pg_temp.ok(not exists (select 1 from public.deposits d join public.bazar_entries b on b.id = d.bazar_id where b.items = 'নিজের টাকায়'),
+                  'unmarking removes the deposit');
+update public.bazar_entries set paid_by_self = true where items = 'নিজের টাকায়';
+delete from public.bazar_entries where items = 'নিজের টাকায়';
+select pg_temp.ok(not exists (select 1 from public.deposits where bazar_id is not null), 'deleting the bazar removes the deposit');
+
 -- members & roles ----------------------------------------------------------
 select pg_temp.fails($$select public.leave_mess()$$, 'SOLE_MANAGER', 'sole manager cannot leave');
 select pg_temp.fails($$select public.request_account_deletion()$$, 'SOLE_MANAGER', 'sole manager cannot delete account');
@@ -153,7 +169,7 @@ select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 select pg_temp.ok((select count(*) from public.notifications where type = 'mention') = 1, 'mention notification');
 select pg_temp.ok((select count(*) from public.notifications where type = 'bazar') = 0, 'own bazar: no self notification');
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
-select pg_temp.ok((select count(*) from public.notifications where type = 'bazar') = 3, 'members notified about bazar');
+select pg_temp.ok((select count(*) from public.notifications where type = 'bazar') = 4, 'members notified about bazar');
 select type, title, body from public.notifications order by created_at limit 3;
 
 -- report, ticket, admin chat ----------------------------------------------

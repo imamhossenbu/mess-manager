@@ -36,6 +36,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
   late DateTime _date = widget.existing?.date ?? todayBd();
   late String? _shopper = widget.existing?.shopperId ?? widget.turnUserId ?? ref.read(sessionProvider).user!.id;
   late String? _receiptPath = widget.existing?.receiptPath;
+  late bool _paidBySelf = widget.existing?.paidBySelf ?? false;
   XFile? _newReceipt;
   Uint8List? _newReceiptBytes;
   ({num meals, num bazar})? _month;
@@ -177,6 +178,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
         'amount': amount,
         'items': _items.text.trim().isEmpty ? null : _items.text.trim(),
         'receipt_url': receipt,
+        'paid_by_self': _paidBySelf,
       };
       if (_editing) {
         await db.from('bazar_entries').update(row).eq('id', widget.existing!.id);
@@ -281,7 +283,10 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
                     controller: _amount,
                     autofocus: !_editing,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.]')), const BnDigitsFormatter()],
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.]')),
+                      const BnDigitsFormatter(),
+                    ],
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w700),
                     decoration: const InputDecoration(
@@ -329,6 +334,13 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
               style: const TextStyle(fontSize: 12, color: AppColors.muted),
             ),
           ],
+          const SizedBox(height: 12),
+          _SelfPaidCard(
+            value: _paidBySelf,
+            shopperName: chips.where((m) => m.userId == _shopper).firstOrNull?.name,
+            amount: amount,
+            onChanged: (v) => setState(() => _paidBySelf = v),
+          ),
           const SizedBox(height: 18),
           const FieldLabel('তারিখ'),
           InkWell(
@@ -416,6 +428,39 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
             border: Border(top: BorderSide(color: AppColors.line)),
           ),
           child: PrimaryButton(label: 'সেভ করুন', loading: _saving, onPressed: _save),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Paid from own pocket" switch: the amount then counts as the shopper's meal deposit.
+class _SelfPaidCard extends StatelessWidget {
+  const _SelfPaidCard({required this.value, required this.shopperName, required this.amount, required this.onChanged});
+  final bool value;
+  final String? shopperName;
+  final num amount;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final who = shopperName == null ? 'যে বাজার করেছে তার' : '${firstName(shopperName!)}-এর';
+    final money = amount > 0 ? bnMoney(amount) : 'এই টাকা';
+    return Material(
+      color: value ? AppColors.primarySoft : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: value ? AppColors.primary : AppColors.line),
+      ),
+      child: SwitchListTile(
+        value: value,
+        onChanged: onChanged,
+        activeThumbColor: AppColors.primary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        title: const Text('নিজের টাকায় বাজার করেছে', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+        subtitle: Text(
+          value ? '$money $who Meal deposit-এ জমা হবে' : 'Mess-এর টাকায় বাজার হলে বন্ধ রাখুন',
+          style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
         ),
       ),
     );
