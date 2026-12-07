@@ -84,6 +84,10 @@ class SessionController extends ChangeNotifier {
   /// While true the router does not redirect (used mid password-reset).
   bool holdRedirect = false;
 
+  /// Until then a fresh sign-in (a password re-check) does not cancel a pending deletion.
+  /// A time, not a flag: auth events reach the listener asynchronously.
+  DateTime? _keepDeletionUntil;
+
   StreamSubscription<AuthState>? _authSub;
   String? _lastUserId;
 
@@ -123,7 +127,7 @@ class SessionController extends ChangeNotifier {
 
   void _onAuth(AuthState state) {
     final uid = state.session?.user.id;
-    if (state.event == AuthChangeEvent.signedIn && uid != null) {
+    if (state.event == AuthChangeEvent.signedIn && uid != null && !_keepingDeletion) {
       // a pending account deletion is cancelled by logging in again
       client.rpc('cancel_account_deletion').catchError((_) {});
     }
@@ -171,6 +175,16 @@ class SessionController extends ChangeNotifier {
     membershipLoaded = true;
     notifyListeners();
   }
+
+  /// Re-checks the signed-in user's password. Throws on a wrong password.
+  Future<void> verifyPassword(String password) async {
+    final email = user?.email;
+    if (email == null) throw const AuthException('not signed in');
+    _keepDeletionUntil = DateTime.now().add(const Duration(seconds: 10));
+    await client.auth.signInWithPassword(email: email, password: password);
+  }
+
+  bool get _keepingDeletion => _keepDeletionUntil?.isAfter(DateTime.now()) ?? false;
 
   Future<void> signOut() async {
     await client.auth.signOut();

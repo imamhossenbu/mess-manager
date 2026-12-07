@@ -20,6 +20,8 @@ import 'package:mess_manager/features/mess/home_data.dart';
 import 'package:mess_manager/features/polls/poll_create_sheet.dart' show pollEndChoices;
 import 'package:mess_manager/features/polls/polls_data.dart';
 import 'package:mess_manager/features/session/session_controller.dart';
+import 'package:mess_manager/features/settings/settings_data.dart' show normalizePhone;
+import 'package:mess_manager/features/settings/settings_screen.dart' show initialOfName;
 import 'package:mess_manager/features/shared/shared_data.dart';
 import 'package:mess_manager/features/shared/shared_screen.dart' show splitSummary;
 import 'package:mess_manager/features/summary/month_summary_screen.dart' show tableMoney;
@@ -587,6 +589,23 @@ void main() {
       expect(activityTime(DateTime(2026, 12, 7, 22, 5), today), '১০:০৫');
       expect(activityTime(DateTime(2026, 12, 6, 9), today), 'গতকাল');
       expect(activityTime(DateTime(2026, 12, 2, 9), today), '২ ডিসেম্বর');
+    });
+  });
+
+  group('settings', () {
+    test('phone numbers normalise to 01XXXXXXXXX', () {
+      expect(normalizePhone('01712345678'), '01712345678');
+      expect(normalizePhone('+880 1712-345678'), '01712345678');
+      expect(normalizePhone('8801712345678'), '01712345678');
+      expect(normalizePhone('০১৭১২৩৪৫৬৭৮'), '01712345678');
+      expect(normalizePhone('0171234567'), isNull);
+      expect(normalizePhone('01212345678'), isNull);
+    });
+
+    test('avatar initial', () {
+      expect(initialOfName('রাকিব'), 'রা');
+      expect(initialOfName('sakib'), 'S');
+      expect(initialOfName(''), '?');
     });
   });
 }

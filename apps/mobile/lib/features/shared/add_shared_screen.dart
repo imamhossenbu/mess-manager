@@ -42,6 +42,16 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
   void initState() {
     super.initState();
     _amount.addListener(() => setState(() {}));
+    if (!_editing) _loadDefaultSplit();
+  }
+
+  /// New costs start with the mess's default split (set in Settings).
+  Future<void> _loadDefaultSplit() async {
+    final s = ref.read(sessionProvider);
+    try {
+      final row = await s.client.from('messes').select('default_split').eq('id', s.membership!.messId).single();
+      if (mounted && row['default_split'] == 'custom') setState(() => _custom = true);
+    } catch (_) {} // stays on equal split
   }
 
   @override

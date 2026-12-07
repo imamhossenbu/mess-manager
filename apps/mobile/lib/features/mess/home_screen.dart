@@ -22,6 +22,7 @@ import '../meals/meal_entry_screen.dart';
 import '../meals/meal_month_screen.dart';
 import '../members/members_screen.dart';
 import '../notices/notices_screen.dart';
+import '../settings/settings_screen.dart';
 import 'home_data.dart';
 
 const _okGreen = Color(0xFF0F6B45);
@@ -1522,11 +1523,23 @@ class _MoreTab extends ConsumerWidget {
               children: [
                 ListTile(
                   leading: const Icon(
+                    Icons.settings_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: const Text('Settings'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                  ),
+                ),
+                const Divider(height: 1, color: _lineSoft),
+                ListTile(
+                  leading: const Icon(
                     Icons.logout_rounded,
                     color: AppColors.due,
                   ),
                   title: const Text('Mess ছেড়ে দিন'),
-                  onTap: () => _confirmLeave(context, s),
+                  onTap: () => confirmLeaveMess(context, s),
                 ),
                 const Divider(height: 1, color: _lineSoft),
                 ListTile(
@@ -1543,24 +1556,5 @@ class _MoreTab extends ConsumerWidget {
         ),
       ],
     );
-  }
-
-  Future<void> _confirmLeave(BuildContext context, SessionController s) async {
-    final ok = await showConfirmDialog(
-      context,
-      title: 'Mess ছেড়ে দেবেন?',
-      message: 'আপনার পুরনো হিসাব mess-এ থেকে যাবে। পরে invite code দিয়ে আবার যোগ দিতে পারবেন।',
-      confirmLabel: 'ছেড়ে দিন',
-      danger: true,
-    );
-    if (ok != true) return;
-    try {
-      await s.client.rpc('leave_mess');
-      await s.refreshMembership();
-    } catch (e) {
-      if (context.mounted) {
-        showSnack(context, friendlyError(e), kind: ToastKind.error);
-      }
-    }
   }
 }
