@@ -133,6 +133,41 @@ class MaintenanceScreen extends ConsumerWidget {
   }
 }
 
+/// The user's mess was blocked by an admin: no data until it is unblocked.
+class MessBlockedScreen extends ConsumerWidget {
+  const MessBlockedScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(sessionProvider);
+    final email = s.config?.supportEmail;
+    return _Centered(children: [
+      _iconTile(Icons.block_rounded, AppColors.dueSoft, AppColors.due),
+      const SizedBox(height: 22),
+      const Text('Mess-টা বন্ধ রাখা হয়েছে', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 10),
+      Text(
+        '"${s.membership?.messName ?? 'আপনার mess'}" admin সাময়িকভাবে block করেছে। '
+        'এই সময় কোনো হিসাব দেখা বা লেখা যাবে না। আপনার হিসাব মুছে যায়নি।',
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 16, color: Color(0xFF3D4A43), height: 1.6),
+      ),
+      if (email != null && email.isNotEmpty) ...[
+        const SizedBox(height: 18),
+        TextButton.icon(
+          onPressed: () => launchUrl(Uri(scheme: 'mailto', path: email, query: 'subject=Mess block')),
+          icon: const Icon(Icons.mail_outline_rounded),
+          label: Text('Support: $email'),
+        ),
+      ],
+      const SizedBox(height: 22),
+      OutlinedButton(onPressed: s.refreshMembership, child: const Text('আবার দেখুন')),
+      const SizedBox(height: 8),
+      TextButton(onPressed: s.signOut, child: const Text('Logout')),
+    ]);
+  }
+}
+
 /// Shown when the app was built without --dart-define-from-file.
 class MissingConfigApp extends StatelessWidget {
   const MissingConfigApp({super.key});

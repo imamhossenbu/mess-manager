@@ -1,0 +1,23 @@
+type PgError = { message?: string; hint?: string | null; code?: string } | null | undefined;
+
+const byHint: Record<string, string> = {
+  NO_PERMISSION: "এই কাজের অনুমতি আপনার নেই।",
+  LAST_MANAGER: "Mess-এ অন্তত একজন Manager থাকতে হবে।",
+  SELF_BLOCK: "নিজেকে block করা যায় না।",
+  BLOCK_SUPER_ADMIN: "Super Admin-কে block করা যায় না।",
+  ROLE_LOCKED: "Super Admin role বদলানো বা মোছা যায় না।",
+  LAST_SUPER_ADMIN: "অন্তত একজন সক্রিয় Super Admin থাকতে হবে।",
+};
+
+/** A Bangla message for a Supabase/Postgres error. */
+export function friendlyError(e: PgError): string {
+  if (!e) return "কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।";
+  if (e.hint && byHint[e.hint]) return byHint[e.hint];
+  if (e.code === "P0002") return "খুঁজে পাওয়া যায়নি, হয়তো মুছে ফেলা হয়েছে।";
+  if (/invalid login credentials/i.test(e.message ?? "")) return "Email বা password ভুল।";
+  if (/rate limit|too many/i.test(e.message ?? "")) return "অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।";
+  if (/fetch failed|network/i.test(e.message ?? "")) return "Server-এ পৌঁছানো যাচ্ছে না। Internet দেখুন।";
+  return "কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।";
+}
+
+export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };

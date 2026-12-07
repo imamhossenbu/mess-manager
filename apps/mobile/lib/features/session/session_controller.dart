@@ -20,6 +20,7 @@ class AppConfig {
     this.maintenanceMessage,
     this.maintenanceUntil,
     required this.flags,
+    this.supportEmail,
   });
 
   final String latestVersion;
@@ -29,6 +30,7 @@ class AppConfig {
   final String? maintenanceMessage;
   final DateTime? maintenanceUntil;
   final Map<String, dynamic> flags;
+  final String? supportEmail;
 
   bool feature(String key) => flags[key] != false;
 
@@ -42,6 +44,7 @@ class AppConfig {
         ? null
         : DateTime.tryParse(j['maintenance_until'] as String)?.toLocal(),
     flags: (j['feature_flags'] as Map?)?.cast<String, dynamic>() ?? const {},
+    supportEmail: j['support_email'] as String?,
   );
 }
 
@@ -53,6 +56,7 @@ class Membership {
     required this.role,
     this.address,
     this.room,
+    this.status = 'active',
   });
 
   final String messId;
@@ -62,7 +66,11 @@ class Membership {
   final String? address;
   final String? room;
 
+  /// active, blocked (an admin stopped it) or closed.
+  final String status;
+
   bool get isManager => role == 'manager';
+  bool get isBlocked => status == 'blocked';
 }
 
 /// Single source of truth for "where should the app be?".
@@ -152,7 +160,7 @@ class SessionController extends ChangeNotifier {
     try {
       final row = await client
           .from('mess_members')
-          .select('role, room, mess:messes(id, name, invite_code, address)')
+          .select('role, room, mess:messes(id, name, invite_code, address, status)')
           .eq('user_id', uid)
           .isFilter('left_at', null)
           .maybeSingle();
@@ -167,6 +175,7 @@ class SessionController extends ChangeNotifier {
           address: mess['address'] as String?,
           role: row['role'] as String,
           room: row['room'] as String?,
+          status: mess['status'] as String? ?? 'active',
         );
       }
       membershipError = null;

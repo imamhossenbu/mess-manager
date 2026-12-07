@@ -64,6 +64,7 @@ void main() {
       bool loaded = true,
       bool error = false,
       bool hasMess = true,
+      bool blocked = false,
     }) => redirectFor(
       location: loc,
       gate: gate,
@@ -71,6 +72,7 @@ void main() {
       membershipLoaded: loaded,
       membershipError: error,
       hasMess: hasMess,
+      messBlocked: blocked,
     );
 
     test('loading config -> splash', () => expect(r('/login', gate: GateStatus.loading), '/splash'));
@@ -88,6 +90,12 @@ void main() {
       expect(r('/home'), isNull);
     });
     test('membership error -> splash with retry', () => expect(r('/home', error: true), '/splash'));
+    test('blocked mess -> blocked screen, and back home once unblocked', () {
+      expect(r('/home', blocked: true), '/blocked');
+      expect(r('/blocked', blocked: true), isNull);
+      expect(r('/blocked'), '/home');
+      expect(r('/home', blocked: true, signedIn: false), '/login');
+    });
   });
 
   group('home helpers', () {

@@ -1,5 +1,42 @@
 # Admin panel (Next.js)
 
-Not started yet. Web admin for the app owner: messes, users, support tickets,
-manager messages, reports, broadcasts, app control, admin roles.
-Uses the same Supabase project; the secret key stays on the server.
+Web admin for the app owner. It uses the same Supabase project as the mobile app.
+
+## Security model
+
+- The browser and server use only the **publishable key** plus the admin's own session cookie.
+  The Supabase secret key is never used here.
+- What an admin can do is decided in the database:
+  - `has_permission()` checks the admin's role.
+  - Privileged writes go through `admin_*` RPCs. These are security definer, check the permission
+    and write to `admin_audit_log`.
+- `src/proxy.ts` sends signed-out visitors to `/login`.
+  This is only an optimistic check: every page calls `requireAdmin()`.
+
+## Run
+
+```sh
+cp .env.example .env.local   # fill URL + publishable key
+npm install
+npm run dev                  # http://localhost:3000
+```
+
+### First admin
+
+Run once in SQL to make an existing app account a Super Admin:
+
+```sql
+insert into public.admins (user_id, role_id)
+select u.id, r.id from auth.users u, public.admin_roles r
+where u.email = 'you@example.com' and r.is_locked;
+```
+
+## Screens
+
+| Status | Screens |
+|---|---|
+| Done | Login, Dashboard, সব Mess (search, status filter, paging), Mess-এর বিস্তারিত (block / close / reopen, new invite code, Manager বানানো, Activity), সব User (search, filters, block, logout everywhere, password reset code) |
+| Next | Report, Support ticket, Manager-দের message, Notification পাঠান, Activity log, App control, Admin টিম ও Role |
+
+Next.js 16: Cache Components and Partial Prefetching are on. Anything that reads cookies or
+`searchParams` sits inside `<Suspense>`.

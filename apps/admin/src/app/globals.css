@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* Same palette as the mobile app (lib/core/theme.dart) */
+@theme inline {
+  --color-ground: #f4f6f3;
+  --color-ink: #16211c;
+  --color-muted: #5b6660;
+  --color-line: #e3e8e4;
+  --color-primary: #0f5e4a;
+  --color-primary-dark: #0a4537;
+  --color-primary-soft: #e3f1eb;
+  --color-mint: #7ee2b8;
+  --color-shared: #1e40af;
+  --color-shared-soft: #e6edfb;
+  --color-due: #b4400f;
+  --color-due-soft: #fcede4;
+  --color-amber: #7a5410;
+  --color-amber-soft: #fff7e8;
+  --color-danger: #b42318;
+  --font-sans: var(--font-bn), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-ground);
+  color: var(--color-ink);
+}

@@ -17,6 +17,7 @@ String? redirectFor({
   required bool membershipLoaded,
   required bool membershipError,
   required bool hasMess,
+  bool messBlocked = false,
 }) {
   String? go(String to) => location == to ? null : to;
 
@@ -26,7 +27,10 @@ String? redirectFor({
   if (!signedIn) return _authRoutes.contains(location) ? null : '/login';
   if (!membershipLoaded || membershipError) return go('/splash');
   if (!hasMess) return go('/setup');
-  if (_authRoutes.contains(location) || _gateRoutes.contains(location) || location == '/setup') return '/home';
+  if (messBlocked) return go('/blocked');
+  if (_authRoutes.contains(location) || _gateRoutes.contains(location) || location == '/setup' || location == '/blocked') {
+    return '/home';
+  }
   return null;
 }
 
@@ -42,11 +46,13 @@ GoRouter buildRouter(SessionController s) => GoRouter(
           membershipLoaded: s.membershipLoaded,
           membershipError: s.membershipError != null,
           hasMess: s.membership != null,
+          messBlocked: s.membership?.isBlocked ?? false,
         );
       },
       routes: [
         GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
         GoRoute(path: '/maintenance', builder: (_, _) => const MaintenanceScreen()),
+        GoRoute(path: '/blocked', builder: (_, _) => const MessBlockedScreen()),
         GoRoute(path: '/update', builder: (_, _) => const ForceUpdateScreen()),
         GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
         GoRoute(path: '/signup', builder: (_, _) => const SignupScreen()),
