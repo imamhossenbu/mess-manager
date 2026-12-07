@@ -27,6 +27,17 @@ flutter:
   uses-material-design: true
 
   fonts:
+    # Anek Bangla, subset to ০-৯ and ৳ (scripts: see assets/fonts/README.md)
+    - family: BnDigits
+      fonts:
+        - asset: assets/fonts/AnekBanglaDigits-400.ttf
+          weight: 400
+        - asset: assets/fonts/AnekBanglaDigits-500.ttf
+          weight: 500
+        - asset: assets/fonts/AnekBanglaDigits-600.ttf
+          weight: 600
+        - asset: assets/fonts/AnekBanglaDigits-700.ttf
+          weight: 700
     - family: HindSiliguri
       fonts:
         - asset: assets/fonts/HindSiliguri-Regular.ttf

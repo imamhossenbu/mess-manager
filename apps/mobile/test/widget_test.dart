@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_manager/core/bn.dart';
+import 'package:mess_manager/features/meals/meal_data.dart';
 import 'package:mess_manager/features/mess/home_data.dart';
 import 'package:mess_manager/features/session/session_controller.dart';
 import 'package:mess_manager/router.dart';
@@ -71,6 +72,38 @@ void main() {
     test('meal counts add up', () {
       final c = const MealCounts() + {'breakfast': 1, 'lunch': 1, 'dinner': 0.5, 'guest': 2};
       expect(c.total, 4.5);
+    });
+  });
+
+  group('meals', () {
+    test('tap cycle 0 → 0.5 → … → 2 → 0', () {
+      var v = 0 as num;
+      final seen = <num>[];
+      for (var i = 0; i < 5; i++) {
+        v = nextMealValue(v);
+        seen.add(v);
+      }
+      expect(seen, [0.5, 1, 1.5, 2, 0]);
+    });
+    test('live rate', () {
+      expect(liveRate(6000, 83), closeTo(72.289, 0.001));
+      expect(liveRate(500, 0), 0);
+    });
+    test('month totals per day and person', () {
+      const m = MonthMeals(byUserDay: {
+        'a': {1: [1, 1, 1, 0], 2: [0, 1, 0, 0]},
+        'b': {1: [0, 1, 1, 1]},
+      }, meals: 7, bazar: 700);
+      expect(m.dayTotal(1, null), 6);
+      expect(m.dayTotal(1, 'b'), 3);
+      expect(m.total('a'), 4);
+      expect(m.total(null), 7);
+      expect(m.hasDay(2, 'b'), isFalse);
+      expect(m.rate, 100);
+    });
+    test('first name and initial', () {
+      expect(firstName('সাকিব  হোসেন'), 'সাকিব');
+      expect(initialOf('রাকিব'), 'রা');
     });
   });
 }

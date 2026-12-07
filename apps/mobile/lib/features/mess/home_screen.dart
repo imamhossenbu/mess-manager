@@ -7,6 +7,8 @@ import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
 import '../session/session_controller.dart';
+import '../meals/meal_entry_screen.dart';
+import '../meals/meal_month_screen.dart';
 import 'home_data.dart';
 
 const _okGreen = Color(0xFF0F6B45);
@@ -29,8 +31,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final tabs = [
-      _HomeTab(onOpenMore: () => _go(4)),
-      const _ComingSoon('মিল'),
+      _HomeTab(onOpenTab: _go),
+      ref.watch(sessionProvider).membership!.isManager ? const MealEntryScreen() : const MealMonthScreen(),
       const _ComingSoon('বাজার'),
       const _ComingSoon('চ্যাট'),
       const _MoreTab(),
@@ -101,8 +103,8 @@ class _BottomNav extends StatelessWidget {
 
 // ------------------------------------------------------------------ home tab
 class _HomeTab extends ConsumerWidget {
-  const _HomeTab({required this.onOpenMore});
-  final VoidCallback onOpenMore;
+  const _HomeTab({required this.onOpenTab});
+  final ValueChanged<int> onOpenTab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -126,7 +128,7 @@ class _HomeTab extends ConsumerWidget {
             avatarColor: m.isManager ? AppColors.primary : AppColors.shared,
             showBell: m.isManager,
             hasUnread: data.value?.hasUnread ?? false,
-            onAvatar: onOpenMore,
+            onAvatar: () => onOpenTab(4),
           ),
           const SizedBox(height: 16),
           if (s.updateAvailable) ...[
@@ -178,12 +180,12 @@ class _HomeTab extends ConsumerWidget {
       _Panel(
         title: 'আজকের মিল · ${bnDayMonth(d.today)}',
         action: 'এন্ট্রি দিন',
-        onAction: () => _soon(context),
+        onAction: () => onOpenTab(1),
         child: _MealCells(counts: d.messMeals, showTotal: true),
       ),
       const SizedBox(height: 16),
       Row(children: [
-        _QuickAction(icon: Icons.restaurant_outlined, label: 'মিল', onTap: () => _soon(context)),
+        _QuickAction(icon: Icons.restaurant_outlined, label: 'মিল', onTap: () => onOpenTab(1)),
         _QuickAction(icon: Icons.shopping_bag_outlined, label: 'বাজার', onTap: () => _soon(context)),
         _QuickAction(
             icon: Icons.account_balance_wallet_outlined, label: 'Deposit', shared: true, onTap: () => _soon(context)),
@@ -252,7 +254,7 @@ class _HomeTab extends ConsumerWidget {
       _Panel(
         title: 'আজ আমার মিল',
         action: 'সব দেখুন',
-        onAction: () => _soon(context),
+        onAction: () => onOpenTab(1),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _MealCells(counts: d.myMeals, showTotal: false),
           const SizedBox(height: 10),

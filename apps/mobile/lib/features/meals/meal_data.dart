@@ -1,0 +1,130 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../mess/home_data.dart';
+import '../session/session_controller.dart';
+
+/// Tap cycle for a meal cell: 0 → 0.5 → 1 → 1.5 → 2 → 0
+num nextMealValue(num v) => v >= 2 ? 0 : v + 0.5;
+
+num liveRate(num bazar, num meals) => meals > 0 ? bazar / meals : 0;
+
+/// Indexed by [menuDay]: 0 = শনিবার
+const bnWeekShort = ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র'];
+
+String initialOf(String name) => name.trim().isEmpty ? '?' : name.trim().characters.first;
+
+String firstName(String name) => name.trim().split(RegExp(r'\s+')).first;
+
+class MemberLite {
+  const MemberLite({required this.userId, required this.name, required this.active, required this.isManager});
+  final String userId;
+  final String name;
+  final bool active;
+  final bool isManager;
+}
+
+/// Everyone who has ever been in the mess, active first, in join order.
+final messMembersProvider = FutureProvider.autoDispose<List<MemberLite>>((ref) async {
+  final s = ref.watch(sessionProvider);
+  final rows = await s.client
+      .from('mess_members')
+      .select('user_id, role, left_at, profiles(full_name)')
+      .eq('mess_id', s.membership!.messId)
+      .order('joined_at', ascending: true) as List;
+  final list = [
+    for (final r in rows.cast<Map>())
+      MemberLite(
+        userId: r['user_id'] as String,
+        name: ((r['profiles'] as Map?)?['full_name'] as String?)?.trim().isNotEmpty == true
+            ? (r['profiles'] as Map)['full_name'] as String
+            : 'নাম নেই',
+        active: r['left_at'] == null,
+        isManager: r['role'] == 'manager',
+      ),
+  ];
+  // List.sort is not stable: split instead, keeping join order inside each group
+  return [...list.where((m) => m.active), ...list.where((m) => !m.active)];
+});
+
+/// [breakfast, lunch, dinner, guest]
+typedef MealRow = List<num>;
+
+MealRow mealRowOf(Map r) => [
+      (r['breakfast'] as num?) ?? 0,
+      (r['lunch'] as num?) ?? 0,
+      (r['dinner'] as num?) ?? 0,
+      (r['guest'] as num?) ?? 0,
+    ];
+
+num rowTotal(MealRow r) => r.fold<num>(0, (a, b) => a + b);
+
+bool sameRow(MealRow a, MealRow b) => a.length == b.length && List.generate(a.length, (i) => a[i] == b[i]).every((x) => x);
+
+DateTime monthStart(DateTime d) => DateTime(d.year, d.month);
+
+/// Month totals without creating a month row (browsing must not add months to the carry chain).
+Future<({num meals, num bazar})> monthTotalsFor(SupabaseClient db, String mess, DateTime anyDay) async {
+  final month = await db
+      .from('months')
+      .select('id')
+      .eq('mess_id', mess)
+      .eq('period', isoDate(monthStart(anyDay)))
+      .maybeSingle();
+  if (month == null) return (meals: 0, bazar: 0);
+  final t = (await db.rpc('month_totals', params: {'p_month': month['id']}) as List).first as Map;
+  return (meals: (t['total_meals'] as num?) ?? 0, bazar: (t['bazar_total'] as num?) ?? 0);
+}
+
+Future<Map<String, MealRow>> mealsOn(SupabaseClient db, String mess, DateTime day) async {
+  final rows = await db
+      .from('meals')
+      .select('user_id, breakfast, lunch, dinner, guest')
+      .eq('mess_id', mess)
+      .eq('date', isoDate(day)) as List;
+  return {for (final r in rows.cast<Map>()) r['user_id'] as String: mealRowOf(r)};
+}
+
+class MonthMeals {
+  const MonthMeals({required this.byUserDay, required this.meals, required this.bazar});
+  final Map<String, Map<int, MealRow>> byUserDay; // user -> day of month -> row
+  final num meals;
+  final num bazar;
+  num get rate => liveRate(bazar, meals);
+
+  /// null user = everyone
+  num dayTotal(int day, String? user) {
+    if (user != null) return rowTotal(byUserDay[user]?[day] ?? const [0, 0, 0, 0]);
+    return byUserDay.values.fold<num>(0, (a, m) => a + rowTotal(m[day] ?? const [0, 0, 0, 0]));
+  }
+
+  bool hasDay(int day, String? user) =>
+      user == null ? byUserDay.values.any((m) => m.containsKey(day)) : (byUserDay[user]?.containsKey(day) ?? false);
+
+  num total(String? user) {
+    final maps = user == null ? byUserDay.values : [byUserDay[user] ?? const <int, MealRow>{}];
+    return maps.fold<num>(0, (a, m) => a + m.values.fold<num>(0, (b, r) => b + rowTotal(r)));
+  }
+}
+
+Future<MonthMeals> loadMonthMeals(SupabaseClient db, String mess, DateTime month) async {
+  final first = monthStart(month);
+  final next = DateTime(first.year, first.month + 1);
+  final results = await Future.wait<dynamic>([
+    db
+        .from('meals')
+        .select('user_id, date, breakfast, lunch, dinner, guest')
+        .eq('mess_id', mess)
+        .gte('date', isoDate(first))
+        .lt('date', isoDate(next)),
+    monthTotalsFor(db, mess, first),
+  ]);
+  final by = <String, Map<int, MealRow>>{};
+  for (final r in (results[0] as List).cast<Map>()) {
+    final day = DateTime.parse(r['date'] as String).day;
+    (by[r['user_id'] as String] ??= {})[day] = mealRowOf(r);
+  }
+  final t = results[1] as ({num meals, num bazar});
+  return MonthMeals(byUserDay: by, meals: t.meals, bazar: t.bazar);
+}

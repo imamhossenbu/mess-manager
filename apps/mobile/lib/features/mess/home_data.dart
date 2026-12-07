@@ -119,7 +119,7 @@ final homeDataProvider = FutureProvider.autoDispose<HomeData>((ref) async {
         .eq('mess_id', mess)
         .gte('date', todayIso)
         .lte('date', isoDate(today.add(const Duration(days: 14))))
-        .order('date')),
+        .order('date', ascending: true)),
     _try(db.from('messes').select('menu_enabled').eq('id', mess).single()),
     _try(db.from('weekly_menu').select('week_start, meal_time, items').eq('mess_id', mess).eq('day', menuDay(today))),
     _try(db

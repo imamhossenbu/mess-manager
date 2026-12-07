@@ -1,0 +1,463 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/bn.dart';
+import '../../core/errors.dart';
+import '../../core/theme.dart';
+import '../../widgets/common.dart';
+import '../mess/home_data.dart';
+import '../session/session_controller.dart';
+import 'meal_data.dart';
+import 'meal_month_screen.dart';
+
+const _labels = ['সকাল', 'দুপুর', 'রাত', 'গেস্ট'];
+const _guestBorder = Color(0xFFD9A23B);
+const _guestBg = Color(0xFFFFF4DC);
+const _guestInk = Color(0xFF6B4300);
+const _barInk = Color(0xFF16211C);
+const _mintInk = Color(0xFF0A2E24);
+
+/// Manager: tap cells to set each member's meals for a day, then save.
+class MealEntryScreen extends ConsumerStatefulWidget {
+  const MealEntryScreen({super.key});
+  @override
+  ConsumerState<MealEntryScreen> createState() => _MealEntryScreenState();
+}
+
+class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
+  late DateTime _day = todayBd();
+  Map<String, MealRow> _saved = {};
+  Map<String, MealRow> _edits = {};
+  ({num meals, num bazar}) _month = (meals: 0, bazar: 0);
+  bool _loading = true;
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  SessionController get _s => ref.read(sessionProvider);
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final db = _s.client, mess = _s.membership!.messId;
+      final r = await Future.wait<dynamic>([mealsOn(db, mess, _day), monthTotalsFor(db, mess, _day)]);
+      if (!mounted) return;
+      setState(() {
+        _saved = r[0] as Map<String, MealRow>;
+        _edits = {for (final e in _saved.entries) e.key: List.of(e.value)};
+        _month = r[1] as ({num meals, num bazar});
+        _loading = false;
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = friendlyError(e);
+          _loading = false;
+        });
+      }
+    }
+  }
+
+  MealRow _row(String user) => _edits[user] ?? const [0, 0, 0, 0];
+  MealRow _savedRow(String user) => _saved[user] ?? const [0, 0, 0, 0];
+
+  Iterable<String> get _changed => {..._edits.keys, ..._saved.keys}.where((u) => !sameRow(_row(u), _savedRow(u)));
+  bool get _dirty => _changed.isNotEmpty;
+
+  num get _dayTotal => _edits.values.fold<num>(0, (a, r) => a + rowTotal(r));
+  num get _savedDayTotal => _saved.values.fold<num>(0, (a, r) => a + rowTotal(r));
+  num get _monthTotal => _month.meals - _savedDayTotal + _dayTotal;
+
+  void _tap(String user, int i) {
+    setState(() {
+      final r = List.of(_row(user));
+      r[i] = nextMealValue(r[i]);
+      _edits[user] = r;
+    });
+  }
+
+  Future<bool> _confirmDiscard() async {
+    if (!_dirty) return true;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('সেভ করা হয়নি'),
+        content: const Text('এই দিনের পরিবর্তন সেভ করা হয়নি। সেভ না করেই চলে যাবেন?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('থাকুন')),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('সেভ ছাড়া যান')),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
+  Future<void> _pick(DateTime d) async {
+    if (d == _day || !await _confirmDiscard()) return;
+    setState(() => _day = d);
+    await _load();
+  }
+
+  Future<void> _openCalendar() async {
+    final picked = await Navigator.of(context).push<DateTime>(
+      MaterialPageRoute(builder: (_) => MealMonthScreen(initialMonth: _day, pickDay: true)),
+    );
+    if (picked != null) await _pick(picked);
+  }
+
+  Future<void> _copyPreviousDay(List<MemberLite> members) async {
+    try {
+      final prev = await mealsOn(_s.client, _s.membership!.messId, _day.subtract(const Duration(days: 1)));
+      if (!mounted) return;
+      if (prev.isEmpty) return showSnack(context, 'আগের দিনের কোনো মিল নেই');
+      final active = members.where((m) => m.active).map((m) => m.userId).toSet();
+      setState(() {
+        for (final e in prev.entries) {
+          if (active.contains(e.key)) _edits[e.key] = List.of(e.value);
+        }
+      });
+    } catch (e) {
+      if (mounted) showSnack(context, friendlyError(e));
+    }
+  }
+
+  Future<void> _save() async {
+    final changed = _changed.toList();
+    if (changed.isEmpty || _saving) return;
+    setState(() => _saving = true);
+    try {
+      final mess = _s.membership!.messId;
+      await Future.wait([
+        for (final u in changed)
+          _s.client.rpc('upsert_meal', params: {
+            'p_mess': mess,
+            'p_user': u,
+            'p_date': isoDate(_day),
+            'p_breakfast': _row(u)[0],
+            'p_lunch': _row(u)[1],
+            'p_dinner': _row(u)[2],
+            'p_guest': _row(u)[3],
+          }),
+      ]);
+      ref.invalidate(homeDataProvider);
+      await _load();
+      if (mounted) showSnack(context, 'মিল সেভ হয়েছে');
+    } catch (e) {
+      if (mounted) showSnack(context, friendlyError(e));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final members = ref.watch(messMembersProvider);
+    final today = todayBd();
+    final strip = [for (var i = 6; i >= 0; i--) today.subtract(Duration(days: i))];
+
+    return Stack(children: [
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                const Expanded(child: Text('মিল এন্ট্রি', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700))),
+                OutlinedButton.icon(
+                  onPressed: _openCalendar,
+                  icon: const Icon(Icons.calendar_month_outlined, size: 18),
+                  label: const Text('Calendar'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    backgroundColor: Colors.white,
+                    side: const BorderSide(color: AppColors.line),
+                    minimumSize: const Size(0, 44),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, fontFamily: kFontFamily, fontFamilyFallback: kFontFallback),
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 12),
+              Row(children: [
+                for (var i = 0; i < strip.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  Expanded(child: _DayChip(day: strip[i], today: today, selected: strip[i] == _day, onTap: () => _pick(strip[i]))),
+                ],
+              ]),
+              if (!strip.contains(_day)) ...[
+                const SizedBox(height: 8),
+                Text('${bnDayMonth(_day)} এর মিল', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              ],
+            ]),
+          ),
+          Expanded(
+            child: members.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => _ErrorRetry(friendlyError(e), () => ref.invalidate(messMembersProvider)),
+              data: (all) {
+                if (_loading) return const Center(child: CircularProgressIndicator());
+                if (_error != null) return _ErrorRetry(_error!, _load);
+                // active members, plus anyone who left but has meals on this day
+                final rows = all.where((m) => m.active || _saved.containsKey(m.userId)).toList();
+                return RefreshIndicator(
+                  onRefresh: () async {
+                    ref.invalidate(messMembersProvider);
+                    await _load();
+                  },
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(18, 4, 18, 110),
+                    children: [
+                      const Text('ঘরে ট্যাপ করলে মিল ০.৫ করে বাড়বে (০ → ০.৫ → ১ → ১.৫ → ২ → ০)',
+                          style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                      if (_saved.isEmpty && !_dirty) ...[
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: () => _copyPreviousDay(all),
+                            icon: const Icon(Icons.content_copy_rounded, size: 18),
+                            label: const Text('আগের দিনের মতো বসান'),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 10),
+                      for (final m in rows) ...[
+                        _MemberCard(
+                          member: m,
+                          row: _row(m.userId),
+                          changed: !sameRow(_row(m.userId), _savedRow(m.userId)),
+                          onTap: (i) => _tap(m.userId, i),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ]),
+        Positioned(
+          left: 12,
+          right: 12,
+          bottom: 12,
+          child: _TotalsBar(
+            dayLabel: _day == today ? 'আজ' : bnDayMonth(_day),
+            dayTotal: _dayTotal,
+            monthTotal: _monthTotal,
+            rate: liveRate(_month.bazar, _monthTotal),
+            dirty: _dirty,
+            saving: _saving,
+            onSave: _save,
+          ),
+        ),
+      ]);
+  }
+}
+
+class _DayChip extends StatelessWidget {
+  const _DayChip({required this.day, required this.today, required this.selected, required this.onTap});
+  final DateTime day, today;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        selected: selected,
+        button: true,
+        label: bnDayMonth(day),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.primary : Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: selected ? AppColors.primary : AppColors.line),
+            ),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text(day == today ? 'আজ' : bnWeekShort[menuDay(day)],
+                  style: TextStyle(fontSize: 11, color: selected ? Colors.white : AppColors.ink)),
+              Text(bnDigits(day.day),
+                  style: TextStyle(
+                      fontSize: 17, fontWeight: FontWeight.w700, color: selected ? Colors.white : AppColors.ink)),
+            ]),
+          ),
+        ),
+      );
+}
+
+class _MemberCard extends StatelessWidget {
+  const _MemberCard({required this.member, required this.row, required this.changed, required this.onTap});
+  final MemberLite member;
+  final MealRow row;
+  final bool changed;
+  final ValueChanged<int> onTap;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            CircleAvatar(
+              radius: 16,
+              backgroundColor: AppColors.primarySoft,
+              child: Text(initialOf(member.name),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary)),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: member.name),
+                  if (!member.active)
+                    const TextSpan(
+                        text: ' (ছেড়ে গেছে)',
+                        style: TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w400)),
+                ]),
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (changed)
+              const Padding(
+                padding: EdgeInsets.only(right: 8),
+                child: Text('সেভ হয়নি', style: TextStyle(fontSize: 11, color: AppColors.due, fontWeight: FontWeight.w600)),
+              ),
+            Text.rich(TextSpan(children: [
+              const TextSpan(text: 'মোট '),
+              TextSpan(
+                  text: bnNumber(rowTotal(row), maxDecimals: 1),
+                  style: const TextStyle(color: AppColors.ink, fontSize: 16, fontWeight: FontWeight.w700)),
+            ]), style: const TextStyle(fontSize: 14, color: AppColors.muted)),
+          ]),
+          const SizedBox(height: 10),
+          Row(children: [
+            for (var i = 0; i < 4; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(child: _MealCell(label: _labels[i], value: row[i], guest: i == 3, name: member.name, onTap: () => onTap(i))),
+            ],
+          ]),
+        ]),
+      );
+}
+
+class _MealCell extends StatelessWidget {
+  const _MealCell({required this.label, required this.value, required this.guest, required this.name, required this.onTap});
+  final String label, name;
+  final num value;
+  final bool guest;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = value > 0;
+    final bd = on ? (guest ? _guestBorder : AppColors.primary) : AppColors.field;
+    final bg = on ? (guest ? _guestBg : AppColors.primarySoft) : Colors.white;
+    final fg = on ? (guest ? _guestInk : AppColors.primaryDark) : AppColors.muted;
+    return Semantics(
+      button: true,
+      label: '$name $label ${bnNumber(value, maxDecimals: 1)}',
+      excludeSemantics: true,
+      child: Material(
+        color: bg,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: bd, width: 1.5)),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: SizedBox(
+            height: 56,
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text(bnNumber(value, maxDecimals: 1),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.1, color: fg)),
+              Text(label, style: TextStyle(fontSize: 11, color: fg)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TotalsBar extends StatelessWidget {
+  const _TotalsBar({
+    required this.dayLabel,
+    required this.dayTotal,
+    required this.monthTotal,
+    required this.rate,
+    required this.dirty,
+    required this.saving,
+    required this.onSave,
+  });
+  final String dayLabel;
+  final num dayTotal, monthTotal, rate;
+  final bool dirty, saving;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+        decoration: BoxDecoration(color: _barInk, borderRadius: BorderRadius.circular(18)),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('$dayLabel মোট ${bnNumber(dayTotal, maxDecimals: 1)} মিল · মাসে ${bnNumber(monthTotal, maxDecimals: 1)}',
+                  style: const TextStyle(fontSize: 12, color: Color(0xCCFFFFFF))),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text.rich(TextSpan(children: [
+                  TextSpan(text: 'Meal rate ৳${bnNumber(rate)} '),
+                  const TextSpan(
+                      text: '● লাইভ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.mint)),
+                ]), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
+              ),
+            ]),
+          ),
+          const SizedBox(width: 12),
+          FilledButton(
+            onPressed: dirty && !saving ? onSave : null,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.mint,
+              foregroundColor: _mintInk,
+              disabledBackgroundColor: const Color(0x337EE2B8),
+              disabledForegroundColor: const Color(0x99FFFFFF),
+              minimumSize: const Size(72, 46),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, fontFamily: kFontFamily, fontFamilyFallback: kFontFallback),
+            ),
+            child: saving
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: _mintInk))
+                : const Text('সেভ'),
+          ),
+        ]),
+      );
+}
+
+class _ErrorRetry extends StatelessWidget {
+  const _ErrorRetry(this.message, this.onRetry);
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
+        const SizedBox(height: 40),
+        MessageBox(message),
+        const SizedBox(height: 12),
+        OutlinedButton(onPressed: onRetry, child: const Text('আবার চেষ্টা করুন')),
+      ]);
+}

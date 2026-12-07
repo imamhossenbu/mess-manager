@@ -20,6 +20,11 @@ class AppColors {
   static const danger = Color(0xFFB42318);
 }
 
+/// Bangla digits and ৳ come from Anek Bangla (a digits-only subset);
+/// every other character falls back to Hind Siliguri.
+const kFontFamily = 'BnDigits';
+const kFontFallback = ['HindSiliguri'];
+
 ThemeData buildTheme() {
   final base = ThemeData(
     useMaterial3: true,
@@ -30,7 +35,8 @@ ThemeData buildTheme() {
       error: AppColors.danger,
     ),
     scaffoldBackgroundColor: AppColors.ground,
-    fontFamily: 'HindSiliguri',
+    fontFamily: kFontFamily,
+    fontFamilyFallback: kFontFallback,
   );
   final text = base.textTheme.apply(
     bodyColor: AppColors.ink,
