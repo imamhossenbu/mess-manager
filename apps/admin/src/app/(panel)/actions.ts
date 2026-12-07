@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { getAdmin } from "@/lib/admin";
 import { friendlyError, type ActionResult } from "@/lib/errors";
 import { supabase } from "@/lib/supabase/server";
@@ -76,4 +77,23 @@ export async function setTicketStatus(ticket: string, status: "open" | "answered
 export async function assignTicket(ticket: string, admin: string | null) {
   return call("admin_assign_ticket", { p_ticket: ticket, p_admin: admin }, [`/tickets/${ticket}`, "/tickets"],
     admin ? "দায়িত্ব দেওয়া হয়েছে" : "কারও দায়িত্বে নেই এখন");
+}
+
+// ---------- manager messages ----------
+export async function sendManagerMessage(conversation: string, body: string) {
+  return call("admin_send_manager_message", { p_conversation: conversation, p_body: body }, ["/messages"]);
+}
+
+export async function markConversationRead(conversation: string) {
+  return call("mark_admin_conversation_read", { p_conversation: conversation }, ["/messages"]);
+}
+
+/** Opens (or reuses) the conversation with a manager and goes to it. */
+export async function startConversation(manager: string): Promise<ActionResult> {
+  if (!(await getAdmin())) return { ok: false, error: "আবার login করুন।" };
+  const sb = await supabase();
+  const { data, error } = await sb.rpc("admin_start_conversation", { p_manager: manager });
+  if (error) return { ok: false, error: friendlyError(error) };
+  revalidatePath("/messages");
+  redirect(`/messages?c=${data}`);
 }

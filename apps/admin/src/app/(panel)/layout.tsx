@@ -10,7 +10,7 @@ const items: (NavItem & { need?: Permission })[] = [
   { href: "/users", label: "সব User", icon: "◉", need: "view_data" },
   { href: "/reports", label: "Report ও অভিযোগ", icon: "⚑", need: "reports" },
   { href: "/tickets", label: "Support ticket", icon: "✉", need: "tickets" },
-  { href: "/messages", label: "Manager-দের message", icon: "☏", need: "manager_messages", soon: true },
+  { href: "/messages", label: "Manager-দের message", icon: "☏", need: "manager_messages" },
   { href: "/broadcast", label: "Notification পাঠান", icon: "📣", need: "broadcast", soon: true },
   { href: "/audit", label: "Activity log", icon: "☰", need: "audit_log", soon: true },
   { href: "/app-control", label: "App control", icon: "⚙", need: "app_control", soon: true },
