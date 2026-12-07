@@ -147,6 +147,9 @@ select pg_temp.fails($$select public.leave_mess()$$, 'SOLE_MANAGER', 'sole manag
 select pg_temp.fails($$select public.request_account_deletion()$$, 'SOLE_MANAGER', 'sole manager cannot delete account');
 select pg_temp.fails(format($$select public.set_member_role(%L, %L, 'member')$$, (select mess from ctx), '00000000-0000-0000-0000-00000000000a'), 'LAST_MANAGER', 'cannot demote last manager');
 select public.set_member_role((select mess from ctx), '00000000-0000-0000-0000-00000000000b', 'manager');
+select pg_temp.ok(exists (select 1 from public.chat_messages where type = 'system' and body like '% এখন manager'), 'role change announced in chat');
+select public.set_member_role((select mess from ctx), '00000000-0000-0000-0000-00000000000b', 'manager');
+select pg_temp.ok((select count(*) = 1 from public.chat_messages where type = 'system' and body like '% এখন manager'), 'same role again is a no-op');
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
 select pg_temp.ok(public.is_mess_manager((select mess from ctx)), 'promoted member is manager');
 select pg_temp.fails(format($$update public.mess_members set role = 'manager' where mess_id = %L$$, (select mess from ctx)), 'permission denied', 'role column not directly writable');
@@ -227,6 +230,16 @@ select public.close_month((select id from m1), false);
 select public.upsert_meal((select mess from ctx), '00000000-0000-0000-0000-00000000000b', '2026-12-20', 1, 1, 1);
 select pg_temp.ok(true, 'reopened month takes entries again');
 select public.close_month((select id from m1));  -- stays closed: the mess delete below must still cascade
+select pg_temp.as_admin_db();
+
+-- removing a member ---------------------------------------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select pg_temp.fails(format($$select public.remove_member(%L, %L)$$, (select mess from ctx), '00000000-0000-0000-0000-00000000000a'), 'USE_LEAVE', 'manager cannot remove themselves');
+select public.remove_member((select mess from ctx), '00000000-0000-0000-0000-00000000000c');
+select pg_temp.ok((select left_at is not null from public.mess_members where user_id = '00000000-0000-0000-0000-00000000000c'), 'removed member is inactive');
+select pg_temp.ok(exists (select 1 from public.chat_messages where type = 'system' and body like '%-কে mess থেকে সরানো হয়েছে'), 'removal announced in chat');
+select pg_temp.fails(format($$select public.remove_member(%L, %L)$$, (select mess from ctx), '00000000-0000-0000-0000-00000000000c'), 'NOT_FOUND', 'cannot remove twice');
+select pg_temp.ok((select meal_cost > 0 from public.member_balances((select id from m1)) where user_id = '00000000-0000-0000-0000-00000000000c'), 'removed member keeps December accounts');
 select pg_temp.as_admin_db();
 
 -- account purge -------------------------------------------------------------

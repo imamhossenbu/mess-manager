@@ -7,6 +7,8 @@ import 'package:mess_manager/features/bazar/bazar_data.dart';
 import 'package:mess_manager/features/deposit/deposit_data.dart';
 import 'package:mess_manager/features/deposit/deposit_screen.dart' show depositMeta;
 import 'package:mess_manager/features/meals/meal_data.dart';
+import 'package:mess_manager/features/members/members_data.dart';
+import 'package:mess_manager/features/members/members_screen.dart' show memberSub;
 import 'package:mess_manager/features/mess/home_data.dart';
 import 'package:mess_manager/features/session/session_controller.dart';
 import 'package:mess_manager/features/shared/shared_data.dart';
@@ -35,19 +37,21 @@ void main() {
   });
 
   group('router redirect', () {
-    String? r(String loc,
-            {GateStatus gate = GateStatus.ok,
-            bool signedIn = true,
-            bool loaded = true,
-            bool error = false,
-            bool hasMess = true}) =>
-        redirectFor(
-            location: loc,
-            gate: gate,
-            signedIn: signedIn,
-            membershipLoaded: loaded,
-            membershipError: error,
-            hasMess: hasMess);
+    String? r(
+      String loc, {
+      GateStatus gate = GateStatus.ok,
+      bool signedIn = true,
+      bool loaded = true,
+      bool error = false,
+      bool hasMess = true,
+    }) => redirectFor(
+      location: loc,
+      gate: gate,
+      signedIn: signedIn,
+      membershipLoaded: loaded,
+      membershipError: error,
+      hasMess: hasMess,
+    );
 
     test('loading config -> splash', () => expect(r('/login', gate: GateStatus.loading), '/splash'));
     test('maintenance wins', () => expect(r('/home', gate: GateStatus.maintenance), '/maintenance'));
@@ -100,10 +104,19 @@ void main() {
       expect(liveRate(500, 0), 0);
     });
     test('month totals per day and person', () {
-      const m = MonthMeals(byUserDay: {
-        'a': {1: [1, 1, 1, 0], 2: [0, 1, 0, 0]},
-        'b': {1: [0, 1, 1, 1]},
-      }, meals: 7, bazar: 700);
+      const m = MonthMeals(
+        byUserDay: {
+          'a': {
+            1: [1, 1, 1, 0],
+            2: [0, 1, 0, 0],
+          },
+          'b': {
+            1: [0, 1, 1, 1],
+          },
+        },
+        meals: 7,
+        bazar: 700,
+      );
       expect(m.dayTotal(1, null), 6);
       expect(m.dayTotal(1, 'b'), 3);
       expect(m.total('a'), 4);
@@ -199,8 +212,15 @@ void main() {
     });
     test('my share total', () {
       final e = SharedExpense.fromRow({
-        'id': 'x', 'date': '2026-12-01', 'title': 't', 'amount': 10, 'split': 'equal',
-        'shared_expense_shares': [{'user_id': 'me', 'amount': 4}, {'user_id': 'o', 'amount': 6}],
+        'id': 'x',
+        'date': '2026-12-01',
+        'title': 't',
+        'amount': 10,
+        'split': 'equal',
+        'shared_expense_shares': [
+          {'user_id': 'me', 'amount': 4},
+          {'user_id': 'o', 'amount': 6},
+        ],
       });
       expect(myShareTotal([e, e], 'me'), 8);
     });
@@ -269,6 +289,37 @@ void main() {
       expect(tableMoney(-694.68, sign: true), '−৬৯৫');
       expect(tableMoney(120, sign: true), '+১২০');
       expect(tableMoney(0.3, sign: true), '০');
+    });
+  });
+
+  group('members', () {
+    test('fromRow cleans blanks and reads role', () {
+      final m = MessMember.fromRow({
+        'user_id': 'u1',
+        'role': 'manager',
+        'room': '  ',
+        'joined_at': '2026-11-01T00:00:00Z',
+        'left_at': null,
+        'profiles': {'full_name': ' রাকিব ', 'phone': ''},
+      });
+      expect(m.name, 'রাকিব');
+      expect(m.isManager, isTrue);
+      expect(m.active, isTrue);
+      expect(m.room, isNull);
+      expect(m.phone, isNull);
+    });
+
+    test('sub line shows room, self and leaving date', () {
+      final base = MessMember(userId: 'u', name: 'X', isManager: false, joinedAt: DateTime(2026, 10, 1), room: '2');
+      expect(memberSub(base, me: true), 'রুম ২ · আপনি');
+      final gone = MessMember(
+        userId: 'u',
+        name: 'X',
+        isManager: false,
+        joinedAt: DateTime(2026, 10, 1),
+        leftAt: DateTime(2026, 11, 3),
+      );
+      expect(memberSub(gone, me: false), 'রুম নেই · ৩ নভেম্বর ছেড়েছে');
     });
   });
 }

@@ -16,6 +16,7 @@ import '../shared/shared_screen.dart';
 import '../summary/month_summary_screen.dart';
 import '../meals/meal_entry_screen.dart';
 import '../meals/meal_month_screen.dart';
+import '../members/members_screen.dart';
 import 'home_data.dart';
 
 const _okGreen = Color(0xFF0F6B45);
@@ -1421,6 +1422,18 @@ class _MoreTab extends ConsumerWidget {
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const SharedScreen()),
+                  ),
+                ),
+                const Divider(height: 1, color: _lineSoft),
+                ListTile(
+                  leading: const Icon(
+                    Icons.group_outlined,
+                    color: AppColors.primary,
+                  ),
+                  title: const Text('Member'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const MembersScreen()),
                   ),
                 ),
               ],
