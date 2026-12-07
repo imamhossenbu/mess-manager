@@ -280,6 +280,24 @@ delete from public.notices where id = (select id from nt);
 select pg_temp.ok((select count(*) from public.entry_comments where entry_type = 'notice') = 0, 'notice comments removed with the notice');
 select pg_temp.as_admin_db();
 
+-- weekly menu -----------------------------------------------------------------
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.fails(format($$select public.set_menu_items(%L, null, 0::smallint, 'lunch', array['ডাল'])$$, (select mess from ctx)), 'NOT_MANAGER', 'member cannot edit the menu');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+create temp table wk0 as select public.today_bd() - ((extract(isodow from public.today_bd())::int + 1) % 7) as w;
+select public.set_menu_items((select mess from ctx), null, 0::smallint, 'lunch', array[' মুরগি ', '', 'ডাল']);
+select public.set_menu_items((select mess from ctx), null, 0::smallint, 'dinner', array['মাছ']);
+select pg_temp.ok((select items = array['মুরগি', 'ডাল'] from public.weekly_menu where mess_id = (select mess from ctx) and week_start is null and day = 0 and meal_time = 'lunch'), 'repeating menu saved, blanks dropped');
+select public.set_menu_items((select mess from ctx), null, 0::smallint, 'lunch', array['খিচুড়ি']);
+select pg_temp.ok((select count(*) = 1 from public.weekly_menu where mess_id = (select mess from ctx) and week_start is null and day = 0 and meal_time = 'lunch'), 'saving again replaces the items');
+select public.set_menu_items((select mess from ctx), (select w from wk0), 0::smallint, 'lunch', array['বিরিয়ানি']);
+select pg_temp.ok((select items = array['মাছ'] from public.weekly_menu where mess_id = (select mess from ctx) and week_start = (select w from wk0) and day = 0 and meal_time = 'dinner'), 'first edit of a day in a week copies the rest of that day');
+select pg_temp.fails(format($$select public.set_menu_items(%L, %L, 0::smallint, 'lunch', array['x'])$$, (select mess from ctx), (select w + 1 from wk0)), 'BAD_WEEK', 'week has to start on Saturday');
+select public.copy_menu_day((select mess from ctx), null, 0::smallint, array[1, 2]::smallint[]);
+select pg_temp.ok((select count(*) = 6 from public.weekly_menu where mess_id = (select mess from ctx) and week_start is null and day in (1, 2))
+  and (select items = array['খিচুড়ি'] from public.weekly_menu where mess_id = (select mess from ctx) and week_start is null and day = 2 and meal_time = 'lunch'), 'day copied to other days');
+select pg_temp.as_admin_db();
+
 -- duty roster -----------------------------------------------------------------
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
 select pg_temp.fails(format($$insert into public.duty_types (mess_id, name) values (%L, 'x')$$, (select mess from ctx)),

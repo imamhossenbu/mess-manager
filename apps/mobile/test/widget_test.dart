@@ -13,6 +13,8 @@ import 'package:mess_manager/features/members/members_data.dart';
 import 'package:mess_manager/features/members/members_screen.dart' show memberSub;
 import 'package:mess_manager/features/notices/notice_create_screen.dart' show showUntil;
 import 'package:mess_manager/features/notices/notices_data.dart';
+import 'package:mess_manager/features/menu/menu_data.dart';
+import 'package:mess_manager/features/menu/menu_edit_screen.dart' show splitMenuItems;
 import 'package:mess_manager/features/mess/home_data.dart';
 import 'package:mess_manager/features/polls/poll_create_sheet.dart' show pollEndChoices;
 import 'package:mess_manager/features/polls/polls_data.dart';
@@ -463,6 +465,47 @@ void main() {
     test('ending choices drop tonight once it is late', () {
       expect(pollEndChoices(now).map((c) => c.$1), contains('আজ রাত ১০টা'));
       expect(pollEndChoices(DateTime(2026, 12, 7, 21, 45)).map((c) => c.$1), isNot(contains('আজ রাত ১০টা')));
+    });
+  });
+
+  group('weekly menu', () {
+    test('week starts on Saturday', () {
+      expect(menuWeekStart(DateTime(2026, 12, 7, 15)), DateTime(2026, 12, 5)); // Monday
+      expect(menuWeekStart(DateTime(2026, 12, 5)), DateTime(2026, 12, 5)); // Saturday itself
+      expect(menuWeekStart(DateTime(2026, 12, 11)), DateTime(2026, 12, 5)); // Friday
+    });
+
+    test('week label', () {
+      expect(menuWeekLabel(DateTime(2026, 12, 5)), '৫ – ১১ ডিসেম্বর');
+      expect(menuWeekLabel(DateTime(2026, 11, 28)), '২৮ নভেম্বর – ৪ ডিসেম্বর');
+    });
+
+    test('comma separated items', () {
+      expect(splitMenuItems(' ডাল, ভাত ,, ডিম '), ['ডাল', 'ভাত', 'ডিম']);
+      expect(splitMenuItems('  '), isEmpty);
+    });
+
+    test('a week of its own wins only when the menu does not repeat', () {
+      MenuWeek week(bool repeat) => MenuWeek(
+        enabled: true,
+        repeat: repeat,
+        weekStart: DateTime(2026, 12, 5),
+        repeating: {
+          2: {
+            'lunch': ['মুরগি'],
+          },
+        },
+        thisWeek: {
+          2: {
+            'lunch': ['বিরিয়ানি'],
+          },
+        },
+      );
+      expect(week(true).items(2, 'lunch'), ['মুরগি']);
+      expect(week(false).items(2, 'lunch'), ['বিরিয়ানি']);
+      expect(week(false).items(3, 'lunch'), isEmpty);
+      expect(week(true).editWeek, isNull);
+      expect(week(false).editWeek, '2026-12-05');
     });
   });
 }

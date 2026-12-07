@@ -392,7 +392,11 @@ class _PollCardState extends State<PollCard> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  FilledButton(onPressed: _add, child: const Text('যোগ')),
+                  FilledButton(
+                    onPressed: _add,
+                    style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
+                    child: const Text('যোগ'),
+                  ),
                 ],
               ),
             )

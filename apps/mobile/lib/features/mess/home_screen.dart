@@ -13,6 +13,7 @@ import '../balance/my_balance_screen.dart';
 import '../deposit/deposit_data.dart' show Ledger;
 import '../duty/duty_screen.dart';
 import '../deposit/deposit_screen.dart';
+import '../menu/menu_screen.dart';
 import '../polls/polls_screen.dart';
 import '../shared/shared_screen.dart';
 import '../summary/month_summary_screen.dart';
@@ -431,7 +432,9 @@ class _HomeTab extends ConsumerWidget {
         _Panel(
           title: 'আজকের menu',
           action: 'পুরো সপ্তাহ',
-          onAction: () => _soon(context),
+          onAction: () =>
+              Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const MenuScreen())),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1468,6 +1471,18 @@ class _MoreTab extends ConsumerWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const PollsScreen()),
                   ),
+                ),
+                const Divider(height: 1, color: _lineSoft),
+                ListTile(
+                  leading: const Icon(
+                    Icons.restaurant_menu_rounded,
+                    color: AppColors.amber,
+                  ),
+                  title: const Text('সাপ্তাহিক Menu'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute(builder: (_) => const MenuScreen())),
                 ),
                 const Divider(height: 1, color: _lineSoft),
                 ListTile(
