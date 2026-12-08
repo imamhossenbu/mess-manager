@@ -8,6 +8,7 @@ environment:
 
 dependencies:
   audioplayers: ^6.8.1
+  easy_localization: ^3.0.8
   firebase_core: ^5.2.0
   firebase_messaging: ^17.1.0
   flutter:
@@ -35,6 +36,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/translations/
 
   fonts:
     # Anek Bangla, subset to ০-৯ and ৳ (scripts: see assets/fonts/README.md)

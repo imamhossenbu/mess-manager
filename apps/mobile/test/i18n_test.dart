@@ -1,0 +1,266 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mess_manager/core/language.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'support/lang.dart';
+
+/// Paths under lib/ that still hold Bangla text. Each later task removes its
+/// entries; the last one empties the list. lib/core/language.dart is always allowed.
+const pending = <String>[
+  'lib/core/bn.dart',
+  'lib/core/errors.dart',
+  'lib/core/theme.dart',
+  'lib/core/theme_mode.dart',
+  'lib/main.dart',
+  'lib/widgets',
+  'lib/features/activity',
+  'lib/features/auth',
+  'lib/features/balance',
+  'lib/features/bazar',
+  'lib/features/chat',
+  'lib/features/deposit',
+  'lib/features/duty',
+  'lib/features/entry',
+  'lib/features/gate',
+  'lib/features/meals',
+  'lib/features/members',
+  'lib/features/menu',
+  'lib/features/mess',
+  'lib/features/notices',
+  'lib/features/notifications',
+  'lib/features/polls',
+  'lib/features/settings',
+  'lib/features/shared',
+  'lib/features/summary',
+  'lib/features/support',
+];
+
+Map<String, String> _flatten(Map<String, dynamic> m, [String prefix = '']) {
+  final out = <String, String>{};
+  m.forEach((k, v) {
+    final key = prefix.isEmpty ? k : '$prefix.$k';
+    if (v is Map<String, dynamic>) {
+      out.addAll(_flatten(v, key));
+    } else {
+      out[key] = v.toString();
+    }
+  });
+  return out;
+}
+
+Map<String, String> _load(String code) => _flatten(
+  json.decode(File('assets/translations/$code.json').readAsStringSync())
+      as Map<String, dynamic>,
+);
+
+bool _isPending(String path) =>
+    pending.any((p) => path == p || path.startsWith('$p/'));
+
+void main() {
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await EasyLocalization.ensureInitialized();
+  });
+
+  test('bn.json and en.json have the same keys and no empty values', () {
+    final bn = _load('bn');
+    final en = _load('en');
+    expect(bn.keys.toSet(), en.keys.toSet());
+    expect(bn.entries.where((e) => e.value.trim().isEmpty), isEmpty);
+    expect(en.entries.where((e) => e.value.trim().isEmpty), isEmpty);
+  });
+
+  test('no Bangla literals outside translations', () {
+    final bangla = RegExp('[ঀ-৿]');
+    final offenders = <String>[];
+    for (final f in Directory(
+      'lib',
+    ).listSync(recursive: true).whereType<File>()) {
+      final path = f.path.replaceAll('\\', '/');
+      if (!path.endsWith('.dart') || path == 'lib/core/language.dart') continue;
+      if (_isPending(path)) continue;
+      if (bangla.hasMatch(f.readAsStringSync())) offenders.add(path);
+    }
+    expect(
+      offenders,
+      isEmpty,
+      reason: 'move these strings into assets/translations',
+    );
+  });
+
+  test('every pending entry still has Bangla (remove finished ones)', () {
+    final bangla = RegExp('[ঀ-৿]');
+    for (final p in pending) {
+      final files = FileSystemEntity.isDirectorySync(p)
+          ? Directory(p)
+                .listSync(recursive: true)
+                .whereType<File>()
+                .where((f) => f.path.endsWith('.dart'))
+          : [File(p)];
+      expect(
+        files.any((f) => bangla.hasMatch(f.readAsStringSync())),
+        isTrue,
+        reason: '$p is clean: drop it from pending',
+      );
+    }
+  });
+
+  test('setLanguage switches tr() and appLanguage', () async {
+    await useLanguage(AppLanguage.en);
+    expect('settings.language.title'.tr(), 'Language');
+    expect(appLanguage.value, AppLanguage.en);
+    await useLanguage(AppLanguage.bn);
+    expect('settings.language.title'.tr(), 'ভাষা');
+    expect(appLanguage.value, AppLanguage.bn);
+  });
+
+  testWidgets('setLanguage in a running app switches tr() and appLanguage', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
+      await EasyLocalization.ensureInitialized();
+    });
+    late BuildContext ctx;
+    await tester.pumpWidget(
+      EasyLocalization(
+        supportedLocales: [for (final l in AppLanguage.values) l.locale],
+        path: 'assets/translations',
+        startLocale: AppLanguage.bn.locale,
+        fallbackLocale: AppLanguage.bn.locale,
+        useOnlyLangCode: true,
+        child: Builder(
+          builder: (c) {
+            ctx = c;
+            return MaterialApp(
+              locale: c.locale,
+              supportedLocales: c.supportedLocales,
+              localizationsDelegates: c.localizationDelegates,
+              home: Text('settings.language.title'.tr()),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('ভাষা'), findsOneWidget);
+
+    final saved = <String>[];
+    await tester.runAsync(
+      () => setLanguage(
+        ctx,
+        AppLanguage.en,
+        saveToProfile: (l) async => saved.add(l),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Language'), findsOneWidget);
+    expect(appLanguage.value, AppLanguage.en);
+    expect(saved, ['en']);
+
+    await tester.runAsync(
+      () => setLanguage(
+        ctx,
+        AppLanguage.bn,
+        saveToProfile: (l) async => saved.add(l),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('ভাষা'), findsOneWidget);
+  });
+
+  testWidgets('profile save failure does not undo the switch', (tester) async {
+    late BuildContext ctx;
+    await tester.pumpWidget(
+      EasyLocalization(
+        supportedLocales: [for (final l in AppLanguage.values) l.locale],
+        path: 'assets/translations',
+        startLocale: AppLanguage.bn.locale,
+        fallbackLocale: AppLanguage.bn.locale,
+        useOnlyLangCode: true,
+        child: Builder(
+          builder: (c) {
+            ctx = c;
+            return MaterialApp(
+              locale: c.locale,
+              supportedLocales: c.supportedLocales,
+              localizationsDelegates: c.localizationDelegates,
+              home: const SizedBox(),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => setLanguage(
+        ctx,
+        AppLanguage.en,
+        saveToProfile: (_) async => throw Exception('offline'),
+      ),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+    expect(appLanguage.value, AppLanguage.en);
+    expect(tester.takeException(), isNull);
+  });
+
+  group('sign-in sync', () {
+    setUp(() => useLanguage(AppLanguage.bn));
+
+    test('phone choice wins on sign-in', () async {
+      await useLanguage(AppLanguage.en);
+      final saved = <String>[];
+      await syncLanguageOnSignIn(
+        profileLocale: 'bn',
+        phoneHasChoice: true,
+        saveToProfile: (l) async => saved.add(l),
+      );
+      expect(saved, ['en']);
+      expect(appLanguage.value, AppLanguage.en);
+    });
+
+    test('profile locale adopted when phone has none', () async {
+      final saved = <String>[];
+      await syncLanguageOnSignIn(
+        profileLocale: 'en',
+        phoneHasChoice: false,
+        saveToProfile: (l) async => saved.add(l),
+      );
+      expect(saved, isEmpty);
+      expect(appLanguage.value, AppLanguage.en);
+    });
+
+    test('a failing profile save on sign-in is swallowed', () async {
+      await syncLanguageOnSignIn(
+        profileLocale: 'bn',
+        phoneHasChoice: true,
+        saveToProfile: (_) async => throw Exception('offline'),
+      );
+    });
+  });
+
+  test('labels follow a language switch', () async {
+    await useLanguage(AppLanguage.en);
+    expect(languageHint, 'The app will show in English');
+    await useLanguage(AppLanguage.bn);
+    expect(languageHint, 'App বাংলায় দেখাবে');
+    expect(
+      [for (final l in AppLanguage.values) l.nativeLabel],
+      ['বাংলা', 'English'],
+    );
+  });
+}

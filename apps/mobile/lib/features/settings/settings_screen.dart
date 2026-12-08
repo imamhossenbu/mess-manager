@@ -1,8 +1,10 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/bn.dart';
 import '../../core/errors.dart';
+import '../../core/language.dart';
 import '../../core/theme.dart';
 import '../../core/theme_mode.dart';
 import '../../widgets/common.dart';
@@ -236,6 +238,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                 ),
               ],
+              _Head('settings.language.title'.tr()),
+              _Box(
+                padding: const EdgeInsets.all(12),
+                child: ValueListenableBuilder(
+                  valueListenable: appLanguage,
+                  builder: (_, lang, _) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      PillTabs(
+                        labels: [for (final l in AppLanguage.values) l.nativeLabel],
+                        index: lang.index,
+                        onChanged: (i) => setLanguage(context, AppLanguage.values[i]),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(languageHint, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                    ],
+                  ),
+                ),
+              ),
               if (s.config?.feature('dark_mode') ?? true) ...[
                 const _Head('চেহারা'),
                 _Box(

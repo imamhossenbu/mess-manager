@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:mess_manager/core/language.dart';
+import 'support/lang.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_manager/widgets/report_sheet.dart';
 import 'package:mess_manager/core/theme.dart';
@@ -45,6 +47,8 @@ import 'package:mess_manager/features/summary/summary_data.dart';
 import 'package:mess_manager/router.dart';
 
 void main() {
+  setUpAll(() => useLanguage(AppLanguage.bn));
+
   group('bn formatting', () {
     test('digits', () => expect(bnDigits('2026-12'), '২০২৬-১২'));
     test('lakh grouping', () => expect(bnNumber(125000), '১,২৫,০০০'));

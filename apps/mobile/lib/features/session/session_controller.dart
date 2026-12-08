@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/bn.dart';
 import '../../core/errors.dart';
+import '../../core/language.dart';
 import '../notifications/push_service.dart';
 
 enum GateStatus { loading, ok, maintenance, forceUpdate }
@@ -146,9 +147,24 @@ class SessionController extends ChangeNotifier {
     }
     if (uid != _lastUserId || state.event == AuthChangeEvent.initialSession) {
       _lastUserId = uid;
+      if (uid != null) _syncLanguage(uid);
       refreshMembership();
     } else {
       notifyListeners();
+    }
+  }
+
+  /// Phone's language choice wins over the profile's; with none, the profile's is used.
+  Future<void> _syncLanguage(String uid) async {
+    try {
+      final row = await client.from('profiles').select('locale').eq('id', uid).maybeSingle();
+      await syncLanguageOnSignIn(
+        profileLocale: row?['locale'] as String? ?? 'bn',
+        phoneHasChoice: phoneHasLanguageChoice,
+        saveToProfile: saveLanguageToProfile,
+      );
+    } catch (e) {
+      debugPrint('language sync failed: $e'); // offline: keep what the phone shows
     }
   }
 

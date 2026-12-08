@@ -1,9 +1,11 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/env.dart';
+import 'core/language.dart';
 import 'core/theme.dart';
 import 'core/theme_mode.dart';
 import 'features/gate/gate_screens.dart';
@@ -13,6 +15,7 @@ import 'router.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await EasyLocalization.ensureInitialized();
   if (!Env.isConfigured) {
     runApp(const MissingConfigApp());
     return;
@@ -25,9 +28,17 @@ Future<void> main() async {
   await loadThemeChoice();
   final session = SessionController(Supabase.instance.client);
   runApp(
-    ProviderScope(
-      overrides: [sessionProvider.overrideWithValue(session)],
-      child: MessManagerApp(session: session),
+    EasyLocalization(
+      supportedLocales: [for (final l in AppLanguage.values) l.locale],
+      path: 'assets/translations',
+      startLocale: AppLanguage.bn.locale,
+      fallbackLocale: AppLanguage.bn.locale,
+      saveLocale: true,
+      useOnlyLangCode: true,
+      child: ProviderScope(
+        overrides: [sessionProvider.overrideWithValue(session)],
+        child: MessManagerApp(session: session),
+      ),
     ),
   );
 }
@@ -80,13 +91,16 @@ class _MessManagerAppState extends State<MessManagerApp> with WidgetsBindingObse
   void didChangePlatformBrightness() => _refresh();
 
   @override
-  Widget build(BuildContext context) => MaterialApp.router(
-    title: 'মেস ম্যানেজার',
-    debugShowCheckedModeBanner: false,
-    theme: buildTheme(_palette),
-    routerConfig: _router,
-    locale: const Locale('bn'),
-    supportedLocales: const [Locale('bn'), Locale('en')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
-  );
+  Widget build(BuildContext context) {
+    bindLanguage(context);
+    return MaterialApp.router(
+      title: 'মেস ম্যানেজার',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(_palette),
+      routerConfig: _router,
+      locale: context.locale,
+      supportedLocales: context.supportedLocales,
+      localizationsDelegates: [...context.localizationDelegates, ...GlobalMaterialLocalizations.delegates],
+    );
+  }
 }
