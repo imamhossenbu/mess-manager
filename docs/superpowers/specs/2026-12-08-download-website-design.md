@@ -1,6 +1,6 @@
 # Download website, logo and app icon — design
 
-Date: 2026-12-08 · Status: waiting for approval
+Date: 2026-12-08 · Status: approved by the user (design ক, hero ক-২, logo ক)
 
 ## Why
 
@@ -40,7 +40,23 @@ Canvas: https://claude.ai/artifact/S6tjLdisxwc16wWFPZzfTh — design **ক** wit
 7. FAQ.
 8. Final download band, footer (Privacy, GitHub, support email).
 
-Colors and type follow the app: green `#0F5E4A`, mint `#7EE2B8`, ground `#F4F6F3`, ink `#16211C`; Anek Bangla for headings, Hind Siliguri for body.
+The user approved this layout from a screenshot of the canvas (2026-12-08) and asked for proper animation and a premium font on top of it.
+
+Colors follow the app: green `#0F5E4A`, mint `#7EE2B8`, ground `#F4F6F3`, ink `#16211C`.
+
+### Type (premium)
+- Headings: **Anek Bangla** variable (weights 600–800), tight line height, slight negative tracking on the largest sizes.
+- Body and UI: **Plus Jakarta Sans** first in the stack for Latin words ("app", "phone", "PDF"), **Anek Bangla** second for Bangla glyphs, so mixed lines look like one family. Digits stay Bangla in Bangla mode.
+- Fonts are self-hosted as subset `woff2` with `font-display: swap` and `<link rel="preload">` for the two heading/body files (no Google Fonts request at runtime).
+
+### Motion
+- Hero on load: headline words rise and fade in one after another; the three phones rise from the green half-circle with a spring ease, the side phones settling to their tilt a beat after the middle one.
+- Scroll reveal: each section's heading and cards fade up once as they enter the screen (IntersectionObserver, 60–80 ms stagger).
+- Hero phones: a slow float (a few px) after they land; slight parallax on scroll.
+- Coverflow: 450 ms eased transform between screens; swipe and arrow keys move it; it auto-advances every 4 s until the visitor touches it.
+- Buttons: lift and shadow on hover, press-down on tap; the download button has a soft pulse ring once after the hero settles.
+- FAQ: smooth open/close height animation.
+- Everything respects `prefers-reduced-motion` (no movement, instant states), and uses only `transform`/`opacity` so it stays smooth on cheap phones.
 
 ## Approaches considered
 
