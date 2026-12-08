@@ -36,3 +36,6 @@ supabase/.branches/
 # Firebase service account keys (server secret)
 *firebase-adminsdk*.json
 service-account*.json
+
+# website
+apps/website/node_modules/
