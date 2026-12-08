@@ -167,7 +167,7 @@ html[lang="bn"] .pill-toggle [data-lang="bn"], html[lang="en"] .pill-toggle [dat
 
 /* Screens: coverflow */
 .shots { overflow: hidden; }
-.flow { position: relative; height: 560px; perspective: 1400px; outline: none; }
+.flow { position: relative; height: 560px; perspective: 1400px; outline: none; touch-action: pan-y; }
 .flow-shot {
   position: absolute; top: 10px; left: 50%; width: 240px; margin-left: -120px; cursor: pointer;
   transition: transform .45s var(--ease), opacity .45s var(--ease), box-shadow .45s;

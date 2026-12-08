@@ -56,3 +56,22 @@ test('every data-i18n key has English copy, and no extras', () => {
   for (const k of htmlKeys) assert.ok(k in en, `missing en["${k}"]`);
   for (const k of Object.keys(en)) assert.ok(htmlKeys.has(k), `en has extra key "${k}"`);
 });
+
+test('t works on browsers without Object.hasOwn (Chrome < 93)', () => {
+  const saved = Object.hasOwn;
+  delete Object.hasOwn;
+  try {
+    assert.equal(t('a', 'en', { a: 'A' }, 'ক'), 'A');
+  } finally {
+    Object.hasOwn = saved;
+  }
+});
+
+test('coverflow can be swiped: no native image drag, browser leaves horizontal gestures to us', () => {
+  const html = readFileSync(ROOT + 'index.html', 'utf8');
+  const css = readFileSync(ROOT + 'css/site.css', 'utf8');
+  const shots = [...html.matchAll(/<figure class="phone flow-shot[^>]*><img [^>]*>/g)].map((m) => m[0]);
+  assert.equal(shots.length, 7);
+  for (const s of shots) assert.match(s, /draggable="false"/);
+  assert.match(css, /\.flow\s*\{[^}]*touch-action:\s*pan-y/);
+});

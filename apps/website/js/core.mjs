@@ -15,7 +15,7 @@ export function pickTheme(stored, prefersDark) {
 /** Bangla lives in the DOM; English comes from `strings`, falling back to the Bangla. */
 export function t(key, lang, strings, fallback) {
   if (lang !== 'en') return fallback;
-  return Object.hasOwn(strings, key) ? strings[key] : fallback;
+  return Object.prototype.hasOwnProperty.call(strings, key) ? strings[key] : fallback;
 }
 
 export function toDigits(text, lang) {

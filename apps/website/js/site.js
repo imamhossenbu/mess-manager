@@ -172,7 +172,12 @@ guard('coverflow', () => {
   const interact = (fn) => (e) => { stop(); fn(e); };
 
   chips.forEach((c, i) => c.addEventListener('click', interact(() => go(i))));
-  shots.forEach((s, i) => s.addEventListener('click', interact(() => { if (!narrow.matches) go(i); })));
+  // A swipe ends with a click on the shot under the finger; `swiped` stops that click undoing the move.
+  let swiped = false;
+  shots.forEach((s, i) => s.addEventListener('click', interact(() => {
+    if (swiped) { swiped = false; return; }
+    if (!narrow.matches) go(i);
+  })));
   flow.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') { e.preventDefault(); stop(); go(active - 1); }
     if (e.key === 'ArrowRight') { e.preventDefault(); stop(); go(active + 1); }
@@ -184,7 +189,8 @@ guard('coverflow', () => {
     if (startX === null || narrow.matches) { startX = null; return; }
     const dx = e.clientX - startX;
     startX = null;
-    if (Math.abs(dx) >= 40) go(active + (dx < 0 ? 1 : -1));
+    swiped = Math.abs(dx) >= 40;
+    if (swiped) { go(active + (dx < 0 ? 1 : -1)); setTimeout(() => { swiped = false; }, 0); }
   });
   flow.addEventListener('pointercancel', () => { startX = null; });
 
