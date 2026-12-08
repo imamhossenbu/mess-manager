@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../deposit/deposit_data.dart' show Ledger;
@@ -27,7 +28,7 @@ class MemberLine {
 
   factory MemberLine.fromRow(Map r) => MemberLine(
     userId: r['user_id'] as String,
-    name: (r['full_name'] as String?) ?? 'সাবেক সদস্য',
+    name: (r['full_name'] as String?) ?? 'summary.formerMember'.tr(),
     active: r['is_active'] == true,
     meals: (r['meals'] as num?) ?? 0,
     mealDeposit: (r['meal_deposit'] as num?) ?? 0,

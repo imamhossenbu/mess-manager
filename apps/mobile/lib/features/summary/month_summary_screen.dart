@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,7 +81,7 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
       builder: (_) => _CarrySheet(summary: d, ledger: _ledger),
     );
     if (changed != true || !mounted) return;
-    showSnack(context, '"আগের মাস থেকে এসেছে" ঠিক করা হয়েছে');
+    showSnack(context, 'summary.carryFixed'.tr());
     ref.invalidate(homeDataProvider);
     await _load();
   }
@@ -89,19 +90,21 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
     final next = DateTime(d.month.year, d.month.month + 1);
     final ok = await showConfirmDialog(
       context,
-      title: close ? '${monthName(d.month)} মাস শেষ করবেন?' : '${monthName(d.month)} মাস আবার খুলবেন?',
-      message: close
-          ? 'মাস শেষ হলে এই মাসের মিল, বাজার, deposit আর shared খরচ আর বদলানো যাবে না। '
-                'Mess-এর হাতে থাকা টাকা ${monthName(next)} মাসে "আগের মাস থেকে এসেছে" হয়ে যাবে। দরকার হলে পরে আবার খুলতে পারবেন।'
-          : 'আবার খুললে এই মাসের হিসাব বদলানো যাবে। বদলালে পরের মাসের "আগের মাস থেকে এসেছে"-ও বদলে যাবে।',
-      confirmLabel: close ? 'মাস শেষ করুন' : 'আবার খুলুন',
+      title: (close ? 'summary.closeTitle' : 'summary.reopenTitle').tr(namedArgs: {'month': monthName(d.month)}),
+      message: close ? 'summary.closeMsg'.tr(namedArgs: {'next': monthName(next)}) : 'summary.reopenMsg'.tr(),
+      confirmLabel: (close ? 'summary.closeConfirm' : 'summary.reopenConfirm').tr(),
     );
     if (!ok || !mounted) return;
     setState(() => _busy = true);
     try {
       await closeMonth(ref.read(sessionProvider).client, d.monthId!, close: close);
       if (!mounted) return;
-      showSnack(context, close ? '${monthName(d.month)} শেষ হয়েছে, ${monthName(next)} শুরু' : 'মাস আবার খোলা হয়েছে');
+      showSnack(
+        context,
+        close
+            ? 'summary.closedSnack'.tr(namedArgs: {'month': monthName(d.month), 'next': monthName(next)})
+            : 'summary.reopenedSnack'.tr(),
+      );
       ref.invalidate(homeDataProvider);
       await _load();
     } catch (e) {
@@ -142,7 +145,7 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
     final d = _data;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('মাসের Summary')),
+      appBar: AppBar(title: Text('summary.title'.tr())),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -155,12 +158,12 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
                 ),
                 if (d != null && d.exists) _StatusChip(closed: d.closed),
                 IconButton(
-                  tooltip: 'আগের মাস',
+                  tooltip: 'common.prevMonth'.tr(),
                   onPressed: () => _shiftMonth(-1),
                   icon: const Icon(Icons.chevron_left_rounded),
                 ),
                 IconButton(
-                  tooltip: 'পরের মাস',
+                  tooltip: 'common.nextMonth'.tr(),
                   onPressed: isCurrent ? null : () => _shiftMonth(1),
                   icon: const Icon(Icons.chevron_right_rounded),
                 ),
@@ -170,7 +173,10 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
             child: PillTabs(
-              labels: const ['Meal খাতা', 'Shared খাতা'],
+              labels: [
+                'summary.ledgerBook'.tr(namedArgs: {'ledger': ledgerName(Ledger.meal)}),
+                'summary.ledgerBook'.tr(namedArgs: {'ledger': ledgerName(Ledger.shared)}),
+              ],
               index: _ledger.index,
               color: ledgerColor(_ledger),
               onChanged: (i) => setState(() => _ledger = Ledger.values[i]),
@@ -185,7 +191,7 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
                   if (_error != null) ...[
                     MessageBox(_error!),
                     const SizedBox(height: 12),
-                    OutlinedButton(onPressed: _load, child: const Text('আবার চেষ্টা করুন')),
+                    OutlinedButton(onPressed: _load, child: Text('summary.retry'.tr())),
                   ] else if (d == null)
                     const Padding(
                       padding: EdgeInsets.only(top: 80),
@@ -211,8 +217,8 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
               closeLabel: !isManager
                   ? null
                   : d.closed
-                  ? '${monthName(d.month)} মাস আবার খুলুন'
-                  : 'মাস শেষ করুন ও ${monthName(DateTime(d.month.year, d.month.month + 1))} শুরু',
+                  ? 'summary.reopenBtn'.tr(namedArgs: {'month': monthName(d.month)})
+                  : 'summary.closeBtn'.tr(namedArgs: {'next': monthName(DateTime(d.month.year, d.month.month + 1))}),
               closed: d.closed,
               onClose: () => _setClosed(d, !d.closed),
             ),
@@ -239,9 +245,11 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('আগের মাস থেকে এসেছে', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                        Text('summary.carryLabel'.tr(), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                         Text(
-                          d.carryManual ? 'Manager নিজে লিখে দিয়েছে' : '${monthName(prev)} মাসে mess-এর হাতে যা ছিল',
+                          d.carryManual
+                              ? 'summary.carryManual'.tr()
+                              : 'summary.carryAuto'.tr(namedArgs: {'month': monthName(prev)}),
                           style: TextStyle(fontSize: 12, color: AppColors.muted),
                         ),
                       ],
@@ -250,14 +258,14 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
                   Text(bnMoney(d.carryIn(l)), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                   if (canEditCarry) ...[
                     const SizedBox(width: 6),
-                    Icon(Icons.edit_outlined, size: 16, color: AppColors.muted, semanticLabel: 'বদলান'),
+                    Icon(Icons.edit_outlined, size: 16, color: AppColors.muted, semanticLabel: 'summary.edit'.tr()),
                   ],
                 ],
               ),
             ),
           ),
-          _SumRow('+ এ মাসের জমা', bnMoney(d.deposits(l)), okGreen),
-          _SumRow(l == Ledger.meal ? '− মোট বাজার' : '− মোট shared খরচ', bnMoney(d.cost(l)), AppColors.due),
+          _SumRow('summary.depositsRow'.tr(), bnMoney(d.deposits(l)), okGreen),
+          _SumRow((l == Ledger.meal ? 'summary.bazarRow' : 'summary.sharedRow').tr(), bnMoney(d.cost(l)), AppColors.due),
           Container(
             color: ledgerSoft(l),
             padding: const EdgeInsets.all(14),
@@ -268,11 +276,11 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        d.closed ? 'পরের মাসে গেছে' : 'পরের মাসে যাবে',
+                        (d.closed ? 'summary.carryOutClosed' : 'summary.carryOut').tr(),
                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ledgerColor(l)),
                       ),
                       Text(
-                        '${monthName(next)} মাসে "আগের মাস থেকে এসেছে" ${d.closed ? 'হয়েছে' : 'হবে'}',
+                        (d.closed ? 'summary.carryOutNoteClosed' : 'summary.carryOutNote').tr(namedArgs: {'month': monthName(next)}),
                         style: TextStyle(fontSize: 12, color: AppColors.body),
                       ),
                     ],
@@ -291,21 +299,19 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
         const SizedBox(height: 12),
         Row(
           children: [
-            Expanded(child: _Stat('মোট মিল', bnNumber(d.totalMeals, maxDecimals: 1))),
+            Expanded(child: _Stat('summary.totalMeals'.tr(), bnNumber(d.totalMeals, maxDecimals: 1))),
             const SizedBox(width: 8),
-            Expanded(child: _Stat('Meal rate', '৳${bnNumber(d.mealRate)}')),
+            Expanded(child: _Stat('summary.mealRate'.tr(), '$takaSign${bnNumber(d.mealRate)}')),
           ],
         ),
       ],
       const SizedBox(height: 16),
-      const Text('Member অনুযায়ী (শুধু এ মাস)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+      Text('summary.byMember'.tr(), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
       const SizedBox(height: 8),
       MemberTable(members: d.members, ledger: l),
       const SizedBox(height: 14),
       Text(
-        isManager
-            ? 'শুধু mess-এর মোট টাকা পরের মাসে যায়, member-দের আলাদা balance না। প্রথম মাসে বা ভুল থাকলে "আগের মাস থেকে এসেছে"-তে ট্যাপ করে ঠিক করুন।'
-            : 'শুধু mess-এর মোট টাকা পরের মাসে যায়, member-দের আলাদা balance না। কোনো সংখ্যা ভুল মনে হলে manager-কে জানান।',
+        (isManager ? 'summary.footManager' : 'summary.footMember').tr(),
         style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
       ),
     ];
@@ -329,7 +335,7 @@ class _StatusChip extends StatelessWidget {
         children: [
           if (closed) ...[Icon(Icons.lock_outline, size: 13, color: AppColors.primary), const SizedBox(width: 4)],
           Text(
-            closed ? 'শেষ' : 'চলছে',
+            (closed ? 'summary.statusClosed' : 'summary.statusOpen').tr(),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -355,7 +361,7 @@ class _NoMonth extends StatelessWidget {
           Icon(Icons.event_note_outlined, size: 40, color: AppColors.muted),
           const SizedBox(height: 10),
           Text(
-            '${bnMonthYear(month)}-এ এই mess-এর কোনো হিসাব নেই।',
+            'summary.noMonth'.tr(namedArgs: {'month': bnMonthYear(month)}),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 15, color: AppColors.muted),
           ),
@@ -477,22 +483,22 @@ class MemberTable extends StatelessWidget {
           row(
             [
               Text('Member', style: head),
-              Text('জমা', style: head),
-              Text('খরচ', style: head),
-              Text('পাবে/দেবে', style: head),
+              Text('summary.colDeposit'.tr(), style: head),
+              Text('summary.colCost'.tr(), style: head),
+              Text('summary.colBalanceShort'.tr(), style: head),
             ],
             bg: AppColors.surfaceAlt,
             top: false,
           ),
           if (members.isEmpty)
             Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('এই মাসে এখনো কোনো হিসাব নেই।', style: TextStyle(fontSize: 14, color: AppColors.muted)),
+              padding: const EdgeInsets.all(16),
+              child: Text('summary.tableEmpty'.tr(), style: TextStyle(fontSize: 14, color: AppColors.muted)),
             ),
           for (final m in members)
             row([
               Text(
-                m.active ? m.name : '${m.name} (চলে গেছে)',
+                m.active ? m.name : 'summary.memberLeft'.tr(namedArgs: {'name': m.name}),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -618,7 +624,7 @@ class _CarrySheetState extends ConsumerState<_CarrySheet> {
       final raw = _amount.text.trim();
       final a = raw.isEmpty ? 0 : parseAmount(raw);
       if (a == null) {
-        setState(() => _error = 'টাকার পরিমাণ ঠিক করে লিখুন');
+        setState(() => _error = 'summary.amountError'.tr());
         return;
       }
       value = _short ? -a : a;
@@ -665,32 +671,31 @@ class _CarrySheetState extends ConsumerState<_CarrySheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                '${ledgerName(l)} খাতা · আগের মাস থেকে এসেছে',
+                'summary.carrySheetTitle'.tr(namedArgs: {'ledger': ledgerName(l)}),
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 4),
               Text(
-                '${monthName(prev)} শেষে mess-এর ${ledgerName(l)} খাতায় কত টাকা ছিল? '
-                'App শুরুর প্রথম মাসে বা হিসাবে ভুল থাকলে এখানে লিখে দিন।',
+                'summary.carrySheetNote'.tr(namedArgs: {'month': monthName(prev), 'ledger': ledgerName(l)}),
                 style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
               ),
               const SizedBox(height: 14),
               Wrap(
                 spacing: 8,
                 children: [
-                  choice('হাতে টাকা ছিল', !_short, () => setState(() => _short = false)),
-                  choice('ঘাটতি ছিল', _short, () => setState(() => _short = true)),
+                  choice('summary.hadCash'.tr(), !_short, () => setState(() => _short = false)),
+                  choice('summary.wasShort'.tr(), _short, () => setState(() => _short = true)),
                 ],
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _amount,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.]')), const BnDigitsFormatter()],
+                inputFormatters: [FilteringTextInputFormatter.allow(amountChars), const BnDigitsFormatter()],
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 decoration: InputDecoration(
-                  hintText: '০',
-                  prefixText: _short ? '−৳ ' : '৳ ',
+                  hintText: bnDigits(0),
+                  prefixText: _short ? '−$takaSign ' : '$takaSign ',
                   prefixStyle: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
@@ -703,13 +708,13 @@ class _CarrySheetState extends ConsumerState<_CarrySheet> {
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: c),
                 onPressed: _saving ? null : _save,
-                child: Text(_saving ? 'সেভ হচ্ছে…' : 'সেভ করুন'),
+                child: Text((_saving ? 'summary.saving' : 'summary.save').tr()),
               ),
               if (widget.summary.carryManual) ...[
                 const SizedBox(height: 8),
                 TextButton(
                   onPressed: _saving ? null : () => _save(auto: true),
-                  child: const Text('আগের মাসের হিসাব থেকে নিজে বসুক (দুই খাতাই)'),
+                  child: Text('summary.autoCarry'.tr()),
                 ),
               ],
             ],

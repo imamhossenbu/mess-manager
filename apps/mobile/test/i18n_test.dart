@@ -12,9 +12,7 @@ import 'support/lang.dart';
 
 /// Paths under lib/ that still hold Bangla text. Each later task removes its
 /// entries; the last one empties the list. lib/core/language.dart is always allowed.
-const pending = <String>[
-  'lib/features/summary',
-];
+const pending = <String>[];
 
 Map<String, String> _flatten(Map<String, dynamic> m, [String prefix = '']) {
   final out = <String, String>{};

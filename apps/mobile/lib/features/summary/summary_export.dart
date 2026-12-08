@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:pdf/pdf.dart';
@@ -15,8 +16,10 @@ import '../../core/theme.dart';
 import '../../core/theme_mode.dart';
 import '../bazar/bazar_data.dart';
 import '../deposit/deposit_data.dart' show Ledger;
+import '../menu/menu_data.dart' show mealTimes;
 import '../mess/home_data.dart';
 import '../shared/shared_data.dart';
+import '../deposit/deposit_screen.dart' show ledgerName;
 import 'month_summary_screen.dart' show moneyColor, monthName, okGreen, rowLine, tableMoney;
 import 'summary_data.dart';
 
@@ -39,12 +42,13 @@ class ReportData {
 
   final MonthSummary summary;
   final String messName;
-  final Map<String, List<num>> mealParts; // user -> [সকাল, দুপুর, রাত, গেস্ট]
+  // user -> [breakfast, lunch, dinner, guest]
+  final Map<String, List<num>> mealParts;
   final List<BazarEntry> bazar; // oldest first
   final List<SharedExpense> shared; // oldest first
 
   late final Map<String, String> names = {for (final m in summary.members) m.userId: m.name};
-  String name(String id) => names[id] ?? 'সাবেক সদস্য';
+  String name(String id) => names[id] ?? 'summary.formerMember'.tr();
 }
 
 Future<ReportData> loadReportData(SupabaseClient db, String mess, String messName, MonthSummary s) async {
@@ -109,6 +113,10 @@ Future<Uint8List> _renderImage(BuildContext context, Widget child, {required dou
   }
 }
 
+/// The caption shared with the report image (no Bangla in English).
+String reportShareText(ReportData d) =>
+    'summary.shareText'.tr(namedArgs: {'mess': d.messName, 'month': bnMonthYear(d.summary.month)});
+
 /// The whole report as one tall image, for WhatsApp / Messenger.
 Future<void> shareReportImage(BuildContext context, ReportData d, String file) async {
   // sections are built inside: their colours must come from the light palette too
@@ -126,7 +134,7 @@ Future<void> shareReportImage(BuildContext context, ReportData d, String file) a
     ShareParams(
       files: [XFile.fromData(png, mimeType: 'image/png')],
       fileNameOverrides: ['$file.png'],
-      text: '${d.messName} · ${bnMonthYear(d.summary.month)}-এর হিসাব',
+      text: reportShareText(d),
     ),
   );
 }
@@ -191,7 +199,7 @@ List<Widget> reportSections(ReportData d, {required bool paged}) {
   final shared = chunks(d.shared);
   return [
     _Section(child: _Header(d)),
-    _Section(child: _Part('Meal হিসাব', AppColors.primary, 'বাজার আর মিলের হিসাব')),
+    _Section(child: _Part('summary.partMeal'.tr(), AppColors.primary, 'summary.partMealSub'.tr())),
     for (var i = 0; i < members.length; i++)
       _Section(
         child: _MealSheet(d, members[i], title: i == 0, totals: i == members.length - 1),
@@ -201,7 +209,7 @@ List<Widget> reportSections(ReportData d, {required bool paged}) {
         child: _BazarList(d, bazar[i], title: i == 0, totals: i == bazar.length - 1),
       ),
     const _PageBreak(),
-    _Section(child: _Part('Shared হিসাব', AppColors.shared, 'ভাড়া, বিল, বুয়ার হিসাব')),
+    _Section(child: _Part('summary.partShared'.tr(), AppColors.shared, 'summary.partSharedSub'.tr())),
     for (var i = 0; i < members.length; i++)
       _Section(
         child: _SharedSheet(d, members[i], title: i == 0, totals: i == members.length - 1),
@@ -237,7 +245,7 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = d.summary;
-    final prev = monthName(DateTime(s.month.year, s.month.month - 1));
+    final cameFrom = 'summary.cameFrom'.tr(namedArgs: {'month': monthName(DateTime(s.month.year, s.month.month - 1))});
     Widget box(Ledger l, List<(String, String, Color?)> items) => Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -248,7 +256,7 @@ class _Header extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            l == Ledger.meal ? 'Meal খাতা' : 'Shared খাতা',
+            'summary.ledgerBook'.tr(namedArgs: {'ledger': ledgerName(l)}),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
@@ -288,7 +296,12 @@ class _Header extends StatelessWidget {
               child: Text(d.messName, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
             ),
             Text(
-              '${bnMonthYear(s.month)}-এর হিসাব · ${s.closed ? 'মাস শেষ' : 'মাস চলছে'}',
+              'summary.headerLine'.tr(
+                namedArgs: {
+                  'month': bnMonthYear(s.month),
+                  'status': (s.closed ? 'summary.monthClosed' : 'summary.monthOpen').tr(),
+                },
+              ),
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.muted),
             ),
           ],
@@ -300,22 +313,22 @@ class _Header extends StatelessWidget {
             Expanded(
               flex: 6,
               child: box(Ledger.meal, [
-                ('মোট মিল', bnNumber(s.totalMeals, maxDecimals: 1), null),
-                ('মোট বাজার', bnMoney(s.bazarTotal), AppColors.due),
-                ('Meal rate', '৳${bnNumber(s.mealRate)}', null),
-                ('মোট জমা', bnMoney(s.mealDeposits), okGreen),
-                ('$prev থেকে এসেছে', bnMoney(s.mealCarryIn), null),
-                ('পরের মাসে যাবে', bnMoney(s.carryOut(Ledger.meal)), moneyColor(s.carryOut(Ledger.meal))),
+                ('summary.totalMeals'.tr(), bnNumber(s.totalMeals, maxDecimals: 1), null),
+                ('summary.totalBazar'.tr(), bnMoney(s.bazarTotal), AppColors.due),
+                ('summary.mealRate'.tr(), '$takaSign${bnNumber(s.mealRate)}', null),
+                ('summary.totalDeposit'.tr(), bnMoney(s.mealDeposits), okGreen),
+                (cameFrom, bnMoney(s.mealCarryIn), null),
+                ('summary.carryOut'.tr(), bnMoney(s.carryOut(Ledger.meal)), moneyColor(s.carryOut(Ledger.meal))),
               ]),
             ),
             const SizedBox(width: 12),
             Expanded(
               flex: 4,
               child: box(Ledger.shared, [
-                ('মোট খরচ', bnMoney(s.sharedTotal), AppColors.due),
-                ('মোট জমা', bnMoney(s.sharedDeposits), okGreen),
-                ('$prev থেকে এসেছে', bnMoney(s.sharedCarryIn), null),
-                ('পরের মাসে যাবে', bnMoney(s.carryOut(Ledger.shared)), moneyColor(s.carryOut(Ledger.shared))),
+                ('summary.totalCost'.tr(), bnMoney(s.sharedTotal), AppColors.due),
+                ('summary.totalDeposit'.tr(), bnMoney(s.sharedDeposits), okGreen),
+                (cameFrom, bnMoney(s.sharedCarryIn), null),
+                ('summary.carryOut'.tr(), bnMoney(s.carryOut(Ledger.shared)), moneyColor(s.carryOut(Ledger.shared))),
               ]),
             ),
           ],
@@ -464,16 +477,16 @@ _Cell _final(num v, {bool bold = true}) {
   final r = v.round();
   return _Cell(
     r < 0
-        ? 'দেবে ${tableMoney(-v)}'
+        ? 'summary.owes'.tr(namedArgs: {'amount': tableMoney(-v)})
         : r > 0
-        ? 'পাবে ${tableMoney(v)}'
-        : 'সমান',
+        ? 'summary.gets'.tr(namedArgs: {'amount': tableMoney(v)})
+        : 'summary.even'.tr(),
     color: moneyColor(r),
     bold: bold,
   );
 }
 
-String _who(MemberLine m) => m.active ? m.name : '${m.name} (চলে গেছে)';
+String _who(MemberLine m) => m.active ? m.name : 'summary.memberLeft'.tr(namedArgs: {'name': m.name});
 
 /// Meal khata per member: meals by time, cost, deposit, owes / gets back.
 class _MealSheet extends StatelessWidget {
@@ -492,20 +505,18 @@ class _MealSheet extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (title) _Title('কে কয়টা মিল খেয়েছে, কত দিয়েছে', color: AppColors.primary),
+        if (title) _Title('summary.mealTitle'.tr(), color: AppColors.primary),
         _Table(
-          cols: const [
-            _Col('Member', 0, left: true),
-            _Col('সকাল', 70),
-            _Col('দুপুর', 70),
-            _Col('রাত', 70),
-            _Col('গেস্ট', 70),
-            _Col('মোট মিল', 90),
-            _Col('মিল খরচ', 110),
-            _Col('জমা', 110),
-            _Col('পাবে / দেবে', 150),
+          cols: [
+            const _Col('Member', 0, left: true),
+            for (final t in mealTimes) _Col(t.$2, 70),
+            _Col('summary.guest'.tr(), 70),
+            _Col('summary.colMeals'.tr(), 90),
+            _Col('summary.colMealCost'.tr(), 110),
+            _Col('summary.colDeposit'.tr(), 110),
+            _Col('summary.colBalance'.tr(), 150),
           ],
-          bands: const [null, band, band, band, band, band, null, null, null],
+          bands: [null, band, band, band, band, band, null, null, null],
           rows: [
             for (final m in members)
               [
@@ -520,7 +531,7 @@ class _MealSheet extends StatelessWidget {
           totals: !totals
               ? null
               : [
-                  const _Cell('মোট', bold: true),
+                  _Cell('summary.total'.tr(), bold: true),
                   for (var i = 0; i < 4; i++) _Cell(_meals(sum((m) => part(m, i))), bold: true),
                   _Cell(_meals(sum((m) => m.meals)), bold: true),
                   _money(sum((m) => m.mealCost), bold: true),
@@ -548,9 +559,14 @@ class _SharedSheet extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (title) _Title('কার ভাগে কত, কত দিয়েছে', color: AppColors.shared),
+        if (title) _Title('summary.sharedTitle'.tr(), color: AppColors.shared),
         _Table(
-          cols: const [_Col('Member', 0, left: true), _Col('ভাগ', 140), _Col('জমা', 140), _Col('পাবে / দেবে', 170)],
+          cols: [
+            const _Col('Member', 0, left: true),
+            _Col('summary.colShare'.tr(), 140),
+            _Col('summary.colDeposit'.tr(), 140),
+            _Col('summary.colBalance'.tr(), 170),
+          ],
           rows: [
             for (final m in members)
               [
@@ -563,7 +579,7 @@ class _SharedSheet extends StatelessWidget {
           totals: !totals
               ? null
               : [
-                  const _Cell('মোট', bold: true),
+                  _Cell('summary.total'.tr(), bold: true),
                   _money(sum((m) => m.sharedCost), bold: true),
                   _money(sum((m) => m.sharedDeposit), bold: true),
                   const _Cell(''),
@@ -586,13 +602,13 @@ class _TotalSheet extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (title) const _Title('সব মিলিয়ে কার কত দিতে হবে'),
+        if (title) _Title('summary.allTitle'.tr()),
         _Table(
-          cols: const [
-            _Col('Member', 0, left: true),
-            _Col('Meal হিসাবে', 170),
-            _Col('Shared হিসাবে', 170),
-            _Col('সব মিলিয়ে', 190),
+          cols: [
+            const _Col('Member', 0, left: true),
+            _Col('summary.colMealLedger'.tr(), 170),
+            _Col('summary.colSharedLedger'.tr(), 170),
+            _Col('summary.colAll'.tr(), 190),
           ],
           rows: [
             for (final m in members)
@@ -620,17 +636,17 @@ class _BazarList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (title) _Title('বাজারের তালিকা', color: AppColors.primary),
+        if (title) _Title('summary.bazarTitle'.tr(), color: AppColors.primary),
         if (d.bazar.isEmpty)
-          Text('এই মাসে কোনো বাজার নেই।', style: TextStyle(fontSize: 13, color: AppColors.muted))
+          Text('summary.bazarNone'.tr(), style: TextStyle(fontSize: 13, color: AppColors.muted))
         else
           _Table(
-            cols: const [
-              _Col('তারিখ', 110, left: true),
-              _Col('কে করেছে', 200, left: true),
-              _Col('কী কী', 0, left: true),
-              _Col('কার টাকায়', 230, left: true),
-              _Col('টাকা', 110),
+            cols: [
+              _Col('summary.colDate'.tr(), 110, left: true),
+              _Col('summary.colWho'.tr(), 200, left: true),
+              _Col('summary.colItems'.tr(), 0, left: true),
+              _Col('summary.colPaidFrom'.tr(), 230, left: true),
+              _Col('summary.colAmount'.tr(), 110),
             ],
             rows: [
               for (final b in items)
@@ -638,15 +654,15 @@ class _BazarList extends StatelessWidget {
                   _Cell(bnDayMonth(b.date)),
                   _Cell(d.name(b.shopperId), bold: true),
                   _Cell((b.items ?? '').trim().isEmpty ? '—' : b.items!.trim()),
-                  _Cell(b.paidBySelf ? 'নিজের টাকায় (জমা ধরা হয়েছে)' : 'Mess-এর টাকায়'),
+                  _Cell((b.paidBySelf ? 'summary.ownMoney' : 'summary.messMoney').tr()),
                   _money(b.amount),
                 ],
             ],
             totals: !totals
                 ? null
                 : [
-                    const _Cell('মোট', bold: true),
-                    _Cell('${bnDigits(d.bazar.length)} বার', bold: true),
+                    _Cell('summary.total'.tr(), bold: true),
+                    _Cell(countLabel('summary.times', d.bazar.length), bold: true),
                     const _Cell(''),
                     const _Cell(''),
                     _money(d.summary.bazarTotal, bold: true),
@@ -666,33 +682,33 @@ class _SharedList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     String split(SharedExpense e) {
-      final n = bnDigits(e.shares.length);
-      if (e.custom) return 'Custom ভাগ · $n জন';
+      final n = e.shares.length;
+      if (e.custom) return countLabel('summary.splitCustom', n);
       final num each = e.shares.values.isEmpty ? 0 : e.shares.values.reduce(math.min);
-      return '$n জনে সমান · ${tableMoney(each)} করে';
+      return '${countLabel('summary.splitEqual', n)} · ${'summary.each'.tr(namedArgs: {'amount': tableMoney(each)})}';
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (title) _Title('Shared খরচের তালিকা', color: AppColors.shared),
+        if (title) _Title('summary.sharedListTitle'.tr(), color: AppColors.shared),
         if (d.shared.isEmpty)
-          Text('এই মাসে কোনো shared খরচ নেই।', style: TextStyle(fontSize: 13, color: AppColors.muted))
+          Text('summary.sharedNone'.tr(), style: TextStyle(fontSize: 13, color: AppColors.muted))
         else
           _Table(
-            cols: const [
-              _Col('তারিখ', 110, left: true),
-              _Col('খরচ', 0, left: true),
-              _Col('ধরন', 130, left: true),
-              _Col('কীভাবে ভাগ', 260, left: true),
-              _Col('টাকা', 110),
+            cols: [
+              _Col('summary.colDate'.tr(), 110, left: true),
+              _Col('summary.colExpense'.tr(), 0, left: true),
+              _Col('summary.colType'.tr(), 130, left: true),
+              _Col('summary.colSplit'.tr(), 260, left: true),
+              _Col('summary.colAmount'.tr(), 110),
             ],
             rows: [
               for (final e in items)
                 [
                   _Cell(bnDayMonth(e.date)),
                   _Cell(sharedTitleText(e), bold: true),
-                  _Cell(e.category ?? '—'),
+                  _Cell(e.category == null ? '—' : categoryLabel(e.category)),
                   _Cell(split(e)),
                   _money(e.amount),
                 ],
@@ -700,7 +716,7 @@ class _SharedList extends StatelessWidget {
             totals: !totals
                 ? null
                 : [
-                    const _Cell('মোট', bold: true),
+                    _Cell('summary.total'.tr(), bold: true),
                     const _Cell(''),
                     const _Cell(''),
                     const _Cell(''),
@@ -720,8 +736,7 @@ class _Footnote extends StatelessWidget {
   Widget build(BuildContext context) {
     final today = todayBd();
     return Text(
-      'মিল খরচ = মিল × Meal rate। পাবে / দেবে = জমা − খরচ, শুধু এ মাসের হিসাব। '
-      '"সব মিলিয়ে" = দুই খাতা যোগ করে যা দিতে বা পেতে হবে। তৈরি: ${bnDayMonth(today)} ${bnDigits(today.year)}',
+      'summary.footnote'.tr(namedArgs: {'date': '${bnDayMonth(today)} ${bnDigits(today.year)}'}),
       style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.muted),
     );
   }

@@ -52,6 +52,7 @@ import 'package:mess_manager/features/settings/settings_screen.dart' show initia
 import 'package:mess_manager/features/shared/shared_data.dart';
 import 'package:mess_manager/features/shared/shared_screen.dart' show splitSummary;
 import 'package:mess_manager/features/summary/month_summary_screen.dart' show tableMoney;
+import 'package:mess_manager/features/summary/summary_export.dart' show ReportData, reportSections, reportShareText;
 import 'package:mess_manager/features/summary/summary_data.dart';
 import 'package:mess_manager/router.dart';
 
@@ -1381,5 +1382,70 @@ void main() {
       expect('gate.update.yours'.tr(namedArgs: {'version': '1.2.0'}), 'Your version: 1.2.0');
       expect('auth.verify.resendIn'.tr(namedArgs: {'time': '0:42'}), 'Resend (0:42)');
     });
+  });
+
+  group('summary report text in English', () {
+    tearDown(() => useLanguage(AppLanguage.bn));
+    final bangla = RegExp('[ঀ-৿]');
+    ReportData data() => ReportData(
+      summary: MonthSummary(
+        month: DateTime(2026, 12),
+        monthId: 'm',
+        totalMeals: 40,
+        mealRate: 62.5,
+        mealDeposits: 3000,
+        bazarTotal: 2500,
+        sharedTotal: 900,
+        members: const [
+          MemberLine(userId: 'a', name: 'Rahim', active: true, meals: 20, mealDeposit: 1500, mealCost: 1250, sharedDeposit: 0, sharedCost: 450),
+          MemberLine(userId: 'b', name: 'Karim', active: false, meals: 20, mealDeposit: 1500, mealCost: 1250, sharedDeposit: 500, sharedCost: 450),
+        ],
+      ),
+      messName: 'Rahim Mess',
+      mealParts: {'a': [10, 10, 0, 0]},
+      bazar: [
+        BazarEntry(id: '1', date: DateTime(2026, 12, 7), shopperId: 'a', amount: 850, items: 'Rice', paidBySelf: true),
+        BazarEntry(id: '2', date: DateTime(2026, 12, 8), shopperId: 'zz', amount: 150),
+      ],
+      shared: [
+        SharedExpense(id: 's', date: DateTime(2026, 12, 1), title: 'ভাড়া', category: 'ভাড়া', amount: 900, custom: false, shares: const {'a': 450, 'b': 450}),
+        SharedExpense(id: 't', date: DateTime(2026, 12, 2), title: 'Wifi', amount: 100, custom: true, shares: const {'a': 100}),
+      ],
+    );
+
+    test('share text follows the language', () async {
+      expect(reportShareText(data()), 'Rahim Mess · ডিসেম্বর ২০২৬-এর হিসাব');
+      await useLanguage(AppLanguage.en);
+      final text = reportShareText(data());
+      expect(text, 'Rahim Mess · December 2026 summary');
+      expect(bangla.hasMatch(text), isFalse);
+    });
+
+    for (final lang in AppLanguage.values) {
+      testWidgets('the report builds in ${lang.name}', (tester) async {
+        await useLanguage(lang);
+        tester.view.physicalSize = const Size(1300, 20000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildTheme(),
+            home: Scaffold(
+              body: SingleChildScrollView(child: Column(children: reportSections(data(), paged: false))),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        final shown = tester.widgetList<Text>(find.byType(Text)).map((t) => t.data ?? t.textSpan?.toPlainText() ?? '');
+        if (lang == AppLanguage.en) {
+          expect(shown.map((s) => s.replaceAll(takaSign, '')).where(bangla.hasMatch), isEmpty);
+          expect(find.text('Rent'), findsNWidgets(2));
+          expect(find.text('Former member'), findsOneWidget);
+        } else {
+          expect(find.text('ভাড়া'), findsNWidgets(2));
+          expect(find.text('সাবেক সদস্য'), findsOneWidget);
+        }
+      });
+    }
   });
 }
