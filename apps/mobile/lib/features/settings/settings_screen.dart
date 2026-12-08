@@ -24,9 +24,9 @@ Color get _lineSoft => AppColors.lineSoft;
 Future<void> confirmLeaveMess(BuildContext context, SessionController s) async {
   final ok = await showConfirmDialog(
     context,
-    title: 'Mess ছেড়ে দেবেন?',
-    message: 'আপনার পুরনো হিসাব mess-এ থেকে যাবে। পরে invite code দিয়ে আবার যোগ দিতে পারবেন।',
-    confirmLabel: 'ছেড়ে দিন',
+    title: 'settings.leave.title'.tr(),
+    message: 'settings.leave.message'.tr(),
+    confirmLabel: 'settings.leave.confirm'.tr(),
     danger: true,
   );
   if (ok != true) return;
@@ -99,7 +99,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: () => ref.invalidate(settingsProvider),
-                  child: const Text('আবার চেষ্টা করুন'),
+                  child: Text('gate.retry'.tr()),
                 ),
               ],
             ),
@@ -137,7 +137,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           const SizedBox(height: 2),
                           Text(
                             [
-                              if (d.room?.trim().isNotEmpty == true) 'রুম ${bnDigits(d.room!.trim())}',
+                              if (d.room?.trim().isNotEmpty == true) 'members.room'.tr(namedArgs: {'room': bnDigits(d.room!.trim())}),
                               m.isManager ? 'Manager' : 'Member',
                             ].join(' · '),
                             style: TextStyle(
@@ -163,14 +163,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
               if (m.isManager) ...[
-                const _Head('Mess settings', note: 'শুধু Manager'),
+                _Head('Mess settings', note: 'settings.managersOnly'.tr()),
                 _Box(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.fromLTRB(16, 14, 16, 2),
-                        child: Text('Shared খরচ — default ভাগ', style: TextStyle(fontWeight: FontWeight.w600)),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
+                        child: Text('settings.split.title'.tr(), style: const TextStyle(fontWeight: FontWeight.w600)),
                       ),
                       RadioGroup<bool>(
                         groupValue: custom,
@@ -179,18 +179,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           setState(() => _custom = v);
                           _run(() => setDefaultSplit(s.client, m.messId, v));
                         },
-                        child: const Column(
+                        child: Column(
                           children: [
                             RadioListTile<bool>(
                               value: false,
-                              title: Text('সমান ভাগ'),
-                              subtitle: Text('যারা আছে সবার মধ্যে সমান'),
+                              title: Text('settings.split.equal'.tr()),
+                              subtitle: Text('settings.split.equalSub'.tr()),
                               dense: true,
                             ),
                             RadioListTile<bool>(
                               value: true,
-                              title: Text('Custom ভাগ'),
-                              subtitle: Text('প্রত্যেকের ভাগ হাতে লিখে'),
+                              title: Text('settings.split.custom'.tr()),
+                              subtitle: Text('settings.split.customSub'.tr()),
                               dense: true,
                             ),
                           ],
@@ -199,7 +199,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       Padding(
                         padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
                         child: Text(
-                          'প্রতিটা shared খরচ যোগ করার সময়ও আলাদা করে বদলানো যাবে।',
+                          'settings.split.note'.tr(),
                           style: TextStyle(fontSize: 12.5, color: AppColors.muted),
                         ),
                       ),
@@ -212,26 +212,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 setState(() => _menu = v);
                                 _run(() => setMenuFlags(s.client, m.messId, enabled: v));
                               },
-                        title: const Text('সাপ্তাহিক menu', style: TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: const Text('হোম আর Menu screen-এ সবাই দেখবে'),
+                        title: Text('settings.menu.title'.tr(), style: const TextStyle(fontWeight: FontWeight.w600)),
+                        subtitle: Text('settings.menu.sub'.tr()),
                       ),
                       Divider(height: 1, color: _lineSoft),
                       _Link(
                         icon: Icons.restaurant_menu_rounded,
-                        label: 'সাপ্তাহিক menu সাজান',
+                        label: 'settings.menu.edit'.tr(),
                         onTap: () => _open(const MenuScreen()),
                       ),
                       Divider(height: 1, color: _lineSoft),
                       _Link(
                         icon: Icons.group_outlined,
-                        label: 'Member ও Manager',
-                        value: '${bnDigits('${d.members}')} জন · ${bnDigits('${d.managers}')} Manager',
+                        label: 'settings.people.label'.tr(),
+                        value: 'settings.people.value'.tr(
+                          namedArgs: {
+                            'members': countLabel('settings.people.members', d.members),
+                            'managers': countLabel('settings.people.managers', d.managers),
+                          },
+                        ),
                         onTap: () => _open(const MembersScreen()),
                       ),
                       Divider(height: 1, color: _lineSoft),
                       _Link(
                         icon: Icons.event_repeat_rounded,
-                        label: 'মাস ও carry forward',
+                        label: 'settings.months'.tr(),
                         onTap: () => _open(const MonthSummaryScreen()),
                       ),
                     ],
@@ -258,7 +263,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
               if (s.config?.feature('dark_mode') ?? true) ...[
-                const _Head('চেহারা'),
+                _Head('settings.appearance'.tr()),
                 _Box(
                   padding: const EdgeInsets.all(12),
                   child: ValueListenableBuilder(
@@ -274,9 +279,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         const SizedBox(height: 8),
                         Text(
                           switch (choice) {
-                            ThemeChoice.system => 'Phone-এর Dark mode চালু থাকলে app-ও অন্ধকার হবে',
-                            ThemeChoice.light => 'সবসময় সাদা',
-                            ThemeChoice.dark => 'সবসময় অন্ধকার, রাতে চোখে আরাম',
+                            ThemeChoice.system => 'settings.themeHint.system'.tr(),
+                            ThemeChoice.light => 'settings.themeHint.light'.tr(),
+                            ThemeChoice.dark => 'settings.themeHint.dark'.tr(),
                           },
                           style: TextStyle(fontSize: 13, color: AppColors.muted),
                         ),
@@ -297,7 +302,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Divider(height: 1, color: _lineSoft),
                     _Link(
                       icon: Icons.lock_outline_rounded,
-                      label: 'Password বদলান',
+                      label: 'auth.reset.button'.tr(),
                       onTap: () => _open(const ChangePasswordScreen()),
                     ),
                     Divider(height: 1, color: _lineSoft),
@@ -309,8 +314,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       onTap: () async {
                         final ok = await showConfirmDialog(
                           context,
-                          title: 'Logout করবেন?',
-                          message: 'আবার ঢুকতে email আর password লাগবে।',
+                          title: 'settings.logout.title'.tr(),
+                          message: 'settings.logout.message'.tr(),
                           confirmLabel: 'Logout',
                         );
                         if (ok) await s.signOut();
@@ -319,7 +324,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Divider(height: 1, color: _lineSoft),
                     _Link(
                       icon: Icons.logout_rounded,
-                      label: 'Mess ছেড়ে দিন',
+                      label: 'home.more.leave'.tr(),
                       color: AppColors.due,
                       chevron: false,
                       onTap: () => confirmLeaveMess(context, s),
@@ -327,7 +332,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Divider(height: 1, color: _lineSoft),
                     _Link(
                       icon: Icons.delete_outline_rounded,
-                      label: 'Account মুছে ফেলুন',
+                      label: 'settings.deleteAccount'.tr(),
                       color: AppColors.danger,
                       onTap: () =>
                           _open(DeleteAccountScreen(soleManager: m.isManager && d.managers <= 1 && d.members > 1)),
@@ -338,7 +343,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 18),
               Center(
                 child: Text(
-                  'মেস ম্যানেজার · version ${bnDigits(s.appVersion)}',
+                  'settings.version'.tr(namedArgs: {'version': bnDigits(s.appVersion)}),
                   style: TextStyle(fontSize: 12.5, color: AppColors.muted),
                 ),
               ),

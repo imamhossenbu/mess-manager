@@ -18,12 +18,9 @@ const pending = <String>[
   'lib/features/deposit',
   'lib/features/duty',
   'lib/features/meals',
-  'lib/features/members',
   'lib/features/menu',
   'lib/features/notices',
-  'lib/features/notifications',
   'lib/features/polls',
-  'lib/features/settings',
   'lib/features/shared',
   'lib/features/summary',
 ];
@@ -57,6 +54,8 @@ final _dataWordLines = <String, RegExp>{
   'lib/features/chat/chat_data.dart': RegExp(r"^const mentionAllWords = \{'সবাই', 'all'\};$"),
   // "mess" as people write it in a mess name, dropped when making initials
   'lib/features/chat/chat_screen.dart': RegExp(r"^const _messNameWords = \{'মেস', 'Mess'\};$"),
+  // Bangla digit table: phone numbers may be typed with Bangla digits
+  'lib/features/settings/settings_data.dart': RegExp(r"^  const bn = '০১২৩৪৫৬৭৮৯';$"),
 };
 
 /// True when a non-comment line holds Bangla (comments may be in Bangla).

@@ -3,6 +3,91 @@
     "language": {
       "title": "ভাষা",
       "hint": "App বাংলায় দেখাবে"
+    },
+    "leave": {
+      "title": "Mess ছেড়ে দেবেন?",
+      "message": "আপনার পুরনো হিসাব mess-এ থেকে যাবে। পরে invite code দিয়ে আবার যোগ দিতে পারবেন।",
+      "confirm": "ছেড়ে দিন"
+    },
+    "managersOnly": "শুধু Manager",
+    "split": {
+      "title": "Shared খরচ — default ভাগ",
+      "equal": "সমান ভাগ",
+      "equalSub": "যারা আছে সবার মধ্যে সমান",
+      "custom": "Custom ভাগ",
+      "customSub": "প্রত্যেকের ভাগ হাতে লিখে",
+      "note": "প্রতিটা shared খরচ যোগ করার সময়ও আলাদা করে বদলানো যাবে।"
+    },
+    "menu": {
+      "title": "সাপ্তাহিক menu",
+      "sub": "হোম আর Menu screen-এ সবাই দেখবে",
+      "edit": "সাপ্তাহিক menu সাজান"
+    },
+    "people": {
+      "label": "Member ও Manager",
+      "value": "{members} জন · {managers} Manager",
+      "members": {
+        "one": "{} জন",
+        "other": "{} জন"
+      },
+      "managers": {
+        "one": "{} Manager",
+        "other": "{} Manager"
+      }
+    },
+    "months": "মাস ও carry forward",
+    "appearance": "চেহারা",
+    "themeHint": {
+      "system": "Phone-এর Dark mode চালু থাকলে app-ও অন্ধকার হবে",
+      "light": "সবসময় সাদা",
+      "dark": "সবসময় অন্ধকার, রাতে চোখে আরাম"
+    },
+    "logout": {
+      "title": "Logout করবেন?",
+      "message": "আবার ঢুকতে email আর password লাগবে।"
+    },
+    "deleteAccount": "Account মুছে ফেলুন",
+    "version": "মেস ম্যানেজার · version {version}",
+    "profile": {
+      "saved": "Profile সেভ হয়েছে",
+      "title": "Profile বদলান",
+      "name": "নাম",
+      "room": "রুম নম্বর",
+      "roomHint": "যেমন ৩ বা ২-বি",
+      "phone": "মোবাইল নম্বর (ঐচ্ছিক)",
+      "phoneBad": "ঠিক ১১ সংখ্যার নম্বর দিন, যেমন 01712345678",
+      "phoneNote": "নম্বর দিলে mess-এর অন্যরা Member list থেকে call করতে পারবে।"
+    },
+    "password": {
+      "wrongOld": "এখনকার password মেলেনি।",
+      "current": "এখনকার password",
+      "currentHint": "এখন যেটা দিয়ে login করেন",
+      "new": "নতুন password",
+      "min": "অন্তত ৮ অক্ষর দিন",
+      "differ": "আগেরটার চেয়ে আলাদা দিন",
+      "again": "নতুন password আবার",
+      "againHint": "একই password আবার লিখুন",
+      "mismatch": "দুইটা password মেলেনি"
+    },
+    "delete": {
+      "requested": "Account মুছে ফেলার অনুরোধ নেওয়া হয়েছে",
+      "scheduled": "{date}-এ account মুছে যাবে। তার আগে login করলে বাতিল হবে।",
+      "wrongPassword": "Password মেলেনি।",
+      "soleTitle": "আগে manager দায়িত্ব দিন",
+      "soleBody": "আপনি এই mess-এর একমাত্র manager। আপনি চলে গেলে হিসাব রাখার কেউ থাকবে না। আগে অন্য কাউকে manager বানান, তারপর account মুছতে পারবেন।",
+      "makeManager": "Manager বানান →",
+      "losesTitle": "যা মুছে যাবে",
+      "loses1": "আপনার নাম, email, মোবাইল নম্বর",
+      "loses2": "Chat-এ আপনার message",
+      "loses3": "এই app-এ আপনার login",
+      "keepsTitle": "যা থেকে যাবে",
+      "keeps1": "Mess-এর মিল, বাজার, deposit-এর হিসাব — যাতে অন্যদের হিসাব না ভাঙে",
+      "keeps2": "সেখানে আপনার নামের জায়গায় \"সাবেক সদস্য\" দেখাবে",
+      "notice": "৩০ দিন পরে account পুরোপুরি মুছে যাবে। এর মধ্যে আবার login করলে মুছে ফেলা বাতিল হবে।",
+      "confirmLabel": "নিশ্চিত করতে লিখুন: {word}",
+      "word": "মুছে ফেলুন",
+      "passwordHint": "আপনার password",
+      "button": "মুছে ফেলুন"
     }
   },
   "common": {
@@ -568,5 +653,95 @@
     "objectionHint": "কী ভুল মনে হচ্ছে লিখুন…",
     "commentHint": "Comment লিখুন…",
     "send": "পাঠান"
+  },
+  "notifications": {
+    "push": {
+      "chat": {
+        "title": "Chat message",
+        "hint": "Group chat-এ নতুন message"
+      },
+      "mention": {
+        "title": "Mention",
+        "hint": "কেউ আপনাকে বা @সবাই লিখলে"
+      },
+      "notice": {
+        "title": "Notice",
+        "hint": "নতুন notice দিলে"
+      },
+      "bazar": {
+        "title": "বাজার",
+        "hint": "বাজার যোগ হলে, নতুন meal rate"
+      },
+      "deposit": {
+        "title": "Deposit",
+        "hint": "আপনার নামে টাকা জমা হলে"
+      },
+      "duty": {
+        "title": "Duty",
+        "hint": "সকালে আজকের পালা, duty বদলের অনুরোধ"
+      },
+      "poll": {
+        "title": "Poll",
+        "hint": "নতুন poll এলে"
+      },
+      "comment": {
+        "title": "Comment",
+        "hint": "আপনার হিসাবে বা যেখানে আপনি লিখেছেন সেখানে নতুন comment, আপত্তির সমাধান"
+      },
+      "objection": {
+        "title": "আপত্তি",
+        "hint": "কোনো হিসাবে কেউ আপত্তি জানালে"
+      }
+    },
+    "loadMore": "আরও আগের notification",
+    "markAllRead": "সব পড়া হয়েছে",
+    "empty": {
+      "title": "এখনো কোনো notification নেই",
+      "sub": "বাজার, notice, deposit, mention হলে এখানে দেখাবে"
+    },
+    "prefs": {
+      "noPush": "এই build-এ phone-এ push চালু নেই। তবে bell-এ সব notification দেখতে পাবেন।",
+      "which": "কোনগুলো phone-এ আসবে",
+      "footer": "Support টিমের উত্তর আর admin-এর message সবসময় আসবে। বন্ধ করা জিনিসও bell-এ জমা থাকবে, শুধু phone-এ শব্দ করে আসবে না। ৯০ দিনের পুরনো পড়া notification নিজে থেকে মুছে যায়।"
+    }
+  },
+  "members": {
+    "room": "রুম {room}",
+    "noRoom": "রুম নেই",
+    "you": "আপনি",
+    "left": "{date} ছেড়েছে",
+    "nowManager": "{name} এখন manager",
+    "stepDownTitle": "নিজে manager থেকে সরবেন?",
+    "removeManagerTitle": "{name}-কে manager থেকে সরাবেন?",
+    "stepDownMessage": "এরপর আপনি আর মিল, বাজার বা হিসাব বদলাতে পারবেন না। অন্য manager আবার আপনাকে manager বানাতে পারবে।",
+    "removeManagerMessage": "সে আর মিল, বাজার বা হিসাব বদলাতে পারবে না, শুধু দেখতে পারবে।",
+    "removeConfirm": "সরান",
+    "nowMemberSelf": "আপনি এখন member",
+    "nowMember": "{name} এখন member",
+    "roomChanged": "রুম বদলানো হয়েছে",
+    "kickTitle": "{name}-কে mess থেকে সরাবেন?",
+    "kickMessage": "সে আর এই mess-এর কিছু দেখতে বা যোগ করতে পারবে না। তার এ পর্যন্ত মিল, জমা আর হিসাব থেকে যাবে। পরে invite code দিয়ে আবার যোগ দিতে পারবে।",
+    "kicked": "{name}-কে সরানো হয়েছে",
+    "titleCount": "Member ({n} জন)",
+    "newCodeTitle": "নতুন invite code বানাবেন?",
+    "newCodeMessage": "পুরনো code আর কাজ করবে না। যারা আগে থেকে mess-এ আছে তাদের কোনো সমস্যা হবে না।",
+    "newCodeConfirm": "নতুন code",
+    "newCodeDone": "নতুন invite code তৈরি হয়েছে",
+    "info": "একসাথে একাধিক manager থাকতে পারে। শেষ manager-কে সরানো যাবে না। কাউকে mess থেকে সরালে বা কেউ ছেড়ে গেলে তার পুরনো হিসাব থেকে যায়।",
+    "codeHint": "এই code দিয়ে নতুন কেউ app থেকে mess-এ যোগ দেবে",
+    "share": "\"{mess}\" mess-এ যোগ দিন। মেস ম্যানেজার app-এ login করে \"Code দিয়ে যোগ দিন\"-এ এই code দিন: {code}",
+    "action": {
+      "call": "কল করুন · {phone}",
+      "makeManager": "Manager বানান",
+      "removeManager": "Manager থেকে সরান",
+      "room": "রুম নম্বর বদলান",
+      "remove": "Mess থেকে সরান"
+    },
+    "since": "{sub} · {date} থেকে",
+    "onlyManager": "শুধু manager member-দের তথ্য বদলাতে পারে।",
+    "hasLeft": "এই member mess ছেড়ে গেছে। পুরনো হিসাব থেকে গেছে।",
+    "myRoom": "আপনার রুম",
+    "roomOf": "{name}-এর রুম",
+    "roomHint": "যেমন: ২ বা ছাদের রুম"
   }
 }

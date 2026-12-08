@@ -1,24 +1,28 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// A person in the mess, current or former.
 class MessMember {
   const MessMember({
     required this.userId,
-    required this.name,
+    required String name,
     required this.isManager,
     required this.joinedAt,
     this.leftAt,
     this.room,
     this.phone,
-  });
+  }) : _name = name; // ignore: prefer_initializing_formals
 
   final String userId;
-  final String name;
+  final String _name;
   final bool isManager;
   final DateTime joinedAt;
   final DateTime? leftAt;
   final String? room;
   final String? phone;
+
+  /// The name people see; a missing name shows the current language's "no name".
+  String get name => _name.isEmpty ? 'chat.noName'.tr() : _name;
 
   bool get active => leftAt == null;
 
@@ -29,7 +33,7 @@ class MessMember {
     final phone = (p['phone'] as String?)?.trim() ?? '';
     return MessMember(
       userId: r['user_id'] as String,
-      name: name.isEmpty ? 'নাম নেই' : name,
+      name: name,
       isManager: r['role'] == 'manager',
       joinedAt: DateTime.parse(r['joined_at'] as String).toLocal(),
       leftAt: r['left_at'] == null ? null : DateTime.parse(r['left_at'] as String).toLocal(),

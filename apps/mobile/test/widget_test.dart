@@ -46,6 +46,7 @@ import 'package:mess_manager/features/polls/poll_create_sheet.dart' show pollEnd
 import 'package:mess_manager/features/polls/polls_data.dart';
 import 'package:mess_manager/features/session/session_controller.dart';
 import 'package:mess_manager/features/settings/settings_data.dart' show normalizePhone;
+import 'package:mess_manager/features/settings/account_screens.dart' show deleteConfirmWord, deleteWordMatches;
 import 'package:mess_manager/features/settings/settings_screen.dart' show initialOfName;
 import 'package:mess_manager/features/shared/shared_data.dart';
 import 'package:mess_manager/features/shared/shared_screen.dart' show splitSummary;
@@ -470,6 +471,21 @@ void main() {
         leftAt: DateTime(2026, 11, 3),
       );
       expect(memberSub(gone, me: false), 'রুম নেই · ৩ নভেম্বর ছেড়েছে');
+    });
+
+    test('sub line in English', () async {
+      addTearDown(() => useLanguage(AppLanguage.bn));
+      await useLanguage(AppLanguage.en);
+      final base = MessMember(userId: 'u', name: 'X', isManager: false, joinedAt: DateTime(2026, 10, 1), room: '2');
+      expect(memberSub(base, me: true), 'Room 2 · You');
+      final gone = MessMember(
+        userId: 'u',
+        name: 'X',
+        isManager: false,
+        joinedAt: DateTime(2026, 10, 1),
+        leftAt: DateTime(2026, 11, 3),
+      );
+      expect(memberSub(gone, me: false), 'No room · Left 3 November');
     });
   });
 
@@ -932,6 +948,27 @@ void main() {
       expect(pushCategories.map((c) => c.key).toSet(),
           {'chat', 'mention', 'notice', 'bazar', 'deposit', 'objection', 'comment', 'duty', 'poll'});
       expect(pushCategories.where((c) => c.managerOnly).map((c) => c.key), ['objection']);
+    });
+
+    test('push category titles follow a language switch', () async {
+      addTearDown(() => useLanguage(AppLanguage.bn));
+      expect(pushCategories.firstWhere((c) => c.key == 'bazar').title, 'বাজার');
+      expect(pushCategories.firstWhere((c) => c.key == 'objection').title, 'আপত্তি');
+      await useLanguage(AppLanguage.en);
+      expect(pushCategories.firstWhere((c) => c.key == 'bazar').title, 'Bazar');
+      expect(pushCategories.firstWhere((c) => c.key == 'objection').title, 'Objection');
+      expect(pushCategories.every((c) => c.hint.isNotEmpty && !RegExp('[ঀ-৿]').hasMatch(c.hint)), isTrue);
+    });
+
+    test('delete-account word is the current language only', () async {
+      addTearDown(() => useLanguage(AppLanguage.bn));
+      expect(deleteConfirmWord, 'মুছে ফেলুন');
+      expect(deleteWordMatches(' মুছে ফেলুন '), isTrue);
+      expect(deleteWordMatches('DELETE'), isFalse);
+      await useLanguage(AppLanguage.en);
+      expect(deleteConfirmWord, 'DELETE');
+      expect(deleteWordMatches('DELETE'), isTrue);
+      expect(deleteWordMatches('মুছে ফেলুন'), isFalse);
     });
 
     test('rows parse data values as strings and mark read', () {

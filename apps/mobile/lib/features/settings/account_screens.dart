@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -11,7 +12,10 @@ import '../session/session_controller.dart';
 import 'settings_data.dart';
 
 /// Word the user types to confirm deleting the account.
-const deleteConfirmWord = 'মুছে ফেলুন';
+/// The word the person types to confirm deleting the account: only the current language's word.
+String get deleteConfirmWord => 'settings.delete.word'.tr();
+
+bool deleteWordMatches(String typed) => typed.trim() == deleteConfirmWord;
 
 /// Name, room and mobile number.
 class EditProfileScreen extends ConsumerStatefulWidget {
@@ -53,7 +57,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       );
       await s.refreshMembership();
       if (!mounted) return;
-      showSnack(context, 'Profile সেভ হয়েছে');
+      showSnack(context, 'settings.profile.saved'.tr());
       Navigator.of(context).pop();
     } catch (e) {
       if (mounted) {
@@ -65,31 +69,31 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Profile বদলান')),
+    appBar: AppBar(title: Text('settings.profile.title'.tr())),
     body: Form(
       key: _form,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
         children: [
-          const FieldLabel('নাম'),
+          FieldLabel('settings.profile.name'.tr()),
           TextFormField(
             controller: _name,
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
             maxLength: 80,
-            decoration: const InputDecoration(hintText: 'আপনার নাম', counterText: ''),
-            validator: (v) => (v ?? '').trim().length < 2 ? 'নাম লিখুন' : null,
+            decoration: InputDecoration(hintText: 'auth.signup.nameLabel'.tr(), counterText: ''),
+            validator: (v) => (v ?? '').trim().length < 2 ? 'auth.signup.nameRequired'.tr() : null,
           ),
           const SizedBox(height: 16),
-          const FieldLabel('রুম নম্বর'),
+          FieldLabel('settings.profile.room'.tr()),
           TextFormField(
             controller: _room,
             textInputAction: TextInputAction.next,
             maxLength: 20,
-            decoration: const InputDecoration(hintText: 'যেমন ৩ বা ২-বি', counterText: ''),
+            decoration: InputDecoration(hintText: 'settings.profile.roomHint'.tr(), counterText: ''),
           ),
           const SizedBox(height: 16),
-          const FieldLabel('মোবাইল নম্বর (ঐচ্ছিক)'),
+          FieldLabel('settings.profile.phone'.tr()),
           TextFormField(
             controller: _phone,
             keyboardType: TextInputType.phone,
@@ -97,13 +101,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             decoration: const InputDecoration(hintText: '01XXXXXXXXX'),
             validator: (v) {
               final t = (v ?? '').trim();
-              return t.isEmpty || normalizePhone(t) != null ? null : 'ঠিক ১১ সংখ্যার নম্বর দিন, যেমন 01712345678';
+              return t.isEmpty || normalizePhone(t) != null ? null : 'settings.profile.phoneBad'.tr();
             },
             onFieldSubmitted: (_) => _save(),
           ),
           const SizedBox(height: 6),
           Text(
-            'নম্বর দিলে mess-এর অন্যরা Member list থেকে call করতে পারবে।',
+            'settings.profile.phoneNote'.tr(),
             style: TextStyle(fontSize: 12.5, color: AppColors.muted),
           ),
           const SizedBox(height: 16),
@@ -114,7 +118,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             child: Text(widget.initial.email, style: TextStyle(color: AppColors.muted)),
           ),
           const SizedBox(height: 28),
-          PrimaryButton(label: 'সেভ করুন', loading: _saving, onPressed: _save),
+          PrimaryButton(label: 'chat.composer.save'.tr(), loading: _saving, onPressed: _save),
         ],
       ),
     ),
@@ -160,13 +164,13 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       }
       await s.client.auth.updateUser(UserAttributes(password: _new.text));
       if (!mounted) return;
-      showSnack(context, 'Password বদলানো হয়েছে');
+      showSnack(context, 'auth.reset.changed'.tr());
       Navigator.of(context).pop();
     } catch (e) {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = e is _WrongPassword ? 'এখনকার password মেলেনি।' : friendlyError(e);
+          _error = e is _WrongPassword ? 'settings.password.wrongOld'.tr() : friendlyError(e);
         });
       }
     }
@@ -174,44 +178,44 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Password বদলান')),
+    appBar: AppBar(title: Text('auth.reset.button'.tr())),
     body: Form(
       key: _form,
       child: AutofillGroup(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
           children: [
-            const FieldLabel('এখনকার password'),
+            FieldLabel('settings.password.current'.tr()),
             PasswordField(
               controller: _old,
-              hint: 'এখন যেটা দিয়ে login করেন',
+              hint: 'settings.password.currentHint'.tr(),
               textInputAction: TextInputAction.next,
-              validator: (v) => (v ?? '').isEmpty ? 'Password লিখুন' : null,
+              validator: (v) => (v ?? '').isEmpty ? 'auth.login.passwordRequired'.tr() : null,
             ),
             const SizedBox(height: 16),
-            const FieldLabel('নতুন password'),
+            FieldLabel('settings.password.new'.tr()),
             PasswordField(
               controller: _new,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.newPassword],
               validator: (v) {
-                if ((v ?? '').length < 8) return 'অন্তত ৮ অক্ষর দিন';
-                if (v == _old.text) return 'আগেরটার চেয়ে আলাদা দিন';
+                if ((v ?? '').length < 8) return 'settings.password.min'.tr();
+                if (v == _old.text) return 'settings.password.differ'.tr();
                 return null;
               },
             ),
             const SizedBox(height: 16),
-            const FieldLabel('নতুন password আবার'),
+            FieldLabel('settings.password.again'.tr()),
             PasswordField(
               controller: _again,
-              hint: 'একই password আবার লিখুন',
+              hint: 'settings.password.againHint'.tr(),
               autofillHints: const [AutofillHints.newPassword],
-              validator: (v) => v != _new.text ? 'দুইটা password মেলেনি' : null,
+              validator: (v) => v != _new.text ? 'settings.password.mismatch'.tr() : null,
               onSubmitted: (_) => _save(),
             ),
             if (_error != null) ...[const SizedBox(height: 14), MessageBox(_error!)],
             const SizedBox(height: 28),
-            PrimaryButton(label: 'Password বদলান', loading: _saving, onPressed: _save),
+            PrimaryButton(label: 'auth.reset.button'.tr(), loading: _saving, onPressed: _save),
           ],
         ),
       ),
@@ -252,7 +256,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     super.dispose();
   }
 
-  bool get _ready => _word.text.trim() == deleteConfirmWord && _password.text.isNotEmpty && !_busy;
+  bool get _ready => deleteWordMatches(_word.text) && _password.text.isNotEmpty && !_busy;
 
   Future<void> _delete() async {
     final s = ref.read(sessionProvider);
@@ -272,15 +276,15 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
       showSnack(
         context,
         purge == null
-            ? 'Account মুছে ফেলার অনুরোধ নেওয়া হয়েছে'
-            : '${bnDayMonth(purge)}-এ account মুছে যাবে। তার আগে login করলে বাতিল হবে।',
+            ? 'settings.delete.requested'.tr()
+            : 'settings.delete.scheduled'.tr(namedArgs: {'date': bnDayMonth(purge)}),
       );
       await s.signOut();
     } catch (e) {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = e is _WrongPassword ? 'Password মেলেনি।' : friendlyError(e);
+          _error = e is _WrongPassword ? 'settings.delete.wrongPassword'.tr() : friendlyError(e);
         });
       }
     }
@@ -288,7 +292,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Account মুছে ফেলুন')),
+    appBar: AppBar(title: Text('settings.deleteAccount'.tr())),
     body: widget.soleManager ? _blocked(context) : _form(),
   );
 
@@ -310,21 +314,21 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                 Icon(Icons.shield_outlined, color: AppColors.amber),
                 SizedBox(width: 8),
                 Text(
-                  'আগে manager দায়িত্ব দিন',
+                  'settings.delete.soleTitle'.tr(),
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.amber),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              'আপনি এই mess-এর একমাত্র manager। আপনি চলে গেলে হিসাব রাখার কেউ থাকবে না। আগে অন্য কাউকে manager বানান, তারপর account মুছতে পারবেন।',
+              'settings.delete.soleBody'.tr(),
               style: TextStyle(height: 1.5, color: AppColors.ink),
             ),
             const SizedBox(height: 14),
             FilledButton(
               onPressed: () =>
                   Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const MembersScreen())),
-              child: const Text('Manager বানান →'),
+              child: Text('settings.delete.makeManager'.tr()),
             ),
           ],
         ),
@@ -336,36 +340,33 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
     children: [
       _Facts(
-        title: 'যা মুছে যাবে',
+        title: 'settings.delete.losesTitle'.tr(),
         color: AppColors.danger,
         icon: Icons.close_rounded,
-        lines: ['আপনার নাম, email, মোবাইল নম্বর', 'Chat-এ আপনার message', 'এই app-এ আপনার login'],
+        lines: ['settings.delete.loses1'.tr(), 'settings.delete.loses2'.tr(), 'settings.delete.loses3'.tr()],
       ),
       const SizedBox(height: 12),
       _Facts(
-        title: 'যা থেকে যাবে',
+        title: 'settings.delete.keepsTitle'.tr(),
         color: AppColors.primary,
         icon: Icons.check_rounded,
         lines: [
-          'Mess-এর মিল, বাজার, deposit-এর হিসাব — যাতে অন্যদের হিসাব না ভাঙে',
-          'সেখানে আপনার নামের জায়গায় "সাবেক সদস্য" দেখাবে',
+          'settings.delete.keeps1'.tr(),
+          'settings.delete.keeps2'.tr(),
         ],
       ),
       const SizedBox(height: 12),
-      const MessageBox(
-        '৩০ দিন পরে account পুরোপুরি মুছে যাবে। এর মধ্যে আবার login করলে মুছে ফেলা বাতিল হবে।',
-        error: false,
-      ),
+      MessageBox('settings.delete.notice'.tr(), error: false),
       const SizedBox(height: 20),
-      const FieldLabel('নিশ্চিত করতে লিখুন: $deleteConfirmWord'),
+      FieldLabel('settings.delete.confirmLabel'.tr(namedArgs: {'word': deleteConfirmWord})),
       TextField(
         controller: _word,
         textInputAction: TextInputAction.next,
-        decoration: const InputDecoration(hintText: deleteConfirmWord),
+        decoration: InputDecoration(hintText: deleteConfirmWord),
       ),
       const SizedBox(height: 16),
       const FieldLabel('Password'),
-      PasswordField(controller: _password, hint: 'আপনার password'),
+      PasswordField(controller: _password, hint: 'settings.delete.passwordHint'.tr()),
       if (_error != null) ...[const SizedBox(height: 14), MessageBox(_error!)],
       const SizedBox(height: 24),
       FilledButton(
@@ -377,10 +378,10 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                 height: 22,
                 child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
               )
-            : const Text('মুছে ফেলুন'),
+            : Text('settings.delete.button'.tr()),
       ),
       const SizedBox(height: 8),
-      TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('বাতিল')),
+      TextButton(onPressed: () => Navigator.of(context).pop(), child: Text('common.cancel'.tr())),
     ],
   );
 }

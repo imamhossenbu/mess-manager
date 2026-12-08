@@ -3,6 +3,91 @@
     "language": {
       "title": "Language",
       "hint": "The app will show in English"
+    },
+    "leave": {
+      "title": "Leave this mess?",
+      "message": "Your old records stay in the mess. You can join again later with an invite code.",
+      "confirm": "Leave"
+    },
+    "managersOnly": "Managers only",
+    "split": {
+      "title": "Shared expenses: default split",
+      "equal": "Equal split",
+      "equalSub": "Equal among everyone in the mess",
+      "custom": "Custom split",
+      "customSub": "Type each person's share by hand",
+      "note": "You can also change it for each shared expense when you add it."
+    },
+    "menu": {
+      "title": "Weekly menu",
+      "sub": "Everyone sees it on Home and the Menu screen",
+      "edit": "Set up the weekly menu"
+    },
+    "people": {
+      "label": "Members and Managers",
+      "value": "{members} · {managers}",
+      "members": {
+        "one": "{} member",
+        "other": "{} members"
+      },
+      "managers": {
+        "one": "{} Manager",
+        "other": "{} Managers"
+      }
+    },
+    "months": "Month and carry forward",
+    "appearance": "Appearance",
+    "themeHint": {
+      "system": "If your phone is in Dark mode, the app goes dark too",
+      "light": "Always light",
+      "dark": "Always dark, easy on the eyes at night"
+    },
+    "logout": {
+      "title": "Log out?",
+      "message": "You will need your email and password to get back in."
+    },
+    "deleteAccount": "Delete account",
+    "version": "Mess Manager · version {version}",
+    "profile": {
+      "saved": "Profile saved",
+      "title": "Edit profile",
+      "name": "Name",
+      "room": "Room number",
+      "roomHint": "e.g. 3 or 2-B",
+      "phone": "Mobile number (optional)",
+      "phoneBad": "Enter an 11-digit number, like 01712345678",
+      "phoneNote": "If you add a number, others in the mess can call you from the Member list."
+    },
+    "password": {
+      "wrongOld": "Your current password is not right.",
+      "current": "Current password",
+      "currentHint": "The one you log in with now",
+      "new": "New password",
+      "min": "Use at least 8 characters",
+      "differ": "Use one that is different from the old one",
+      "again": "New password again",
+      "againHint": "Type the same password again",
+      "mismatch": "The two passwords do not match"
+    },
+    "delete": {
+      "requested": "Account deletion requested",
+      "scheduled": "Your account will be deleted on {date}. Logging in before then cancels it.",
+      "wrongPassword": "Password is not right.",
+      "soleTitle": "Hand over as manager first",
+      "soleBody": "You are the only manager of this mess. If you leave, no one will be left to keep the accounts. Make someone else a manager first, then you can delete your account.",
+      "makeManager": "Make a manager →",
+      "losesTitle": "What will be deleted",
+      "loses1": "Your name, email, mobile number",
+      "loses2": "Your messages in Chat",
+      "loses3": "Your login to this app",
+      "keepsTitle": "What will stay",
+      "keeps1": "The mess's meal, bazar and deposit records, so others' accounts stay correct",
+      "keeps2": "Your name will show as \"Former member\" there",
+      "notice": "Your account will be fully deleted after 30 days. Logging in again before then cancels the deletion.",
+      "confirmLabel": "Type to confirm: {word}",
+      "word": "DELETE",
+      "passwordHint": "Your password",
+      "button": "Delete"
     }
   },
   "common": {
@@ -568,5 +653,95 @@
     "objectionHint": "Write what looks wrong…",
     "commentHint": "Write a comment…",
     "send": "Send"
+  },
+  "notifications": {
+    "push": {
+      "chat": {
+        "title": "Chat message",
+        "hint": "New message in group chat"
+      },
+      "mention": {
+        "title": "Mention",
+        "hint": "When someone mentions you or writes @all"
+      },
+      "notice": {
+        "title": "Notice",
+        "hint": "When a new notice is posted"
+      },
+      "bazar": {
+        "title": "Bazar",
+        "hint": "When bazar is added, new meal rate"
+      },
+      "deposit": {
+        "title": "Deposit",
+        "hint": "When money is deposited in your name"
+      },
+      "duty": {
+        "title": "Duty",
+        "hint": "Today's turn in the morning, duty swap requests"
+      },
+      "poll": {
+        "title": "Poll",
+        "hint": "When a new poll comes"
+      },
+      "comment": {
+        "title": "Comment",
+        "hint": "New comment on your entries or where you wrote, objection resolved"
+      },
+      "objection": {
+        "title": "Objection",
+        "hint": "When someone objects to an entry"
+      }
+    },
+    "loadMore": "Older notifications",
+    "markAllRead": "Mark all read",
+    "empty": {
+      "title": "No notifications yet",
+      "sub": "Bazar, notice, deposit and mention updates will show here"
+    },
+    "prefs": {
+      "noPush": "Push is not on in this build. You can still see every notification in the bell.",
+      "which": "Which ones come to your phone",
+      "footer": "Replies from the Support team and messages from admin always come through. Things you turn off are still saved in the bell, they just will not make a sound on your phone. Read notifications older than 90 days are deleted automatically."
+    }
+  },
+  "members": {
+    "room": "Room {room}",
+    "noRoom": "No room",
+    "you": "You",
+    "left": "Left {date}",
+    "nowManager": "{name} is now a manager",
+    "stepDownTitle": "Step down as manager?",
+    "removeManagerTitle": "Remove {name} as manager?",
+    "stepDownMessage": "After this you cannot change meals, bazar or accounts. Another manager can make you a manager again.",
+    "removeManagerMessage": "They will no longer be able to change meals, bazar or accounts, only view them.",
+    "removeConfirm": "Remove",
+    "nowMemberSelf": "You are now a member",
+    "nowMember": "{name} is now a member",
+    "roomChanged": "Room changed",
+    "kickTitle": "Remove {name} from the mess?",
+    "kickMessage": "They will no longer be able to see or add anything in this mess. Their meals, deposits and accounts so far stay. They can join again later with an invite code.",
+    "kicked": "{name} was removed",
+    "titleCount": "Members ({n})",
+    "newCodeTitle": "Make a new invite code?",
+    "newCodeMessage": "The old code will stop working. People already in the mess are not affected.",
+    "newCodeConfirm": "New code",
+    "newCodeDone": "New invite code created",
+    "info": "A mess can have more than one manager. The last manager cannot be removed. When someone is removed or leaves, their old records stay.",
+    "codeHint": "New people join the mess from the app with this code",
+    "share": "Join \"{mess}\" mess. Log in to Mess Manager, choose \"Join with a code\" and enter this code: {code}",
+    "action": {
+      "call": "Call · {phone}",
+      "makeManager": "Make manager",
+      "removeManager": "Remove as manager",
+      "room": "Change room number",
+      "remove": "Remove from mess"
+    },
+    "since": "{sub} · since {date}",
+    "onlyManager": "Only a manager can change member details.",
+    "hasLeft": "This member has left the mess. Their old records stay.",
+    "myRoom": "Your room",
+    "roomOf": "{name}'s room",
+    "roomHint": "e.g. 2 or the rooftop room"
   }
 }

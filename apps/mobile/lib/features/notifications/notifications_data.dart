@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -219,16 +220,22 @@ final notificationsProvider = ChangeNotifierProvider.autoDispose<NotificationsCo
 /// A push category the user can turn off. [managerOnly] rows are hidden for members.
 typedef PushCategory = ({String key, String title, String hint, bool managerOnly});
 
-const pushCategories = <PushCategory>[
-  (key: 'chat', title: 'Chat message', hint: 'Group chat-এ নতুন message', managerOnly: false),
-  (key: 'mention', title: 'Mention', hint: 'কেউ আপনাকে বা @সবাই লিখলে', managerOnly: false),
-  (key: 'notice', title: 'Notice', hint: 'নতুন notice দিলে', managerOnly: false),
-  (key: 'bazar', title: 'বাজার', hint: 'বাজার যোগ হলে, নতুন meal rate', managerOnly: false),
-  (key: 'deposit', title: 'Deposit', hint: 'আপনার নামে টাকা জমা হলে', managerOnly: false),
-  (key: 'duty', title: 'Duty', hint: 'সকালে আজকের পালা, duty বদলের অনুরোধ', managerOnly: false),
-  (key: 'poll', title: 'Poll', hint: 'নতুন poll এলে', managerOnly: false),
-  (key: 'comment', title: 'Comment', hint: 'আপনার হিসাবে বা যেখানে আপনি লিখেছেন সেখানে নতুন comment, আপত্তির সমাধান', managerOnly: false),
-  (key: 'objection', title: 'আপত্তি', hint: 'কোনো হিসাবে কেউ আপত্তি জানালে', managerOnly: true),
+/// Built on each call so the titles and hints follow the chosen language.
+List<PushCategory> get pushCategories => [
+  for (final (key, managerOnly) in _pushKeys)
+    (key: key, title: 'notifications.push.$key.title'.tr(), hint: 'notifications.push.$key.hint'.tr(), managerOnly: managerOnly),
+];
+
+const _pushKeys = <(String, bool)>[
+  ('chat', false),
+  ('mention', false),
+  ('notice', false),
+  ('bazar', false),
+  ('deposit', false),
+  ('duty', false),
+  ('poll', false),
+  ('comment', false),
+  ('objection', true),
 ];
 
 Future<Set<String>> loadMutedCategories(SupabaseClient db, String userId) async {

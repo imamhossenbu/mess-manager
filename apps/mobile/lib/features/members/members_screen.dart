@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,9 +18,9 @@ Color get _rowLine => AppColors.lineSoft;
 
 /// "রুম ২ · আপনি" / "রুম নেই" / "৩ নভেম্বর ছেড়েছে"
 String memberSub(MessMember m, {required bool me}) {
-  final parts = [m.room == null ? 'রুম নেই' : 'রুম ${bnDigits(m.room!)}'];
-  if (me) parts.add('আপনি');
-  if (!m.active) parts.add('${bnDayMonth(m.leftAt!)} ছেড়েছে');
+  final parts = [m.room == null ? 'members.noRoom'.tr() : 'members.room'.tr(namedArgs: {'room': bnDigits(m.room!)})];
+  if (me) parts.add('members.you'.tr());
+  if (!m.active) parts.add('members.left'.tr(namedArgs: {'date': bnDayMonth(m.leftAt!)}));
   return parts.join(' · ');
 }
 
@@ -83,20 +84,18 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
       case _Action.call:
         await launchUrl(Uri(scheme: 'tel', path: m.phone));
       case _Action.makeManager:
-        await _run(() => setManager(db, mess, m.userId, true), '${m.name} এখন manager');
+        await _run(() => setManager(db, mess, m.userId, true), 'members.nowManager'.tr(namedArgs: {'name': m.name}));
       case _Action.removeManager:
         final ok = await showConfirmDialog(
           context,
-          title: me ? 'নিজে manager থেকে সরবেন?' : '${m.name}-কে manager থেকে সরাবেন?',
-          message: me
-              ? 'এরপর আপনি আর মিল, বাজার বা হিসাব বদলাতে পারবেন না। অন্য manager আবার আপনাকে manager বানাতে পারবে।'
-              : 'সে আর মিল, বাজার বা হিসাব বদলাতে পারবে না, শুধু দেখতে পারবে।',
-          confirmLabel: 'সরান',
+          title: me ? 'members.stepDownTitle'.tr() : 'members.removeManagerTitle'.tr(namedArgs: {'name': m.name}),
+          message: me ? 'members.stepDownMessage'.tr() : 'members.removeManagerMessage'.tr(),
+          confirmLabel: 'members.removeConfirm'.tr(),
         );
         if (ok && mounted) {
           await _run(
             () => setManager(db, mess, m.userId, false),
-            me ? 'আপনি এখন member' : '${m.name} এখন member',
+            me ? 'members.nowMemberSelf'.tr() : 'members.nowMember'.tr(namedArgs: {'name': m.name}),
             touchesMe: me,
           );
         }
@@ -108,19 +107,17 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
           builder: (_) => _RoomSheet(member: m, me: me),
         );
         if (room != null && mounted) {
-          await _run(() => setRoom(db, mess, m.userId, room), 'রুম বদলানো হয়েছে', touchesMe: me);
+          await _run(() => setRoom(db, mess, m.userId, room), 'members.roomChanged'.tr(), touchesMe: me);
         }
       case _Action.remove:
         final ok = await showConfirmDialog(
           context,
-          title: '${m.name}-কে mess থেকে সরাবেন?',
-          message:
-              'সে আর এই mess-এর কিছু দেখতে বা যোগ করতে পারবে না। তার এ পর্যন্ত মিল, জমা আর হিসাব থেকে যাবে। '
-              'পরে invite code দিয়ে আবার যোগ দিতে পারবে।',
-          confirmLabel: 'সরান',
+          title: 'members.kickTitle'.tr(namedArgs: {'name': m.name}),
+          message: 'members.kickMessage'.tr(),
+          confirmLabel: 'members.removeConfirm'.tr(),
           danger: true,
         );
-        if (ok && mounted) await _run(() => removeMember(db, mess, m.userId), '${m.name}-কে সরানো হয়েছে');
+        if (ok && mounted) await _run(() => removeMember(db, mess, m.userId), 'members.kicked'.tr(namedArgs: {'name': m.name}));
     }
   }
 
@@ -132,7 +129,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
     final active = list?.where((m) => m.active).length;
 
     return Scaffold(
-      appBar: AppBar(title: Text(active == null ? 'Member' : 'Member (${bnDigits(active)} জন)')),
+      appBar: AppBar(title: Text(active == null ? 'Member' : 'members.titleCount'.tr(namedArgs: {'n': bnDigits(active)}))),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
@@ -146,14 +143,14 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
                   : () async {
                       final ok = await showConfirmDialog(
                         context,
-                        title: 'নতুন invite code বানাবেন?',
-                        message: 'পুরনো code আর কাজ করবে না। যারা আগে থেকে mess-এ আছে তাদের কোনো সমস্যা হবে না।',
-                        confirmLabel: 'নতুন code',
+                        title: 'members.newCodeTitle'.tr(),
+                        message: 'members.newCodeMessage'.tr(),
+                        confirmLabel: 'members.newCodeConfirm'.tr(),
                       );
                       if (ok && mounted) {
                         await _run(
                           () => newInviteCode(s.client, s.membership!.messId),
-                          'নতুন invite code তৈরি হয়েছে',
+                          'members.newCodeDone'.tr(),
                           touchesMe: true,
                         );
                       }
@@ -163,7 +160,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
             if (_error != null) ...[
               MessageBox(_error!),
               const SizedBox(height: 12),
-              OutlinedButton(onPressed: _load, child: const Text('আবার চেষ্টা করুন')),
+              OutlinedButton(onPressed: _load, child: Text('gate.retry'.tr())),
             ] else if (list == null)
               const Padding(
                 padding: EdgeInsets.only(top: 60),
@@ -188,8 +185,7 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
               ),
             const SizedBox(height: 14),
             Text(
-              'একসাথে একাধিক manager থাকতে পারে। শেষ manager-কে সরানো যাবে না। '
-              'কাউকে mess থেকে সরালে বা কেউ ছেড়ে গেলে তার পুরনো হিসাব থেকে যায়।',
+              'members.info'.tr(),
               style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
             ),
           ],
@@ -227,7 +223,7 @@ class _InviteCard extends StatelessWidget {
                 TextButton(
                   style: TextButton.styleFrom(foregroundColor: Colors.white, minimumSize: const Size(0, 32)),
                   onPressed: onNewCode,
-                  child: const Text('নতুন code', style: TextStyle(fontSize: 13)),
+                  child: Text('members.newCodeConfirm'.tr(), style: const TextStyle(fontSize: 13)),
                 ),
             ],
           ),
@@ -236,9 +232,9 @@ class _InviteCard extends StatelessWidget {
             style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: 4, color: Colors.white),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'এই code দিয়ে নতুন কেউ app থেকে mess-এ যোগ দেবে',
-            style: TextStyle(fontSize: 13, color: Color(0xE6FFFFFF)),
+          Text(
+            'members.codeHint'.tr(),
+            style: const TextStyle(fontSize: 13, color: Color(0xE6FFFFFF)),
           ),
           const SizedBox(height: 10),
           Row(
@@ -250,7 +246,7 @@ class _InviteCard extends StatelessWidget {
                 ),
                 onPressed: () async {
                   await Clipboard.setData(ClipboardData(text: code));
-                  if (context.mounted) showSnack(context, 'Invite code copy হয়েছে');
+                  if (context.mounted) showSnack(context, 'home.invite.copied'.tr());
                 },
                 icon: const Icon(Icons.copy_rounded, size: 18),
                 label: const Text('Copy'),
@@ -263,8 +259,7 @@ class _InviteCard extends StatelessWidget {
                 ),
                 onPressed: () => SharePlus.instance.share(
                   ShareParams(
-                    text:
-                        '"$messName" mess-এ যোগ দিন। মেস ম্যানেজার app-এ login করে "Code দিয়ে যোগ দিন"-এ এই code দিন: $code',
+                    text: 'members.share'.tr(namedArgs: {'mess': messName, 'code': code}),
                   ),
                 ),
                 icon: const Icon(Icons.share_outlined, size: 18),
@@ -357,14 +352,14 @@ class _MemberSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = member;
     final actions = <(_Action, String, IconData, Color)>[
-      if (m.phone != null) (_Action.call, 'কল করুন · ${bnDigits(m.phone!)}', Icons.call_outlined, AppColors.ink),
+      if (m.phone != null) (_Action.call, 'members.action.call'.tr(namedArgs: {'phone': bnDigits(m.phone!)}), Icons.call_outlined, AppColors.ink),
       if (m.active && iAmManager && !m.isManager)
-        (_Action.makeManager, 'Manager বানান', Icons.verified_user_outlined, AppColors.primary),
+        (_Action.makeManager, 'members.action.makeManager'.tr(), Icons.verified_user_outlined, AppColors.primary),
       if (m.active && iAmManager && m.isManager)
-        (_Action.removeManager, 'Manager থেকে সরান', Icons.remove_moderator_outlined, AppColors.ink),
-      if (m.active && (iAmManager || me)) (_Action.room, 'রুম নম্বর বদলান', Icons.meeting_room_outlined, AppColors.ink),
+        (_Action.removeManager, 'members.action.removeManager'.tr(), Icons.remove_moderator_outlined, AppColors.ink),
+      if (m.active && (iAmManager || me)) (_Action.room, 'members.action.room'.tr(), Icons.meeting_room_outlined, AppColors.ink),
       if (m.active && iAmManager && !me)
-        (_Action.remove, 'Mess থেকে সরান', Icons.person_remove_outlined, AppColors.due),
+        (_Action.remove, 'members.action.remove'.tr(), Icons.person_remove_outlined, AppColors.due),
     ];
 
     return SafeArea(
@@ -391,7 +386,10 @@ class _MemberSheet extends StatelessWidget {
                     children: [
                       Text(m.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                       Text(
-                        '${memberSub(m, me: me)} · ${bnDayMonth(m.joinedAt)} ${bnDigits(m.joinedAt.year)} থেকে',
+                        'members.since'.tr(namedArgs: {
+                          'sub': memberSub(m, me: me),
+                          'date': '${bnDayMonth(m.joinedAt)} ${bnDigits(m.joinedAt.year)}',
+                        }),
                         style: TextStyle(fontSize: 13, color: AppColors.muted),
                       ),
                     ],
@@ -406,8 +404,8 @@ class _MemberSheet extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Text(
                   m.active
-                      ? 'শুধু manager member-দের তথ্য বদলাতে পারে।'
-                      : 'এই member mess ছেড়ে গেছে। পুরনো হিসাব থেকে গেছে।',
+                      ? 'members.onlyManager'.tr()
+                      : 'members.hasLeft'.tr(),
                   style: TextStyle(fontSize: 14, color: AppColors.muted),
                 ),
               ),
@@ -473,7 +471,7 @@ class _RoomSheetState extends State<_RoomSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                widget.me ? 'আপনার রুম' : '${widget.member.name}-এর রুম',
+                widget.me ? 'members.myRoom'.tr() : 'members.roomOf'.tr(namedArgs: {'name': widget.member.name}),
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 12),
@@ -483,10 +481,10 @@ class _RoomSheetState extends State<_RoomSheet> {
                 maxLength: 30,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (v) => Navigator.of(context).pop(v),
-                decoration: const InputDecoration(hintText: 'যেমন: ২ বা ছাদের রুম', counterText: ''),
+                decoration: InputDecoration(hintText: 'members.roomHint'.tr(), counterText: ''),
               ),
               const SizedBox(height: 14),
-              FilledButton(onPressed: () => Navigator.of(context).pop(_room.text), child: const Text('সেভ করুন')),
+              FilledButton(onPressed: () => Navigator.of(context).pop(_room.text), child: Text('chat.composer.save'.tr())),
             ],
           ),
         ),

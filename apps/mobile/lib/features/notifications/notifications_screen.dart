@@ -1,7 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/fmt.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
@@ -101,14 +101,14 @@ class NotificationsScreen extends ConsumerWidget {
       );
     }
     if (c.hasMore && items.isNotEmpty) {
-      children.add(TextButton(onPressed: c.loadMore, child: const Text('আরও আগের notification')));
+      children.add(TextButton(onPressed: c.loadMore, child: Text('notifications.loadMore'.tr())));
     }
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Notification'),
         actions: [
-          if (c.unread > 0) TextButton(onPressed: c.markAllRead, child: const Text('সব পড়া হয়েছে')),
+          if (c.unread > 0) TextButton(onPressed: c.markAllRead, child: Text('notifications.markAllRead'.tr())),
           IconButton(
             tooltip: 'Notification settings',
             icon: const Icon(Icons.tune_rounded),
@@ -133,10 +133,10 @@ class NotificationsScreen extends ConsumerWidget {
                         children: [
                           Icon(Icons.notifications_none_rounded, size: 56, color: AppColors.muted),
                           SizedBox(height: 12),
-                          Text('এখনো কোনো notification নেই', style: TextStyle(fontSize: 16)),
+                          Text('notifications.empty.title'.tr(), style: const TextStyle(fontSize: 16)),
                           SizedBox(height: 4),
                           Text(
-                            'বাজার, notice, deposit, mention হলে এখানে দেখাবে',
+                            'notifications.empty.sub'.tr(),
                             style: TextStyle(color: AppColors.muted),
                           ),
                         ],
@@ -292,13 +292,13 @@ class _NotificationPrefsScreenState extends ConsumerState<NotificationPrefsScree
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
         children: [
           if (!PushService.instance.enabled) ...[
-            const MessageBox('এই build-এ phone-এ push চালু নেই। তবে bell-এ সব notification দেখতে পাবেন।', error: false),
+            MessageBox('notifications.prefs.noPush'.tr(), error: false),
             const SizedBox(height: 14),
           ],
           Padding(
             padding: EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
-              'কোনগুলো phone-এ আসবে',
+              'notifications.prefs.which'.tr(),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted),
             ),
           ),
@@ -335,8 +335,7 @@ class _NotificationPrefsScreenState extends ConsumerState<NotificationPrefsScree
             ),
           const SizedBox(height: 14),
           Text(
-            'Support টিমের উত্তর আর admin-এর message সবসময় আসবে। বন্ধ করা জিনিসও bell-এ জমা থাকবে, '
-            'শুধু phone-এ শব্দ করে আসবে না। ${bnDigits(90)} দিনের পুরনো পড়া notification নিজে থেকে মুছে যায়।',
+            'notifications.prefs.footer'.tr(),
             style: TextStyle(fontSize: 12.5, color: AppColors.muted, height: 1.5),
           ),
         ],
