@@ -26,7 +26,6 @@
 `data-todo="..."` attribute মুছে দিন:
 
 
-- `og:url`, `og:image` (উপরে দেখুন)
 
 ## কাজ করার সময়
 

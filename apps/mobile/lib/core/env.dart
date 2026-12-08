@@ -19,7 +19,7 @@ class Env {
   /// Override with --dart-define=DOWNLOAD_URL=https://... at build time.
   static const downloadUrl = String.fromEnvironment(
     'DOWNLOAD_URL',
-    defaultValue: 'https://github.com/imamhossenbu/mess-manager/releases/latest',
+    defaultValue: 'https://mess-manager-website.vercel.app/',
   );
 
   /// Debug only: --dart-define=DEBUG_START=/verify?email=a@b.c opens that screen once

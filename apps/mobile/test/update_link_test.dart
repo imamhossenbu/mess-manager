@@ -10,6 +10,7 @@ import 'support/lang.dart';
 void main() {
   test('update link is an https download link', () {
     expect(Env.downloadUrl, startsWith('https://'));
+    expect(Env.downloadUrl, contains('mess-manager-website.vercel.app'));
   });
 
   test('update button says download, in both languages', () async {
