@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — মেস ম্যানেজার</title>
+<meta name="theme-color" content="#0F5E4A">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+<script>
+  try {
+    var t = localStorage.getItem('mm-theme');
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+    if (localStorage.getItem('mm-lang') === 'en') document.documentElement.lang = 'en';
+  } catch (e) {}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="index.html"><img src="img/logo.svg" alt="" width="36" height="36"><span data-i18n="brand">মেস ম্যানেজার</span></a>
+    <div class="header-tools">
+      <button class="pill-toggle" type="button" data-lang-toggle aria-label="Language / ভাষা"><span data-lang="bn">বাংলা</span><span data-lang="en">EN</span></button>
+    </div>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap narrow">
+    <div class="section-head">
+      <h1 data-i18n="privacy.title">Privacy</h1>
+      <p data-i18n="privacy.updated">শেষ বদল: ৮ ডিসেম্বর ২০২৬</p>
+    </div>
+    <h2 class="privacy-h" data-i18n="privacy.site.t">এই website</h2>
+    <p data-i18n="privacy.site.b">এই website কোনো account, form বা tracking চালায় না। আপনার বাছাই করা ভাষা আর আলো/অন্ধকার mode শুধু আপনার browser-এ জমা থাকে।</p>
+    <h2 class="privacy-h" data-i18n="privacy.app.t">মেস ম্যানেজার app</h2>
+    <p data-i18n="privacy.app.b">App-এ যা লেখেন (মিল, বাজার, জমা, chat) তা আমাদের server-এ মেসের নামে জমা থাকে। সেটা শুধু ওই মেসের সদস্যরা দেখতে পায়। আমরা এই তথ্য বিক্রি করি না, বিজ্ঞাপনেও ব্যবহার করি না।</p>
+    <h2 class="privacy-h" data-i18n="privacy.delete.t">তথ্য মুছতে চাইলে</h2>
+    <p><span data-i18n="privacy.delete.b">App-এর Settings থেকে account মুছে ফেলা যায়। অন্য কিছু জানতে লিখুন:</span> <span data-todo="support email from user">[support email]</span></p>
+    <p style="margin-top: 32px"><a href="index.html" data-i18n="privacy.back">← মূল page-এ ফিরুন</a></p>
+  </div>
+</main>
+</body>
+</html>

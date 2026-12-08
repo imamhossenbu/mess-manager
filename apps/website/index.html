@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>মেস ম্যানেজার — মেসের হিসাব, এক app-এ</title>
+<meta name="description" content="মিল, বাজার, জমা আর মাস শেষের হিসাব — পুরো মেস এক app-এ। বাংলাদেশের ব্যাচেলর মেসের জন্য Android app, বিনা বিজ্ঞাপনে।">
+<meta name="theme-color" content="#0F5E4A">
+<meta property="og:type" content="website">
+<meta property="og:title" content="মেস ম্যানেজার — খাতা নয়, phone-এ মেসের হিসাব">
+<meta property="og:description" content="মিল, বাজার, জমা আর মাস শেষের হিসাব, সবার phone-এ একই হিসাব।">
+<meta property="og:image" content="img/og.png" data-todo="absolute URL after the first Vercel deploy">
+<meta property="og:url" content="" data-todo="site URL after the first Vercel deploy">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="fonts/anek-bangla-bengali.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script>
+  // Theme and language before first paint (text itself switches in js/site.js).
+  try {
+    var t = localStorage.getItem('mm-theme');
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+    if (localStorage.getItem('mm-lang') === 'en') document.documentElement.lang = 'en';
+  } catch (e) {}
+</script>
+</head>
+<body>
+
+<a class="skip" href="#main" data-i18n="nav.skip">মূল অংশে যান</a>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="brand" href="#top">
+      <img src="img/logo.svg" alt="" width="36" height="36">
+      <span data-i18n="brand">মেস ম্যানেজার</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#features" data-i18n="nav.features">সুবিধা</a>
+      <a href="#screens" data-i18n="nav.screens">ছবি</a>
+      <a href="#steps" data-i18n="nav.steps">কীভাবে চলে</a>
+      <a href="#install" data-i18n="nav.install">Install গাইড</a>
+      <a href="#faq" data-i18n="nav.faq">প্রশ্নোত্তর</a>
+    </nav>
+    <div class="header-tools">
+      <button class="pill-toggle" type="button" data-lang-toggle aria-label="Language / ভাষা"><span data-lang="bn">বাংলা</span><span data-lang="en">EN</span></button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="আলো / অন্ধকার" data-i18n-aria="nav.theme">
+        <svg class="i-moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="i-sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a class="btn btn-small header-dl" href="https://github.com/imamhossenbu/mess-manager/releases/latest/download/mess-manager.apk" data-i18n="nav.download">Download</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section id="top" class="hero">
+  <div class="wrap hero-copy">
+    <span class="eyebrow" data-hero-word data-i18n="hero.eyebrow">বাংলাদেশের ব্যাচেলর মেসের জন্য</span>
+    <h1 class="hero-title">
+      <span data-hero-word data-i18n="hero.t1">খাতা নয়,</span>
+      <span class="hero-badge" data-hero-word data-i18n="hero.t2">phone-এ</span>
+      <span data-hero-word data-i18n="hero.t3">মেসের হিসাব</span>
+    </h1>
+    <p class="hero-lead" data-hero-word data-i18n="hero.lead">মিল, বাজার, জমা, মাস শেষের হিসাব — সবার phone-এ একই হিসাব, সাথে সাথে।</p>
+    <div class="hero-actions" data-hero-word>
+      <a class="btn btn-dark btn-big" data-download href="https://github.com/imamhossenbu/mess-manager/releases/latest/download/mess-manager.apk">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7EE2B8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+        <span data-i18n="cta.download">Android app নামান</span>
+      </a>
+      <a class="btn btn-ghost btn-big" href="#install" data-i18n="cta.guide">Install গাইড</a>
+    </div>
+    <p class="hero-meta" data-hero-word>
+      <span data-todo="version from release">[v১.০.০]</span> · <span data-todo="size from release">[২৪ MB]</span> · <span data-i18n="meta.noads">বিনা বিজ্ঞাপনে</span> · <span data-i18n="meta.langs">বাংলা ও English</span>
+    </p>
+  </div>
+  <div class="hero-stage" aria-hidden="true">
+    <div class="hero-arc"></div>
+    <div class="phone hero-phone hero-phone-left" data-hero-phone><img src="img/shot-bazar.webp" alt="বাজার screen" width="720" height="1600" loading="lazy"></div>
+    <div class="phone hero-phone hero-phone-right" data-hero-phone><img src="img/shot-poll.webp" alt="Poll screen" width="720" height="1600" loading="lazy"></div>
+    <div class="phone hero-phone hero-phone-mid" data-hero-phone><img src="img/shot-home.webp" alt="App-এর home screen" width="720" height="1600" fetchpriority="high"></div>
+  </div>
+</section>
+
+<section id="features" class="band band-surface">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 data-i18n="features.title">মেস চালাতে যা যা লাগে</h2>
+      <p data-i18n="features.lead">Manager একা হিসাব রাখেন না, সবাই নিজের ভাগ নিজে দেখে।</p>
+    </div>
+    <div class="cards">
+      <article class="card"><span class="card-mark">মি</span><h3 data-i18n="f1.t">মিলের হিসাব</h3><p data-i18n="f1.b">সকাল, দুপুর, রাতের মিল রোজ দিন। Meal rate সাথে সাথে বদলায়।</p></article>
+      <article class="card"><span class="card-mark">বা</span><h3 data-i18n="f2.t">বাজার ও খরচ</h3><p data-i18n="f2.b">কে কবে কত টাকার বাজার করল, রশিদের ছবিসহ।</p></article>
+      <article class="card"><span class="card-mark">জ</span><h3 data-i18n="f3.t">জমা ও বাকি</h3><p data-i18n="f3.b">কার কত জমা, কে পাবে, কে দেবে, এক নজরে।</p></article>
+      <article class="card"><span class="card-mark">মা</span><h3 data-i18n="f4.t">মাস শেষের হিসাব</h3><p data-i18n="f4.b">এক চাপে পুরো মাসের হিসাব, PDF করে group-এ পাঠান।</p></article>
+      <article class="card"><span class="card-mark">চ</span><h3 data-i18n="f5.t">মেসের chat</h3><p data-i18n="f5.b">মেসের কথা মেসের ভেতরেই। ছবি, voice আর @সবাই।</p></article>
+      <article class="card"><span class="card-mark">পা</span><h3 data-i18n="f6.t">বাজারের পালা, poll, notice</h3><p data-i18n="f6.b">কার কবে বাজার, app মনে করিয়ে দেয়। ভোট আর নোটিশও এখানেই।</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="screens" class="band shots">
+  <div class="wrap section-head center">
+    <span class="eyebrow" data-i18n="shots.eyebrow">App-এর আসল screen</span>
+    <h2 data-i18n="shots.title">খুললেই যা দেখবেন</h2>
+    <p data-i18n="shots.lead">ছবিতে বা নিচের নামে চাপুন। সব ছবি app থেকে তোলা, demo মেসের হিসাব দিয়ে।</p>
+  </div>
+  <div class="flow" data-coverflow tabindex="0" aria-roledescription="carousel" aria-label="App screens">
+    <figure class="phone flow-shot" data-shot><img src="img/shot-meal.webp" alt="মিল Calendar screen" width="720" height="1600" loading="lazy"></figure>
+    <figure class="phone flow-shot" data-shot><img src="img/shot-bazar.webp" alt="বাজার screen" width="720" height="1600" loading="lazy"></figure>
+    <figure class="phone flow-shot" data-shot><img src="img/shot-chat.webp" alt="মেসের chat screen" width="720" height="1600" loading="lazy"></figure>
+    <figure class="phone flow-shot is-active" data-shot><img src="img/shot-home.webp" alt="App-এর home screen" width="720" height="1600" loading="lazy"></figure>
+    <figure class="phone flow-shot" data-shot><img src="img/shot-summary.webp" alt="মাসের Summary screen" width="720" height="1600" loading="lazy"></figure>
+    <figure class="phone flow-shot" data-shot><img src="img/shot-duty.webp" alt="Duty roster screen" width="720" height="1600" loading="lazy"></figure>
+    <figure class="phone flow-shot" data-shot><img src="img/shot-poll.webp" alt="Poll screen" width="720" height="1600" loading="lazy"></figure>
+  </div>
+  <div class="wrap flow-caption" aria-live="polite">
+    <strong data-flow-title data-i18n="s4.t">হোম</strong>
+    <span data-flow-body data-i18n="s4.b">লাইভ meal rate, নিজের খাতা আর আজকের মিল</span>
+  </div>
+  <div class="wrap chips" role="tablist">
+    <button type="button" class="chip" data-shot-chip data-i18n="s1.t">মিল Calendar</button>
+    <button type="button" class="chip" data-shot-chip data-i18n="s2.t">বাজার</button>
+    <button type="button" class="chip" data-shot-chip data-i18n="s3.t">মেসের Chat</button>
+    <button type="button" class="chip is-active" data-shot-chip data-i18n="s4.t">হোম</button>
+    <button type="button" class="chip" data-shot-chip data-i18n="s5.t">মাসের Summary</button>
+    <button type="button" class="chip" data-shot-chip data-i18n="s6.t">Duty Roster</button>
+    <button type="button" class="chip" data-shot-chip data-i18n="s7.t">Poll</button>
+  </div>
+  <template data-shot-text>
+    <p data-i18n="s1.b">কোন দিন কত মিল, এক নজরে</p>
+    <p data-i18n="s2.b">কে কবে কত টাকার বাজার করল, রশিদসহ</p>
+    <p data-i18n="s3.b">Reply, reaction আর @mention</p>
+    <p data-i18n="s4.b">লাইভ meal rate, নিজের খাতা আর আজকের মিল</p>
+    <p data-i18n="s5.b">কে পাবে, কে দেবে — আর এক চাপে PDF</p>
+    <p data-i18n="s6.b">বাজার আর রান্নার পালা, app মনে করায়</p>
+    <p data-i18n="s7.b">শুক্রবার কী রান্না, ভোটে ঠিক হয়</p>
+  </template>
+</section>
+
+<section id="steps" class="band">
+  <div class="wrap">
+    <div class="section-head"><h2 data-i18n="steps.title">৩ ধাপে শুরু</h2></div>
+    <ol class="cards steps">
+      <li class="card"><span class="step-num" data-num>১</span><h3 data-i18n="st1.t">Manager মেস খোলেন</h3><p data-i18n="st1.b">App নামিয়ে account খুলুন, মেসের নাম দিন। একটা মেস code পাবেন।</p></li>
+      <li class="card"><span class="step-num" data-num>২</span><h3 data-i18n="st2.t">Code শেয়ার করুন</h3><p data-i18n="st2.b">মেসের group-এ code পাঠিয়ে দিন। সদস্যরা app নামিয়ে code দিয়ে join করবে।</p></li>
+      <li class="card"><span class="step-num" data-num>৩</span><h3 data-i18n="st3.t">রোজ মিল দিন, বাকিটা app করবে</h3><p data-i18n="st3.b">মিল rate, কার কত বাকি, মাস শেষের হিসাব নিজে থেকে হয়ে যায়।</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="install" class="band band-surface">
+  <div class="wrap install">
+    <div class="section-head">
+      <h2 data-i18n="install.title">Install করবেন যেভাবে</h2>
+      <p data-i18n="install.lead">App-টা Play Store-এ নয়, এখান থেকে সরাসরি নামাতে হয়। তাই phone একবার জিজ্ঞেস করবে, ভয়ের কিছু নেই।</p>
+      <p class="trust"><span data-i18n="install.trust">প্রতিটা version একই চাবিতে sign করা, code GitHub-এ খোলা।</span> <a href="https://github.com/imamhossenbu/mess-manager/releases" data-i18n="install.sha">সব version আর SHA-256</a></p>
+    </div>
+    <ol class="install-steps">
+      <li><span class="step-dot" data-num>১</span><div><strong data-i18n="in1.t">APK নামান</strong><span data-i18n="in1.b">উপরের সবুজ বোতাম চাপুন। ফাইলটা phone-এর Download-এ জমা হবে।</span></div></li>
+      <li><span class="step-dot" data-num>২</span><div><strong data-i18n="in2.t">ফাইলটা খুলুন</strong><span data-i18n="in2.b">Notification বা Files app থেকে mess-manager.apk চাপুন।</span></div></li>
+      <li><span class="step-dot" data-num>৩</span><div><strong data-i18n="in3.t">"এই উৎস থেকে install" চালু করুন</strong><span data-i18n="in3.b">Phone জিজ্ঞেস করলে Settings-এ গিয়ে browser-কে অনুমতি দিন, তারপর ফিরে আসুন।</span></div></li>
+      <li><span class="step-dot" data-num>৪</span><div><strong data-i18n="in4.t">Install চাপুন</strong><span data-i18n="in4.b">হয়ে গেলে app খুলে account বানান, বা মেস code দিয়ে join করুন।</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="faq" class="band">
+  <div class="wrap narrow">
+    <div class="section-head"><h2 data-i18n="faq.title">প্রশ্নোত্তর</h2></div>
+    <details data-faq><summary data-i18n="q1.q">টাকা লাগবে?</summary><p data-todo="user to confirm if the app is free">[উত্তর: app কি পুরো বিনা খরচে?]</p></details>
+    <details data-faq><summary data-i18n="q2.q">Play Store-এ নেই কেন? নিরাপদ তো?</summary><p data-i18n="q2.a">আপাতত app সরাসরি এখান থেকে দেওয়া হচ্ছে। প্রতিটা version একই চাবি দিয়ে sign করা, আর পুরো code GitHub-এ খোলা।</p></details>
+    <details data-faq><summary data-i18n="q3.q">নতুন version এলে কীভাবে জানব?</summary><p data-i18n="q3.a">App নিজেই জানিয়ে দেবে। বার্তায় চাপলে নতুন version নামবে; আগেরটার উপর install করুন, হিসাব সব থাকবে।</p></details>
+    <details data-faq><summary data-i18n="q4.q">iPhone-এ চলবে?</summary><p data-i18n="q4.a">এখন শুধু Android-এর জন্য।</p></details>
+    <details data-faq><summary data-i18n="q5.q">আমার মেসের হিসাব কে দেখতে পায়?</summary><p data-i18n="q5.a">শুধু আপনার মেসের সদস্যরা। অন্য মেসের কেউ দেখতে পায় না।</p></details>
+  </div>
+</section>
+
+<section id="download" class="band">
+  <div class="wrap">
+    <div class="final">
+      <div>
+        <h2 data-i18n="final.title">আজই মেসের খাতা phone-এ তুলুন</h2>
+        <p><span data-todo="version from release">[v১.০.০]</span> · <span data-todo="size from release">[২৪ MB]</span> · <a href="https://github.com/imamhossenbu/mess-manager/releases" data-i18n="final.all">সব version-এর তালিকা GitHub-এ</a></p>
+      </div>
+      <a class="btn btn-mint btn-big" data-download href="https://github.com/imamhossenbu/mess-manager/releases/latest/download/mess-manager.apk">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+        <span data-i18n="cta.download">Android app নামান</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <span data-i18n="footer.copy">© ২০২৬ মেস ম্যানেজার</span>
+    <a href="privacy.html" data-i18n="footer.privacy">Privacy</a>
+    <a href="https://github.com/imamhossenbu/mess-manager">GitHub</a>
+    <span data-todo="support email from user">[support email]</span>
+  </div>
+</footer>
+
+</body>
+</html>
