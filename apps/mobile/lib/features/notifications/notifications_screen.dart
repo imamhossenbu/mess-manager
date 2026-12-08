@@ -199,13 +199,13 @@ class _NotificationTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        n.title,
+                        n.displayTitle,
                         style: TextStyle(fontSize: 15, fontWeight: n.read ? FontWeight.w500 : FontWeight.w700),
                       ),
-                      if (n.body != null && n.body!.isNotEmpty) ...[
+                      if (n.displayBody != null && n.displayBody!.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
-                          n.body!,
+                          n.displayBody!,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 13.5, color: AppColors.muted),

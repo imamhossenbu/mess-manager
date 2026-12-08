@@ -18,7 +18,7 @@ import 'package:mess_manager/features/chat/chat_data.dart';
 import 'package:mess_manager/features/chat/chat_bubble.dart' show splitMessageText, voiceLength;
 import 'package:mess_manager/features/chat/chat_screen.dart' show messInitials, chatListItems, ChatDayItem, ChatUnreadItem;
 import 'package:mess_manager/features/deposit/deposit_data.dart';
-import 'package:mess_manager/features/deposit/deposit_screen.dart' show depositMeta;
+import 'package:mess_manager/features/deposit/deposit_screen.dart' show depositMeta, depositNoteText;
 import 'package:mess_manager/features/duty/duty_data.dart' show stepLabel, turnLabel;
 import 'package:mess_manager/features/duty/duty_screen.dart' show dutyDayLabel, dutyWhen;
 import 'package:mess_manager/features/meals/meal_data.dart';
@@ -225,6 +225,79 @@ void main() {
     test('meta line', () {
       expect(depositMeta(dep(1, method: 'bkash')), '৬ ডিসেম্বর · bKash');
       expect(depositMeta(dep(1)), '৬ ডিসেম্বর');
+    });
+  });
+
+  group('system text in the chosen language', () {
+    tearDown(() => useLanguage(AppLanguage.bn));
+
+    AppNotification notif({String? titleEn, String? bodyEn}) => AppNotification.fromRow({
+      'id': 'n',
+      'type': 'bazar',
+      'title': 'বাজার যোগ হয়েছে',
+      'body': 'রহিম ৫০০ টাকা',
+      'title_en': titleEn,
+      'body_en': bodyEn,
+      'data': {},
+      'created_at': '2026-12-07T10:00:00Z',
+      'read_at': null,
+    });
+    ChatMsg line({String type = 'system', String? senderId, bool deleted = false, String? bodyEn = 'Rahim joined'}) =>
+        ChatMsg(
+          id: 'c',
+          senderId: senderId,
+          type: type,
+          body: 'রহিম যোগ দিয়েছেন',
+          bodyEn: bodyEn,
+          mediaPath: null,
+          replyTo: null,
+          mentionAll: false,
+          deleted: deleted,
+          at: DateTime(2026, 12, 7),
+        );
+
+    test('notification uses the English copy in en, Bangla in bn', () async {
+      final n = notif(titleEn: 'Bazar added', bodyEn: 'Rahim 500 taka');
+      expect(n.displayTitle, 'বাজার যোগ হয়েছে');
+      expect(n.displayBody, 'রহিম ৫০০ টাকা');
+      await useLanguage(AppLanguage.en);
+      expect(n.displayTitle, 'Bazar added');
+      expect(n.displayBody, 'Rahim 500 taka');
+    });
+    test('notification without English copy stays Bangla in en', () async {
+      await useLanguage(AppLanguage.en);
+      final n = notif();
+      expect(n.displayTitle, 'বাজার যোগ হয়েছে');
+      expect(n.displayBody, 'রহিম ৫০০ টাকা');
+    });
+    test('system chat line follows the language, with fallback', () async {
+      expect(line().displayBody, 'রহিম যোগ দিয়েছেন');
+      await useLanguage(AppLanguage.en);
+      expect(line().displayBody, 'Rahim joined');
+      expect(line(bodyEn: null).displayBody, 'রহিম যোগ দিয়েছেন');
+      expect(line(deleted: true).displayBody, 'রহিম যোগ দিয়েছেন');
+    });
+    test('a person\'s own text always shows what they wrote', () async {
+      await useLanguage(AppLanguage.en);
+      expect(line(type: 'text', senderId: 'u').displayBody, 'রহিম যোগ দিয়েছেন');
+    });
+    test('deposit note', () async {
+      Deposit d({String? bazarId, String? note}) => Deposit.fromRow({
+        'id': 'x',
+        'user_id': 'u',
+        'ledger': 'meal',
+        'amount': 1,
+        'date': '2026-12-06',
+        'note': note,
+        'bazar_id': bazarId,
+      });
+      expect(depositNoteText(d(bazarId: 'b')), 'নিজের টাকায় বাজার');
+      expect(depositNoteText(d(note: 'TX1')), 'TX1');
+      expect(depositNoteText(d()), '');
+      await useLanguage(AppLanguage.en);
+      expect(depositNoteText(d(bazarId: 'b')), 'Bazar paid by self');
+      expect(depositNoteText(d(note: 'TX1')), 'TX1');
+      expect(depositMeta(d(bazarId: 'b')), '6 December · Bazar paid by self');
     });
   });
 

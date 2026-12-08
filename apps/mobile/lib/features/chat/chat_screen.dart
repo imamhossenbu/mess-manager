@@ -612,7 +612,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
   Widget _messageItem(ChatController ctl, List<Object> items, int i, ChatMsg m, String? q) {
     final pos = ctl.messages.length - 1 - ctl.messages.indexOf(m);
     if (pos > _builtMax) _builtMax = pos;
-    if (m.isSystem) return KeyedSubtree(key: _keyFor(m.id), child: _SystemLine(m.body ?? ''));
+    if (m.isSystem) return KeyedSubtree(key: _keyFor(m.id), child: _SystemLine(m.displayBody ?? ''));
     final older = i + 1 < items.length && items[i + 1] is ChatMsg ? items[i + 1] as ChatMsg : null;
     final firstOfRun = older == null || older.senderId != m.senderId || older.isSystem;
     return KeyedSubtree(

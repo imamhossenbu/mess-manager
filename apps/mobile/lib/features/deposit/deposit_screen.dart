@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,9 +22,12 @@ Color ledgerHero(Ledger l) => l == Ledger.meal ? AppColors.hero : AppColors.hero
 Color ledgerSoft(Ledger l) => l == Ledger.meal ? AppColors.primarySoft : AppColors.sharedSoft;
 String ledgerName(Ledger l) => l == Ledger.meal ? 'Meal' : 'Shared';
 
+/// What a deposit's note column shows: the fixed line for one that came from a bazar, else what was typed.
+String depositNoteText(Deposit d) => d.fromBazar ? 'deposit.selfPaidNote'.tr() : (d.note ?? '');
+
 /// "৬ ডিসেম্বর · bKash"
 String depositMeta(Deposit d) {
-  if (d.fromBazar) return '${bnDayMonth(d.date)} · নিজের টাকায় বাজার';
+  if (d.fromBazar) return '${bnDayMonth(d.date)} · ${depositNoteText(d)}';
   final m = methodLabel(d.method);
   final base = m.isEmpty ? bnDayMonth(d.date) : '${bnDayMonth(d.date)} · $m';
   final note = (d.note ?? '').trim();

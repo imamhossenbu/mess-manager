@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/language.dart';
 import '../../core/theme.dart';
 import '../session/session_controller.dart';
 
@@ -18,6 +19,8 @@ class AppNotification {
     required this.data,
     required this.at,
     required this.read,
+    this.titleEn,
+    this.bodyEn,
   });
 
   final String id;
@@ -27,6 +30,12 @@ class AppNotification {
   final Map<String, String> data;
   final DateTime at;
   final bool read;
+  final String? titleEn; // English copy; null for old rows and admin text
+  final String? bodyEn;
+
+  /// Title in the chosen language; Bangla when there is no English copy.
+  String get displayTitle => appLanguage.value == AppLanguage.en ? (titleEn ?? title) : title;
+  String? get displayBody => appLanguage.value == AppLanguage.en ? (bodyEn ?? body) : body;
 
   factory AppNotification.fromRow(Map<String, dynamic> r) => AppNotification(
     id: r['id'] as String,
@@ -36,10 +45,22 @@ class AppNotification {
     data: ((r['data'] as Map?) ?? const {}).map((k, v) => MapEntry('$k', '$v')),
     at: DateTime.parse(r['created_at'] as String).toLocal(),
     read: r['read_at'] != null,
+    titleEn: r['title_en'] as String?,
+    bodyEn: r['body_en'] as String?,
   );
 
   AppNotification markedRead() =>
-      AppNotification(id: id, type: type, title: title, body: body, data: data, at: at, read: true);
+      AppNotification(
+        id: id,
+        type: type,
+        title: title,
+        body: body,
+        data: data,
+        at: at,
+        read: true,
+        titleEn: titleEn,
+        bodyEn: bodyEn,
+      );
 }
 
 /// Icon and colour for a notification type.
@@ -101,7 +122,7 @@ class NotificationsController extends ChangeNotifier {
     try {
       final rows = await db
           .from('notifications')
-          .select('id, type, title, body, data, created_at, read_at')
+          .select('id, type, title, body, title_en, body_en, data, created_at, read_at')
           .eq('user_id', userId)
           .order('created_at', ascending: false)
           .limit(notificationsPageSize);
@@ -130,7 +151,7 @@ class NotificationsController extends ChangeNotifier {
     if (!hasMore || items.isEmpty) return;
     final rows = await db
         .from('notifications')
-        .select('id, type, title, body, data, created_at, read_at')
+        .select('id, type, title, body, title_en, body_en, data, created_at, read_at')
         .eq('user_id', userId)
         .lt('created_at', items.last.at.toUtc().toIso8601String())
         .order('created_at', ascending: false)

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/fmt.dart';
+import '../../core/language.dart';
 import '../session/session_controller.dart';
 
 const chatPageSize = 50;
@@ -23,6 +24,7 @@ class ChatMsg {
     required this.mentionAll,
     required this.deleted,
     required this.at,
+    this.bodyEn,
     this.editedAt,
     this.duration,
     this.pending = false,
@@ -33,6 +35,7 @@ class ChatMsg {
   final String? senderId; // null = system
   final String type; // text, image, voice, system
   final String? body;
+  final String? bodyEn; // English copy of a system line only
   final String? mediaPath;
   final String? replyTo;
   final bool mentionAll;
@@ -45,6 +48,9 @@ class ChatMsg {
 
   bool get isSystem => type == 'system' || senderId == null;
 
+  /// Text to show. Only system lines have an English copy; what a person typed is never swapped.
+  String? get displayBody => isSystem && !deleted && appLanguage.value == AppLanguage.en ? (bodyEn ?? body) : body;
+
   /// Own text messages can be edited for 15 minutes, like other chat apps.
   bool canEdit(String me, DateTime now) =>
       senderId == me && type == 'text' && !deleted && !pending && !failed && now.difference(at).inMinutes < 15;
@@ -54,6 +60,7 @@ class ChatMsg {
     senderId: r['sender_id'] as String?,
     type: r['type'] as String? ?? 'text',
     body: r['body'] as String?,
+    bodyEn: r['body_en'] as String?,
     mediaPath: r['media_url'] as String?,
     replyTo: r['reply_to'] as String?,
     mentionAll: r['mention_all'] as bool? ?? false,
@@ -186,7 +193,7 @@ class ChatController extends ChangeNotifier {
   }
 
   static const _cols =
-      'id, sender_id, type, body, media_url, media_duration, reply_to, mention_all, edited_at, deleted_at, created_at';
+      'id, sender_id, type, body, body_en, media_url, media_duration, reply_to, mention_all, edited_at, deleted_at, created_at';
 
   Future<void> reload() async {
     try {
@@ -548,6 +555,7 @@ class ChatController extends ChangeNotifier {
         senderId: m.senderId,
         type: m.type,
         body: deleted == true ? null : (body ?? m.body),
+        bodyEn: m.bodyEn,
         editedAt: editedAt ?? m.editedAt,
         duration: m.duration,
         mediaPath: m.mediaPath,

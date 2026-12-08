@@ -54,5 +54,8 @@
       "one": "{} day",
       "other": "{} days"
     }
+  },
+  "deposit": {
+    "selfPaidNote": "Bazar paid by self"
   }
 }
