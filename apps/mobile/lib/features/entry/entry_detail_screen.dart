@@ -10,6 +10,7 @@ import '../../widgets/report_sheet.dart';
 import '../activity/activity_data.dart';
 import '../bazar/add_bazar_screen.dart' show AddBazarScreen, ReceiptImage, bnFullDate;
 import '../deposit/deposit_screen.dart' show DepositForm, depositMeta, ledgerColor, ledgerName;
+import '../shared/shared_data.dart' show sharedTitleText;
 import '../meals/meal_data.dart';
 import '../meals/meal_entry_screen.dart';
 import '../mess/home_data.dart';
@@ -201,7 +202,7 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
     }
     if (e.shared != null) {
       final s = e.shared!;
-      return 'entry.report.shared'.tr(namedArgs: {'title': s.title, 'date': bnFullDate(s.date), 'amount': bnMoney(s.amount)});
+      return 'entry.report.shared'.tr(namedArgs: {'title': sharedTitleText(s), 'date': bnFullDate(s.date), 'amount': bnMoney(s.amount)});
     }
     final m = e.meal!;
     return 'entry.report.meal'.tr(namedArgs: {'who': of(m.userId), 'date': bnDayMonth(m.date), 'n': bnNumber(rowTotal(m.row), maxDecimals: 1)});
@@ -337,7 +338,7 @@ class _EntryCard extends StatelessWidget {
         '${ledgerName(d.ledger)} deposit · ${bnFullDate(d.date)}',
         bnMoney(d.amount),
       ),
-      EntryRecord(shared: final s?) => (s.title, bnFullDate(s.date), bnMoney(s.amount)),
+      EntryRecord(shared: final s?) => (sharedTitleText(s), bnFullDate(s.date), bnMoney(s.amount)),
       EntryRecord(meal: final m?) => (
         _name(m.userId),
         bnFullDate(m.date),

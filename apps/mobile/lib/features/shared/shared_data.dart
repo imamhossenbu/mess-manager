@@ -25,6 +25,26 @@ String categoryLabel(String? id) {
   return hit == null ? (id ?? '') : hit.$2.tr();
 }
 
+/// The title older rows hold when nothing was typed and no category was picked (data, not copy).
+const _oldDefaultTitle = 'Shared খরচ';
+
+/// What is saved as the title: the typed text, else the category id, else the old default.
+/// Never translated, so the stored data is the same whatever language the writer uses.
+String sharedTitleToSave(String typed, String? category) {
+  final t = typed.trim();
+  return t.isNotEmpty ? t : (category ?? _oldDefaultTitle);
+}
+
+/// A title for display: a stored category id or the old default is shown in the current
+/// language; anything else is text a person typed and is returned as it is.
+String sharedTitleOf(String title, String? category) {
+  if (category != null && title == category) return categoryLabel(category);
+  if (title == _oldDefaultTitle) return 'shared.defaultTitle'.tr();
+  return title;
+}
+
+String sharedTitleText(SharedExpense e) => sharedTitleOf(e.title, e.category);
+
 class SharedExpense {
   const SharedExpense({
     required this.id,

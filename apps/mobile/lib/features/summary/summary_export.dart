@@ -691,7 +691,7 @@ class _SharedList extends StatelessWidget {
               for (final e in items)
                 [
                   _Cell(bnDayMonth(e.date)),
-                  _Cell(e.title, bold: true),
+                  _Cell(sharedTitleText(e), bold: true),
                   _Cell(e.category ?? '—'),
                   _Cell(split(e)),
                   _money(e.amount),

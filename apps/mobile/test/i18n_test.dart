@@ -56,7 +56,7 @@ final _dataWordLines = <String, RegExp>{
   ),
   'lib/features/meals/meal_data.dart': RegExp(r"^  const bn = '০১২৩৪৫৬৭৮৯';$"),
   // category ids stored in shared_expenses.category (data, not copy)
-  'lib/features/shared/shared_data.dart': RegExp(r"^  \('[^']+', 'shared\.cat\.\w+', Icons\.\w+\),$"),
+  'lib/features/shared/shared_data.dart': RegExp(r"^(  \('[^']+', 'shared\.cat\.\w+', Icons\.\w+\),|const _oldDefaultTitle = 'Shared খরচ';)$"),
 };
 
 /// True when a non-comment line holds Bangla (comments may be in Bangla).

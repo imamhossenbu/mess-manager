@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/fmt.dart';
 import '../../core/theme.dart';
 import '../meals/meal_data.dart' show firstName;
+import '../shared/shared_data.dart' show sharedTitleOf;
 
 /// Filter chips: (label, tables). The first one shows everything.
 const activityFilters = <(String, List<String>)>[
@@ -210,7 +211,7 @@ ActivityLine describeActivity(Map r, Map<String, String> names, DateTime today) 
         }
       }
     case 'shared_expenses':
-      final title = '"${row['title'] ?? 'Shared খরচ'}"';
+      final title = '"${sharedTitleOf((row['title'] as String?) ?? 'Shared খরচ', row['category'] as String?)}"';
       if (action == 'insert') {
         text = '$title যোগ করেছে · ${_money(row['amount'])}';
       } else if (action == 'delete') {

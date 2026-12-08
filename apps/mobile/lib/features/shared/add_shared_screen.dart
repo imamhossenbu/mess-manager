@@ -97,7 +97,7 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
       _error = null;
     });
     try {
-      final title = _title.text.trim().isNotEmpty ? _title.text.trim() : (_category == null ? 'shared.defaultTitle'.tr() : categoryLabel(_category));
+      final title = sharedTitleToSave(_title.text, _category);
       await saveSharedExpense(
         me.client,
         mess: me.membership!.messId,
@@ -124,7 +124,7 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
       context,
       title: 'shared.add.deleteTitle'.tr(),
       message: 'shared.add.deleteMessage'.tr(
-        namedArgs: {'amount': bnMoney(widget.existing!.amount), 'title': widget.existing!.title},
+        namedArgs: {'amount': bnMoney(widget.existing!.amount), 'title': sharedTitleText(widget.existing!)},
       ),
       cancelLabel: 'shared.add.no'.tr(),
       confirmLabel: 'shared.add.delete'.tr(),

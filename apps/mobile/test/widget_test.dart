@@ -1243,6 +1243,30 @@ void main() {
       expect(menuWeekLabel(DateTime(2026, 12, 5)), '5 – 11 December');
       expect(splitMenuItems(' Dal, Rice ,, Egg '), ['Dal', 'Rice', 'Egg']);
     });
+    test('shared titles: saved as data, translated on display', () async {
+      for (final l in [AppLanguage.bn, AppLanguage.en]) {
+        await useLanguage(l);
+        expect(sharedTitleToSave('  ', 'ভাড়া'), 'ভাড়া');
+        expect(sharedTitleToSave('', null), 'Shared খরচ');
+        expect(sharedTitleToSave(' Dhaka bill ', 'ভাড়া'), 'Dhaka bill');
+      }
+      await useLanguage(AppLanguage.bn);
+      SharedExpense e(String title, String? category) => SharedExpense.fromRow({
+        'id': 'x',
+        'date': '2026-12-01',
+        'title': title,
+        'category': category,
+        'amount': 1,
+        'split': 'equal',
+      });
+      expect(sharedTitleText(e('ভাড়া', 'ভাড়া')), 'ভাড়া');
+      expect(sharedTitleText(e('Shared খরচ', null)), 'Shared খরচ');
+      await useLanguage(AppLanguage.en);
+      expect(sharedTitleText(e('ভাড়া', 'ভাড়া')), 'Rent');
+      expect(sharedTitleText(e('Shared খরচ', null)), 'Shared expense');
+      expect(sharedTitleText(e('November bill', 'ভাড়া')), 'November bill');
+      expect(sharedTitleText(e('ভাড়া', 'গ্যাস')), 'ভাড়া');
+    });
     test('split summary', () async {
       SharedExpense e(bool custom) => SharedExpense.fromRow({
         'id': 'x',

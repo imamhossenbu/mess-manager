@@ -224,7 +224,7 @@ class _ExpenseCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(expense.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  Text(sharedTitleText(expense), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                   Text(
                     '${bnDayMonth(expense.date)} · ${splitSummary(expense)}',
                     maxLines: 1,
