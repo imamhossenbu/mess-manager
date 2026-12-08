@@ -33,6 +33,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
 
 flutter:
   uses-material-design: true
@@ -62,3 +64,20 @@ flutter:
           weight: 600
         - asset: assets/fonts/HindSiliguri-Bold.ttf
           weight: 700
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/branding/icon-1024.png
+  adaptive_icon_background: "#0F5E4A"
+  adaptive_icon_foreground: assets/branding/icon-foreground-1024.png
+  min_sdk_android: 21
+
+flutter_native_splash:
+  color: "#0F5E4A"
+  image: assets/branding/splash-logo.png
+  android_12:
+    color: "#0F5E4A"
+    image: assets/branding/splash-logo.png
+  ios: false
+  web: false
