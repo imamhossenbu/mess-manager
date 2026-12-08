@@ -383,5 +383,190 @@
     "viewSummary": "পুরো mess-এর মাসের Summary দেখুন",
     "noteManager": "হিসাব হয় এই মাসের মিল, বাজার, জমা আর shared খরচ থেকে। কিছু বদলালে এখানে সাথে সাথে দেখাবে।",
     "noteMember": "টাকা manager-কে দিন। Manager deposit যোগ করলে এখানে সাথে সাথে দেখাবে। কোনো হিসাব ভুল মনে হলে manager-কে জানান।"
+  },
+  "chat": {
+    "mentionAllWord": "সবাই",
+    "yesterday": "গতকাল",
+    "noName": "নাম নেই",
+    "formerMember": "সাবেক সদস্য",
+    "you": "আপনি",
+    "photo": "ছবি",
+    "voiceMessage": "Voice message",
+    "reactions": {
+      "all": "সব {n}",
+      "none": "কোনো reaction নেই",
+      "tapToRemove": "সরাতে চাপুন"
+    },
+    "info": {
+      "seen": "দেখেছে",
+      "noneSeen": "এখনো কেউ দেখেনি",
+      "delivered": "পৌঁছেছে",
+      "waiting": "{n} জনের কাছে এখনো পৌঁছায়নি"
+    },
+    "voiceMessageLower": "voice message",
+    "retry": {
+      "title": "Message যায়নি",
+      "message": "আবার পাঠাবেন? \"মুছে দিন\" চাপলে message-টা বাদ যাবে।",
+      "confirm": "আবার পাঠান",
+      "discard": "মুছে দিন"
+    },
+    "copied": "Message copy হয়েছে",
+    "delete": {
+      "title": "Message মুছবেন?",
+      "mine": "সবার কাছ থেকে মুছে যাবে। সেখানে লেখা থাকবে \"এই message মুছে ফেলা হয়েছে\"।",
+      "asManager": "Manager হিসেবে মুছছেন। সবার কাছ থেকে মুছে যাবে।",
+      "confirm": "সবার জন্য মুছুন",
+      "tooltip": "মুছুন"
+    },
+    "notFound": "Message-টা খুঁজে পাওয়া যায়নি",
+    "off": "Chat এখন বন্ধ আছে",
+    "loadFailed": "Chat load হয়নি",
+    "empty": "এখনো কেউ কিছু লেখেনি।\nপ্রথম message আপনিই দিন! 👋",
+    "typing": "{names} লিখছে…",
+    "onlyYou": "শুধু আপনি",
+    "youAnd": "আপনি, {names}",
+    "unread": {
+      "one": "{}টি না পড়া message",
+      "other": "{}টি না পড়া message"
+    },
+    "close": "বন্ধ",
+    "search": {
+      "tooltip": "Message খুঁজুন",
+      "hint": "খুঁজুন…",
+      "notFound": "পাওয়া যায়নি",
+      "previous": "আগেরটা",
+      "next": "পরেরটা"
+    },
+    "edited": "সম্পাদিত ",
+    "seenByAll": "সবাই দেখেছে",
+    "deletedByYou": "আপনি এই message মুছে ফেলেছেন",
+    "deleted": "এই message মুছে ফেলা হয়েছে",
+    "deletedQuote": "মুছে ফেলা message",
+    "pause": "থামান",
+    "playVoice": "Voice message চালান",
+    "composer": {
+      "micPermission": "Voice পাঠাতে microphone-এর অনুমতি দিন",
+      "holdToRecord": "রেকর্ড করতে mic চেপে ধরে রাখুন",
+      "holdToRecordRelease": "রেকর্ড করতে mic চেপে ধরে রাখুন, ছেড়ে দিলে চলে যাবে",
+      "allShort": "সব",
+      "notifyAll": "@{word} · সবাইকে জানান",
+      "editing": "Message edit করছেন",
+      "cancelEdit": "Edit বাতিল",
+      "cancelReply": "Reply বাতিল",
+      "sendPhoto": "ছবি পাঠান",
+      "slideToCancel": "বাতিল করতে বামে সরান",
+      "save": "সেভ করুন",
+      "send": "পাঠান",
+      "sendVoice": "Voice পাঠান",
+      "micTooltip": "Voice message (চেপে ধরে রাখুন)"
+    }
+  },
+  "support": {
+    "category": {
+      "accounts": {
+        "label": "হিসাব নিয়ে",
+        "hint": "মিল, বাজার, জমা বা মাসের হিসাব মিলছে না"
+      },
+      "app": {
+        "label": "App-এ সমস্যা",
+        "hint": "কিছু কাজ করছে না, crash করছে"
+      },
+      "account": {
+        "label": "Account",
+        "hint": "Login, password, email, mess বদল"
+      },
+      "suggestion": {
+        "label": "পরামর্শ",
+        "hint": "নতুন কিছু চান বা কিছু ভালো করা যায়"
+      }
+    },
+    "status": {
+      "answered": "উত্তর এসেছে",
+      "closed": "বন্ধ",
+      "waiting": "উত্তরের অপেক্ষায়"
+    },
+    "title": "Help ও Support",
+    "newQuestion": "নতুন প্রশ্ন",
+    "empty": {
+      "title": "কোনো প্রশ্ন করা হয়নি",
+      "body": "হিসাব মিলছে না, app-এ সমস্যা বা কোনো পরামর্শ? লিখুন, app-এর টিম উত্তর দেবে। উত্তর এলে notification পাবেন।"
+    },
+    "new": {
+      "required": "বিষয় আর বিস্তারিত দুটোই লিখুন।",
+      "sent": "পাঠানো হয়েছে। উত্তর এলে notification পাবেন।",
+      "about": "কী নিয়ে",
+      "subject": "বিষয়",
+      "subjectHint": "যেমন: নভেম্বরের জমা কম দেখাচ্ছে",
+      "details": "বিস্তারিত",
+      "detailsHint": "কী হয়েছে, কবে থেকে, কোন screen-এ: যত পরিষ্কার লিখবেন তত তাড়াতাড়ি সমাধান হবে।",
+      "privacy": "আপনার নাম, email, mess, app version আর phone-এর ধরন টিমের কাছে যাবে, যাতে সমস্যা খুঁজে পেতে সুবিধা হয়।"
+    },
+    "send": "পাঠান",
+    "close": {
+      "title": "Ticket বন্ধ করবেন?",
+      "message": "সমস্যার সমাধান হয়ে গেলে বন্ধ করুন। পরে কিছু লাগলে নতুন প্রশ্ন করতে পারবেন।",
+      "confirm": "বন্ধ করুন",
+      "done": "Ticket বন্ধ হয়েছে",
+      "menu": "সমাধান হয়েছে, বন্ধ করুন"
+    },
+    "teamSupport": "Support টিম",
+    "teamAdmin": "Admin টিম",
+    "adminSub": "মেস ম্যানেজার app-এর টিম",
+    "replyHint": "উত্তর লিখুন",
+    "messageHint": "Message লিখুন",
+    "closedBar": "Ticket বন্ধ। আরও কিছু জানতে চাইলে নতুন প্রশ্ন করুন।",
+    "adminEmpty": "Mess চালাতে কোনো সমস্যা, প্রশ্ন বা পরামর্শ থাকলে সরাসরি app-এর টিমকে লিখুন। উত্তর এলে notification পাবেন।",
+    "loadFailed": "Message আনা যায়নি। Internet দেখে আবার চেষ্টা করুন।",
+    "noMessages": "এখনো কোনো message নেই",
+    "seen": "দেখেছেন"
+  },
+  "entry": {
+    "title": {
+      "meal": "মিলের বিস্তারিত",
+      "bazar": "বাজারের বিস্তারিত",
+      "deposit": "Deposit-এর বিস্তারিত",
+      "shared": "Shared খরচের বিস্তারিত"
+    },
+    "objectionSent": "আপত্তি পাঠানো হয়েছে, manager দেখবে",
+    "delete": {
+      "objection": "আপত্তি মুছবেন?",
+      "comment": "Comment মুছবেন?",
+      "confirm": "মুছুন"
+    },
+    "markedResolved": "সমাধান হয়েছে বলে চিহ্ন দেওয়া হলো",
+    "reopened": "আপত্তি আবার খোলা হলো",
+    "fromBazar": "এই জমা বাজার থেকে এসেছে। বদলাতে সেই বাজার এডিট করুন।",
+    "writeMeal": "মিল লিখুন",
+    "report": {
+      "bazar": "{who} বাজার, {date}, {amount}",
+      "deposit": "{who} {ledger} deposit, {date}, {amount}",
+      "shared": "Shared খরচ: {title}, {date}, {amount}",
+      "meal": "{who} মিল, {date}: {n}টা"
+    },
+    "gone": "এই entry মুছে ফেলা হয়েছে।",
+    "comments": "Comment",
+    "commentsCount": "Comment ({n})",
+    "noCommentsManager": "এখনো কেউ comment করেনি।",
+    "noCommentsMember": "হিসাবে প্রশ্ন থাকলে নিচে লিখুন। ভুল মনে হলে \"আপত্তি হিসেবে পাঠান\" দিন, manager জানতে পারবে।",
+    "you": "{name} (আপনি)",
+    "formerMember": "আগের member",
+    "editedDiff": "Edit হয়েছে: {old} → {now}",
+    "edited": "Edit হয়েছে",
+    "paidBySelf": "{name} নিজের টাকায় বাজার করেছে, তাই এই টাকা তার Meal deposit-এ জমা হয়েছে।",
+    "mealTime": {
+      "0": "সকাল",
+      "1": "দুপুর",
+      "2": "রাত",
+      "3": "গেস্ট"
+    },
+    "objection": "আপত্তি",
+    "resolved": "সমাধান হয়েছে",
+    "resolvedBy": "সমাধান করেছে {name}",
+    "markResolved": "সমাধান হয়েছে",
+    "reopen": "আবার খুলুন",
+    "sendAsObjection": "আপত্তি হিসেবে পাঠান (Manager notification পাবে)",
+    "objectionHint": "কী ভুল মনে হচ্ছে লিখুন…",
+    "commentHint": "Comment লিখুন…",
+    "send": "পাঠান"
   }
 }

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -109,7 +110,7 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
       _input.clear();
       setState(() => _objection = false);
       await _reloadComments();
-      if (mounted && objection) showSnack(context, 'আপত্তি পাঠানো হয়েছে, manager দেখবে');
+      if (mounted && objection) showSnack(context, 'entry.objectionSent'.tr());
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e), kind: ToastKind.error);
     } finally {
@@ -120,9 +121,9 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
   Future<void> _delete(EntryComment c) async {
     final ok = await showConfirmDialog(
       context,
-      title: c.isObjection ? 'আপত্তি মুছবেন?' : 'Comment মুছবেন?',
+      title: c.isObjection ? 'entry.delete.objection'.tr() : 'entry.delete.comment'.tr(),
       message: '"${c.body.length > 60 ? '${c.body.substring(0, 60)}…' : c.body}"',
-      confirmLabel: 'মুছুন',
+      confirmLabel: 'entry.delete.confirm'.tr(),
       danger: true,
     );
     if (!ok) return;
@@ -138,7 +139,7 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
     try {
       await setObjectionResolved(ref.read(sessionProvider).client, c.id, resolved);
       await _reloadComments();
-      if (mounted) showSnack(context, resolved ? 'সমাধান হয়েছে বলে চিহ্ন দেওয়া হলো' : 'আপত্তি আবার খোলা হলো');
+      if (mounted) showSnack(context, resolved ? 'entry.markedResolved'.tr() : 'entry.reopened'.tr());
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e), kind: ToastKind.error);
     }
@@ -156,7 +157,7 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
       changed = await nav.push<bool>(MaterialPageRoute(builder: (_) => AddSharedScreen(existing: e.shared)));
     } else if (e.deposit != null) {
       if (e.deposit!.fromBazar) {
-        showSnack(context, 'এই জমা বাজার থেকে এসেছে। বদলাতে সেই বাজার এডিট করুন।', kind: ToastKind.info);
+        showSnack(context, 'entry.fromBazar'.tr(), kind: ToastKind.info);
         return;
       }
       final msg = await showModalBottomSheet<String>(
@@ -173,7 +174,7 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
       await nav.push(
         MaterialPageRoute(
           builder: (_) => Scaffold(
-            appBar: AppBar(title: const Text('মিল লিখুন')),
+            appBar: AppBar(title: Text('entry.writeMeal'.tr())),
             body: MealEntryScreen(day: e.meal!.date),
           ),
         ),
@@ -192,18 +193,18 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
     String of(String? id) => bnPossessiveName(firstName(n[id] ?? ''));
     if (e.bazar != null) {
       final b = e.bazar!;
-      return '${of(b.shopperId)} বাজার, ${bnFullDate(b.date)}, ${bnMoney(b.amount)}';
+      return 'entry.report.bazar'.tr(namedArgs: {'who': of(b.shopperId), 'date': bnFullDate(b.date), 'amount': bnMoney(b.amount)});
     }
     if (e.deposit != null) {
       final d = e.deposit!;
-      return '${of(d.userId)} ${ledgerName(d.ledger)} deposit, ${bnFullDate(d.date)}, ${bnMoney(d.amount)}';
+      return 'entry.report.deposit'.tr(namedArgs: {'who': of(d.userId), 'ledger': ledgerName(d.ledger), 'date': bnFullDate(d.date), 'amount': bnMoney(d.amount)});
     }
     if (e.shared != null) {
       final s = e.shared!;
-      return 'Shared খরচ: ${s.title}, ${bnFullDate(s.date)}, ${bnMoney(s.amount)}';
+      return 'entry.report.shared'.tr(namedArgs: {'title': s.title, 'date': bnFullDate(s.date), 'amount': bnMoney(s.amount)});
     }
     final m = e.meal!;
-    return '${of(m.userId)} মিল, ${bnDayMonth(m.date)}: ${bnNumber(rowTotal(m.row), maxDecimals: 1)}টা';
+    return 'entry.report.meal'.tr(namedArgs: {'who': of(m.userId), 'date': bnDayMonth(m.date), 'n': bnNumber(rowTotal(m.row), maxDecimals: 1)});
   }
 
   @override
@@ -239,13 +240,13 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
                 children: [
                   MessageBox(_error!),
                   const SizedBox(height: 12),
-                  OutlinedButton(onPressed: _load, child: const Text('আবার চেষ্টা করুন')),
+                  OutlinedButton(onPressed: _load, child: Text('gate.retry'.tr())),
                 ],
               )
             : _gone
-            ? const Padding(
-                padding: EdgeInsets.all(18),
-                child: MessageBox('এই entry মুছে ফেলা হয়েছে।', error: false),
+            ? Padding(
+                padding: const EdgeInsets.all(18),
+                child: MessageBox('entry.gone'.tr(), error: false),
               )
             : entry == null
             ? const Center(child: CircularProgressIndicator())
@@ -261,8 +262,8 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
                           const SizedBox(height: 18),
                           Text(
                             comments == null || comments.isEmpty
-                                ? 'Comment'
-                                : 'Comment (${bnDigits(comments.length)})',
+                                ? 'entry.comments'.tr()
+                                : 'entry.commentsCount'.tr(namedArgs: {'n': bnDigits(comments.length)}),
                             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 8),
@@ -271,8 +272,8 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
                           else if (comments.isEmpty)
                             Text(
                               manager
-                                  ? 'এখনো কেউ comment করেনি।'
-                                  : 'হিসাবে প্রশ্ন থাকলে নিচে লিখুন। ভুল মনে হলে "আপত্তি হিসেবে পাঠান" দিন, manager জানতে পারবে।',
+                                  ? 'entry.noCommentsManager'.tr()
+                                  : 'entry.noCommentsMember'.tr(),
                               style: TextStyle(fontSize: 14, color: AppColors.muted, height: 1.45),
                             )
                           else
@@ -323,7 +324,8 @@ class _EntryCard extends StatelessWidget {
   final ActivityLine? lastEdit;
   final DateTime today;
 
-  String _name(String? id) => id == me ? '${names[id] ?? ''} (আপনি)' : names[id] ?? 'আগের member';
+  String _name(String? id) =>
+      id == me ? 'entry.you'.tr(namedArgs: {'name': names[id] ?? ''}) : names[id] ?? 'entry.formerMember'.tr();
 
   @override
   Widget build(BuildContext context) {
@@ -339,7 +341,7 @@ class _EntryCard extends StatelessWidget {
       EntryRecord(meal: final m?) => (
         _name(m.userId),
         bnFullDate(m.date),
-        '${bnNumber(rowTotal(m.row), maxDecimals: 1)} মিল',
+        countLabel('common.meals', rowTotal(m.row)),
       ),
       _ => ('', '', ''),
     };
@@ -379,7 +381,9 @@ class _EntryCard extends StatelessWidget {
               decoration: BoxDecoration(color: AppColors.ground, borderRadius: BorderRadius.circular(10)),
               child: Text(
                 [
-                  edit.hasDiff ? 'Edit হয়েছে: ${edit.old ?? '—'} → ${edit.now ?? '—'}' : 'Edit হয়েছে',
+                  edit.hasDiff
+                      ? 'entry.editedDiff'.tr(namedArgs: {'old': edit.old ?? '—', 'now': edit.now ?? '—'})
+                      : 'entry.edited'.tr(),
                   '${edit.who}, ${activityTime(edit.at, today)}',
                 ].join(' · '),
                 style: TextStyle(fontSize: 12, color: AppColors.muted),
@@ -399,7 +403,7 @@ class _EntryCard extends StatelessWidget {
         if (b.paidBySelf) ...[
           const SizedBox(height: 8),
           Text(
-            '${firstName(names[b.shopperId] ?? '')} নিজের টাকায় বাজার করেছে, তাই এই টাকা তার Meal deposit-এ জমা হয়েছে।',
+            'entry.paidBySelf'.tr(namedArgs: {'name': firstName(names[b.shopperId] ?? '')}),
             style: TextStyle(fontSize: 13, color: AppColors.primary),
           ),
         ],
@@ -484,7 +488,7 @@ class _EntryCard extends StatelessWidget {
                       style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                     ),
                     Text(
-                      const ['সকাল', 'দুপুর', 'রাত', 'গেস্ট'][i],
+                      'entry.mealTime.$i'.tr(),
                       style: TextStyle(fontSize: 12, color: AppColors.muted),
                     ),
                   ],
@@ -521,7 +525,7 @@ class CommentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = comment;
-    final name = c.authorName ?? 'আগের member';
+    final name = c.authorName ?? 'entry.formerMember'.tr();
     final open = c.isOpenObjection;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -542,7 +546,7 @@ class CommentCard extends StatelessWidget {
                   Expanded(
                     child: Text.rich(
                       TextSpan(
-                        text: mine ? '$name (আপনি)' : name,
+                        text: mine ? 'entry.you'.tr(namedArgs: {'name': name}) : name,
                         children: [
                           if (authorIsManager)
                             TextSpan(
@@ -556,7 +560,7 @@ class CommentCard extends StatelessWidget {
                   ),
                   if (c.isObjection)
                     _Tag(
-                      open ? 'আপত্তি' : 'সমাধান হয়েছে',
+                      open ? 'entry.objection'.tr() : 'entry.resolved'.tr(),
                       fg: open ? AppColors.due : AppColors.ok,
                       bg: open ? AppColors.dueSoft : AppColors.primarySoft,
                     ),
@@ -572,7 +576,7 @@ class CommentCard extends StatelessWidget {
                       [
                         noticeWhen(c.createdAt, today),
                         if (c.isObjection && !open && resolvedByName != null)
-                          'সমাধান করেছে ${firstName(resolvedByName!)}',
+                          'entry.resolvedBy'.tr(namedArgs: {'name': firstName(resolvedByName!)}),
                       ].join(' · '),
                       style: TextStyle(fontSize: 12, color: AppColors.muted),
                     ),
@@ -585,11 +589,11 @@ class CommentCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                       ),
                       onPressed: () => onResolve!(open),
-                      child: Text(open ? 'সমাধান হয়েছে' : 'আবার খুলুন'),
+                      child: Text(open ? 'entry.markResolved'.tr() : 'entry.reopen'.tr()),
                     ),
                   if (onDelete != null)
                     IconButton(
-                      tooltip: 'মুছুন',
+                      tooltip: 'entry.delete.confirm'.tr(),
                       visualDensity: VisualDensity.compact,
                       onPressed: onDelete,
                       icon: Icon(Icons.delete_outline, size: 20, color: AppColors.muted),
@@ -659,7 +663,7 @@ class _Composer extends StatelessWidget {
                     ),
                     Expanded(
                       child: Text(
-                        'আপত্তি হিসেবে পাঠান (Manager notification পাবে)',
+                        'entry.sendAsObjection'.tr(),
                         style: TextStyle(fontSize: 14, color: AppColors.ink),
                       ),
                     ),
@@ -677,7 +681,7 @@ class _Composer extends StatelessWidget {
                   maxLength: 2000,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
-                    hintText: objection ? 'কী ভুল মনে হচ্ছে লিখুন…' : 'Comment লিখুন…',
+                    hintText: objection ? 'entry.objectionHint'.tr() : 'entry.commentHint'.tr(),
                     counterText: '',
                     isDense: true,
                   ),
@@ -685,7 +689,7 @@ class _Composer extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               IconButton.filled(
-                tooltip: 'পাঠান',
+                tooltip: 'entry.send'.tr(),
                 style: IconButton.styleFrom(backgroundColor: objection ? AppColors.due : AppColors.primary),
                 onPressed: sending ? null : onSend,
                 icon: sending

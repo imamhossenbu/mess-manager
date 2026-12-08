@@ -749,6 +749,7 @@ void main() {
   });
 
   group('chat', () {
+    tearDown(() => useLanguage(AppLanguage.bn));
     final names = {'u1': 'সাকিব রহমান', 'u2': 'সাকিব', 'u3': 'তানভীর'};
 
     test('mentions match full names, longest first', () {
@@ -757,6 +758,42 @@ void main() {
       expect(r.all, isFalse);
       expect(findMentions('@সবাই আজ মিটিং', names).all, isTrue);
       expect(findMentions('email@test.com', names).users, isEmpty);
+    });
+
+    test('mention-all is read in both languages whatever the app language', () async {
+      for (final lang in AppLanguage.values) {
+        await useLanguage(lang);
+        expect(findMentions('@সবাই আজ মিটিং', names).all, isTrue);
+        expect(findMentions('@all dinner at 9', names).all, isTrue);
+        expect(findMentions('no mention here', names).all, isFalse);
+        expect(splitMessageText('@all hi @সবাই', const []).map((p) => p.kind).toList(), ['mention', 'plain', 'mention']);
+      }
+      await useLanguage(AppLanguage.en);
+      expect(mentionAllWord, 'all');
+      await useLanguage(AppLanguage.bn);
+      expect(mentionAllWord, 'সবাই');
+    });
+
+    test('list items: day labels in English', () async {
+      await useLanguage(AppLanguage.en);
+      ChatMsg msg(String id, DateTime at) => ChatMsg(
+        id: id,
+        senderId: 'x',
+        type: 'text',
+        body: id,
+        mediaPath: null,
+        replyTo: null,
+        mentionAll: false,
+        deleted: false,
+        at: at,
+      );
+      final items = chatListItems(
+        [msg('a', DateTime(2026, 12, 6, 10)), msg('b', DateTime(2026, 12, 7, 9))],
+        'me',
+        null,
+        DateTime(2026, 12, 7, 12),
+      );
+      expect(items.whereType<ChatDayItem>().map((d) => d.label).toList(), ['Today', 'Yesterday']);
     });
 
     test('mention query only after @ at a word start', () {

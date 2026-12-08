@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -11,7 +12,13 @@ import '../session/session_controller.dart';
 
 const chatPageSize = 50;
 const chatReactions = ['👍', '❤️', '😂', '😮', '🙏'];
-const mentionAllWord = 'সবাই';
+
+/// Every word that means "tell everyone" when typed after @. Members may use either
+/// app language, so the parser accepts all of them. This is data matching, not UI text.
+const mentionAllWords = {'সবাই', 'all'};
+
+/// The word shown in the composer's suggestion, in the current language.
+String get mentionAllWord => 'chat.mentionAllWord'.tr();
 
 class ChatMsg {
   ChatMsg({
@@ -103,7 +110,7 @@ Tick tickFor(ChatMsg m, String me, Iterable<String> others, Map<String, ReadMark
       rest = rest.replaceAll(tag, ' ');
     }
   }
-  return (users: users, all: rest.contains('@$mentionAllWord'));
+  return (users: users, all: mentionAllWords.any((w) => rest.contains('@$w')));
 }
 
 /// The "@part" being typed right before the cursor, or null.
@@ -122,8 +129,8 @@ String? mentionQuery(String text, int cursor) {
 String chatDayLabel(DateTime d, DateTime today) {
   final day = DateTime(d.year, d.month, d.day);
   final diff = DateTime(today.year, today.month, today.day).difference(day).inDays;
-  if (diff == 0) return 'আজ';
-  if (diff == 1) return 'গতকাল';
+  if (diff == 0) return 'common.today'.tr();
+  if (diff == 1) return 'chat.yesterday'.tr();
   return day.year == today.year ? bnDayMonth(day) : '${bnDayMonth(day)} ${bnDigits(day.year)}';
 }
 
@@ -164,16 +171,24 @@ class ChatController extends ChangeNotifier {
 
   String get me => db.auth.currentUser!.id;
 
+  /// A member's name for display: the saved name, or a note when there is none
+  /// (resolved here, not at load, so it follows a language switch).
+  String displayName(String id) {
+    final n = names[id];
+    if (n == null) return 'chat.formerMember'.tr();
+    return n.isEmpty ? 'chat.noName'.tr() : n;
+  }
+
   Map<String, String> get activeNames => {
     for (final u in activeMembers)
-      if (u != me && names[u] != null) u: names[u]!,
+      if (u != me && (names[u] ?? '').isNotEmpty) u: names[u]!,
   };
 
   List<String> get typingNames {
     final now = DateTime.now();
     return [
       for (final e in _typing.entries)
-        if (now.difference(e.value).inSeconds < 5 && e.key != me) names[e.key] ?? '',
+        if (now.difference(e.value).inSeconds < 5 && e.key != me) displayName(e.key),
     ].where((n) => n.isNotEmpty).toList();
   }
 
@@ -213,7 +228,7 @@ class ChatController extends ChangeNotifier {
       for (final m in (r[1] as List).cast<Map<String, dynamic>>()) {
         final u = m['user_id'] as String;
         final n = ((m['profiles'] as Map?)?['full_name'] as String?)?.trim();
-        names[u] = n == null || n.isEmpty ? 'নাম নেই' : n;
+        names[u] = n ?? '';
         if (m['left_at'] == null) activeMembers.add(u);
       }
       marks.clear();

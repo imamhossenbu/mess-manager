@@ -383,5 +383,190 @@
     "viewSummary": "View the whole mess's month summary",
     "noteManager": "Your balance comes from this month's meals, bazar, deposits and shared expenses. Any change shows up here right away.",
     "noteMember": "Give the money to the manager. When the manager adds a deposit it shows up here right away. If anything looks wrong, tell the manager."
+  },
+  "chat": {
+    "mentionAllWord": "all",
+    "yesterday": "Yesterday",
+    "noName": "No name",
+    "formerMember": "Former member",
+    "you": "You",
+    "photo": "Photo",
+    "voiceMessage": "Voice message",
+    "reactions": {
+      "all": "All {n}",
+      "none": "No reactions",
+      "tapToRemove": "Tap to remove"
+    },
+    "info": {
+      "seen": "Seen",
+      "noneSeen": "No one has seen it yet",
+      "delivered": "Delivered",
+      "waiting": "Not delivered to {n} yet"
+    },
+    "voiceMessageLower": "voice message",
+    "retry": {
+      "title": "Message not sent",
+      "message": "Send it again? Tap \"Delete\" to drop the message.",
+      "confirm": "Send again",
+      "discard": "Delete"
+    },
+    "copied": "Message copied",
+    "delete": {
+      "title": "Delete message?",
+      "mine": "It will be deleted for everyone. They will see \"This message was deleted\".",
+      "asManager": "You are deleting as manager. It will be deleted for everyone.",
+      "confirm": "Delete for everyone",
+      "tooltip": "Delete"
+    },
+    "notFound": "Could not find that message",
+    "off": "Chat is off right now",
+    "loadFailed": "Chat did not load",
+    "empty": "No one has written anything yet.\nBe the first to send a message! 👋",
+    "typing": "{names} typing…",
+    "onlyYou": "Only you",
+    "youAnd": "You, {names}",
+    "unread": {
+      "one": "{} unread message",
+      "other": "{} unread messages"
+    },
+    "close": "Close",
+    "search": {
+      "tooltip": "Search messages",
+      "hint": "Search…",
+      "notFound": "Not found",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "edited": "Edited ",
+    "seenByAll": "Seen by everyone",
+    "deletedByYou": "You deleted this message",
+    "deleted": "This message was deleted",
+    "deletedQuote": "Deleted message",
+    "pause": "Pause",
+    "playVoice": "Play voice message",
+    "composer": {
+      "micPermission": "Allow microphone access to send voice messages",
+      "holdToRecord": "Hold the mic to record",
+      "holdToRecordRelease": "Hold the mic to record, release to send",
+      "allShort": "All",
+      "notifyAll": "@{word} · Notify everyone",
+      "editing": "Editing message",
+      "cancelEdit": "Cancel edit",
+      "cancelReply": "Cancel reply",
+      "sendPhoto": "Send photo",
+      "slideToCancel": "Slide left to cancel",
+      "save": "Save",
+      "send": "Send",
+      "sendVoice": "Send voice",
+      "micTooltip": "Voice message (hold)"
+    }
+  },
+  "support": {
+    "category": {
+      "accounts": {
+        "label": "About accounts",
+        "hint": "Meals, bazar, deposits or the month's account do not add up"
+      },
+      "app": {
+        "label": "App problem",
+        "hint": "Something does not work or crashes"
+      },
+      "account": {
+        "label": "Account",
+        "hint": "Login, password, email, changing mess"
+      },
+      "suggestion": {
+        "label": "Suggestion",
+        "hint": "Want something new or something better"
+      }
+    },
+    "status": {
+      "answered": "Answered",
+      "closed": "Closed",
+      "waiting": "Waiting for reply"
+    },
+    "title": "Help & Support",
+    "newQuestion": "New question",
+    "empty": {
+      "title": "No questions yet",
+      "body": "Account not adding up, an app problem or a suggestion? Write to us and the app team will reply. You will get a notification when we do."
+    },
+    "new": {
+      "required": "Please write both the subject and the details.",
+      "sent": "Sent. You will get a notification when we reply.",
+      "about": "What is it about",
+      "subject": "Subject",
+      "subjectHint": "e.g. November deposit looks too low",
+      "details": "Details",
+      "detailsHint": "What happened, since when, on which screen: the clearer you write, the faster it gets fixed.",
+      "privacy": "Your name, email, mess, app version and phone model go to the team to help find the problem."
+    },
+    "send": "Send",
+    "close": {
+      "title": "Close ticket?",
+      "message": "Close it once the problem is solved. You can ask a new question later if needed.",
+      "confirm": "Close",
+      "done": "Ticket closed",
+      "menu": "Solved, close it"
+    },
+    "teamSupport": "Support team",
+    "teamAdmin": "Admin team",
+    "adminSub": "The Mess Manager app team",
+    "replyHint": "Write a reply",
+    "messageHint": "Write a message",
+    "closedBar": "Ticket closed. Ask a new question if you need more help.",
+    "adminEmpty": "Any problem, question or suggestion about running your mess? Write directly to the app team. You will get a notification when we reply.",
+    "loadFailed": "Could not load messages. Check your internet and try again.",
+    "noMessages": "No messages yet",
+    "seen": "Seen"
+  },
+  "entry": {
+    "title": {
+      "meal": "Meal details",
+      "bazar": "Bazar details",
+      "deposit": "Deposit details",
+      "shared": "Shared expense details"
+    },
+    "objectionSent": "Objection sent, the manager will see it",
+    "delete": {
+      "objection": "Delete objection?",
+      "comment": "Delete comment?",
+      "confirm": "Delete"
+    },
+    "markedResolved": "Marked as resolved",
+    "reopened": "Objection reopened",
+    "fromBazar": "This deposit came from a bazar. Edit that bazar to change it.",
+    "writeMeal": "Add meals",
+    "report": {
+      "bazar": "{who} bazar, {date}, {amount}",
+      "deposit": "{who} {ledger} deposit, {date}, {amount}",
+      "shared": "Shared expense: {title}, {date}, {amount}",
+      "meal": "{who} meals, {date}: {n}"
+    },
+    "gone": "This entry has been deleted.",
+    "comments": "Comments",
+    "commentsCount": "Comments ({n})",
+    "noCommentsManager": "No one has commented yet.",
+    "noCommentsMember": "Got a question about the account? Write below. If something looks wrong, choose \"Send as objection\" and the manager will know.",
+    "you": "{name} (You)",
+    "formerMember": "Former member",
+    "editedDiff": "Edited: {old} → {now}",
+    "edited": "Edited",
+    "paidBySelf": "{name} paid for the bazar from their own pocket, so this amount was added to their Meal deposit.",
+    "mealTime": {
+      "0": "Morning",
+      "1": "Noon",
+      "2": "Night",
+      "3": "Guest"
+    },
+    "objection": "Objection",
+    "resolved": "Resolved",
+    "resolvedBy": "Resolved by {name}",
+    "markResolved": "Mark resolved",
+    "reopen": "Reopen",
+    "sendAsObjection": "Send as objection (the manager gets a notification)",
+    "objectionHint": "Write what looks wrong…",
+    "commentHint": "Write a comment…",
+    "send": "Send"
   }
 }

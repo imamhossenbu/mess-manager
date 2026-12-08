@@ -1,15 +1,14 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Ticket categories: (database value, label, hint).
-const ticketCategories = [
-  ('accounts', 'হিসাব নিয়ে', 'মিল, বাজার, জমা বা মাসের হিসাব মিলছে না'),
-  ('app', 'App-এ সমস্যা', 'কিছু কাজ করছে না, crash করছে'),
-  ('account', 'Account', 'Login, password, email, mess বদল'),
-  ('suggestion', 'পরামর্শ', 'নতুন কিছু চান বা কিছু ভালো করা যায়'),
+List<(String, String, String)> get ticketCategories => [
+  for (final k in const ['accounts', 'app', 'account', 'suggestion'])
+    (k, 'support.category.$k.label'.tr(), 'support.category.$k.hint'.tr()),
 ];
 
 String ticketCategoryLabel(String c) =>
@@ -17,9 +16,9 @@ String ticketCategoryLabel(String c) =>
 
 /// (label, is it waiting on the user?) for a ticket status.
 (String, bool) ticketStatusLook(String status) => switch (status) {
-  'answered' => ('উত্তর এসেছে', true),
-  'closed' => ('বন্ধ', false),
-  _ => ('উত্তরের অপেক্ষায়', false),
+  'answered' => ('support.status.answered'.tr(), true),
+  'closed' => ('support.status.closed'.tr(), false),
+  _ => ('support.status.waiting'.tr(), false),
 };
 
 class SupportTicket {

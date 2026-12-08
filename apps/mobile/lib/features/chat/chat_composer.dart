@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -187,7 +188,7 @@ class _ChatComposerState extends State<ChatComposer> {
   Future<void> _startRec() async {
     try {
       if (!await _rec.hasPermission()) {
-        if (mounted) showSnack(context, 'Voice পাঠাতে microphone-এর অনুমতি দিন', kind: ToastKind.error);
+        if (mounted) showSnack(context, 'chat.composer.micPermission'.tr(), kind: ToastKind.error);
         return;
       }
       final dir = await getTemporaryDirectory();
@@ -230,7 +231,7 @@ class _ChatComposerState extends State<ChatComposer> {
       final file = File(path);
       if (secs < 1) {
         await file.delete().catchError((_) => file);
-        if (mounted) showSnack(context, 'রেকর্ড করতে mic চেপে ধরে রাখুন');
+        if (mounted) showSnack(context, 'chat.composer.holdToRecord'.tr());
         return;
       }
       final bytes = await file.readAsBytes();
@@ -252,7 +253,7 @@ class _ChatComposerState extends State<ChatComposer> {
         : [
             for (final e in c.activeNames.entries)
               if (e.value.toLowerCase().contains(q.toLowerCase())) (e.key, e.value),
-            if (mentionAllWord.contains(q)) ('', mentionAllWord),
+            if (mentionAllWord.toLowerCase().contains(q.toLowerCase())) ('', mentionAllWord),
           ];
     final hasText = widget.text.text.trim().isNotEmpty;
     final reply = widget.replyTo;
@@ -317,7 +318,7 @@ class _ChatComposerState extends State<ChatComposer> {
                     radius: 16,
                     backgroundColor: id.isEmpty ? AppColors.lineSoft : nameColor(id).withValues(alpha: 0.15),
                     child: Text(
-                      id.isEmpty ? 'সব' : initialOf(name),
+                      id.isEmpty ? 'chat.composer.allShort'.tr() : initialOf(name),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -326,7 +327,7 @@ class _ChatComposerState extends State<ChatComposer> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Text(id.isEmpty ? '@$mentionAllWord · সবাইকে জানান' : name, style: const TextStyle(fontSize: 15)),
+                  Text(id.isEmpty ? 'chat.composer.notifyAll'.tr(namedArgs: {'word': mentionAllWord}) : name, style: const TextStyle(fontSize: 15)),
                 ],
               ),
             ),
@@ -359,7 +360,7 @@ class _ChatComposerState extends State<ChatComposer> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Message edit করছেন',
+                          'chat.composer.editing'.tr(),
                           style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary),
                         ),
                         Text(
@@ -374,7 +375,7 @@ class _ChatComposerState extends State<ChatComposer> {
             ),
           ),
           IconButton(
-            tooltip: editing != null ? 'Edit বাতিল' : 'Reply বাতিল',
+            tooltip: editing != null ? 'chat.composer.cancelEdit'.tr() : 'chat.composer.cancelReply'.tr(),
             icon: Icon(Icons.close_rounded, size: 20, color: AppColors.muted),
             onPressed: () {
               if (editing != null) {
@@ -422,7 +423,7 @@ class _ChatComposerState extends State<ChatComposer> {
       ),
       if (!editing) ...[
         IconButton(
-          tooltip: 'ছবি পাঠান',
+          tooltip: 'chat.composer.sendPhoto'.tr(),
           icon: Transform.rotate(angle: -0.6, child: Icon(Icons.attach_file_rounded, color: AppColors.muted)),
           onPressed: _attach,
         ),
@@ -451,7 +452,7 @@ class _ChatComposerState extends State<ChatComposer> {
             TextButton(
               onPressed: () => _stopRec(send: false),
               child: Text(
-                'বাতিল',
+                'common.cancel'.tr(),
                 style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600),
               ),
             )
@@ -463,7 +464,7 @@ class _ChatComposerState extends State<ChatComposer> {
                 child: Row(
                   children: [
                     Icon(Icons.chevron_left_rounded, color: AppColors.muted),
-                    Text('বাতিল করতে বামে সরান', style: TextStyle(color: AppColors.muted)),
+                    Text('chat.composer.slideToCancel'.tr(), style: TextStyle(color: AppColors.muted)),
                   ],
                 ),
               ),
@@ -478,12 +479,12 @@ class _ChatComposerState extends State<ChatComposer> {
     if (hasText || editing) {
       return _RoundButton(
         icon: editing ? Icons.check_rounded : Icons.send_rounded,
-        tooltip: editing ? 'সেভ করুন' : 'পাঠান',
+        tooltip: editing ? 'chat.composer.save'.tr() : 'chat.composer.send'.tr(),
         onTap: _send,
       );
     }
     if (_state == _Rec.locked) {
-      return _RoundButton(icon: Icons.send_rounded, tooltip: 'Voice পাঠান', onTap: () => _stopRec(send: true));
+      return _RoundButton(icon: Icons.send_rounded, tooltip: 'chat.composer.sendVoice'.tr(), onTap: () => _stopRec(send: true));
     }
     final holding = _state == _Rec.holding;
     return Stack(
@@ -510,7 +511,7 @@ class _ChatComposerState extends State<ChatComposer> {
             ),
           ),
         GestureDetector(
-          onTap: () => showSnack(context, 'রেকর্ড করতে mic চেপে ধরে রাখুন, ছেড়ে দিলে চলে যাবে'),
+          onTap: () => showSnack(context, 'chat.composer.holdToRecordRelease'.tr()),
           onLongPressStart: (_) => _startRec(),
           onLongPressMoveUpdate: (d) {
             if (_state != _Rec.holding) return;
@@ -531,7 +532,7 @@ class _ChatComposerState extends State<ChatComposer> {
           child: AnimatedScale(
             scale: holding ? 1.35 : 1,
             duration: const Duration(milliseconds: 150),
-            child: const _RoundButton(icon: Icons.mic_rounded, tooltip: 'Voice message (চেপে ধরে রাখুন)'),
+            child: _RoundButton(icon: Icons.mic_rounded, tooltip: 'chat.composer.micTooltip'.tr()),
           ),
         ),
       ],

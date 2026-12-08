@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,9 +17,13 @@ import 'chat_composer.dart';
 import 'chat_data.dart';
 import 'chat_sheets.dart';
 
+/// The word "mess" as people write it in a mess name; dropped when making initials.
+/// Data matching against typed names, not UI text.
+const _messNameWords = {'মেস', 'Mess'};
+
 /// Mess initials for the header avatar: "সবুজ ছায়া মেস" -> "সছ".
 String messInitials(String name) {
-  final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty && w != 'মেস' && w != 'Mess').toList();
+  final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty && !_messNameWords.contains(w)).toList();
   if (words.isEmpty) return initialOf(name);
   return words.take(2).map((w) => String.fromCharCode(w.runes.first)).join();
 }
@@ -214,10 +219,10 @@ class _ChatTabState extends ConsumerState<ChatTab> {
   Future<void> _retry(ChatMsg m) async {
     final again = await showConfirmDialog(
       context,
-      title: 'Message যায়নি',
-      message: 'আবার পাঠাবেন? "মুছে দিন" চাপলে message-টা বাদ যাবে।',
-      confirmLabel: 'আবার পাঠান',
-      cancelLabel: 'মুছে দিন',
+      title: 'chat.retry.title'.tr(),
+      message: 'chat.retry.message'.tr(),
+      confirmLabel: 'chat.retry.confirm'.tr(),
+      cancelLabel: 'chat.retry.discard'.tr(),
     );
     if (again) {
       c.retry(m);
@@ -251,7 +256,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
   Future<void> _copy(ChatMsg m) async {
     _clearSelection();
     await Clipboard.setData(ClipboardData(text: m.body ?? ''));
-    if (mounted) showSnack(context, 'Message copy হয়েছে');
+    if (mounted) showSnack(context, 'chat.copied'.tr());
   }
 
   Future<void> _delete(ChatMsg m) async {
@@ -259,11 +264,9 @@ class _ChatTabState extends ConsumerState<ChatTab> {
     final mine = m.senderId == c.me;
     final ok = await showConfirmDialog(
       context,
-      title: 'Message মুছবেন?',
-      message: mine
-          ? 'সবার কাছ থেকে মুছে যাবে। সেখানে লেখা থাকবে "এই message মুছে ফেলা হয়েছে"।'
-          : 'Manager হিসেবে মুছছেন। সবার কাছ থেকে মুছে যাবে।',
-      confirmLabel: 'সবার জন্য মুছুন',
+      title: 'chat.delete.title'.tr(),
+      message: mine ? 'chat.delete.mine'.tr() : 'chat.delete.asManager'.tr(),
+      confirmLabel: 'chat.delete.confirm'.tr(),
       danger: true,
     );
     if (!ok) return;
@@ -279,7 +282,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
     final who = firstName(c.names[m.senderId] ?? '');
     final b = m.body;
     final preview = b == null
-        ? (m.type == 'voice' ? 'voice message' : 'ছবি')
+        ? (m.type == 'voice' ? 'chat.voiceMessageLower'.tr() : 'chat.photo'.tr())
         : '"${b.length > 40 ? '${b.substring(0, 40)}…' : b}"';
     await showReportSheet(
       context,
@@ -317,7 +320,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
       );
       await Future<void>.delayed(const Duration(milliseconds: 16));
     }
-    if (mounted) showSnack(context, 'Message-টা খুঁজে পাওয়া যায়নি');
+    if (mounted) showSnack(context, 'chat.notFound'.tr());
   }
 
   void _flash(String id) {
@@ -365,7 +368,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
             Expanded(
               child: !enabled
                   ? Center(
-                      child: Text('Chat এখন বন্ধ আছে', style: TextStyle(color: AppColors.muted)),
+                      child: Text('chat.off'.tr(), style: TextStyle(color: AppColors.muted)),
                     )
                   : ctl.loading
                   ? const Center(child: CircularProgressIndicator())
@@ -374,9 +377,9 @@ class _ChatTabState extends ConsumerState<ChatTab> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('Chat load হয়নি', style: TextStyle(color: AppColors.muted)),
+                          Text('chat.loadFailed'.tr(), style: TextStyle(color: AppColors.muted)),
                           const SizedBox(height: 8),
-                          OutlinedButton(onPressed: ctl.reload, child: const Text('আবার চেষ্টা করুন')),
+                          OutlinedButton(onPressed: ctl.reload, child: Text('gate.retry'.tr())),
                         ],
                       ),
                     )
@@ -441,7 +444,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
     child: Padding(
       padding: EdgeInsets.all(32),
       child: Text(
-        'এখনো কেউ কিছু লেখেনি।\nপ্রথম message আপনিই দিন! 👋',
+        'chat.empty'.tr(),
         textAlign: TextAlign.center,
         style: TextStyle(color: AppColors.muted, height: 1.5),
       ),
@@ -451,7 +454,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
   Widget _header(SessionController s, ChatController ctl) {
     final m = s.membership!;
     final typing = ctl.typingNames;
-    final others = ctl.activeMembers.where((u) => u != ctl.me).map((u) => firstName(ctl.names[u] ?? '')).toList();
+    final others = ctl.activeMembers.where((u) => u != ctl.me).map((u) => firstName(ctl.displayName(u))).toList();
     return Container(
       color: AppColors.hero,
       padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
@@ -476,8 +479,8 @@ class _ChatTabState extends ConsumerState<ChatTab> {
                 ),
                 Text(
                   typing.isNotEmpty
-                      ? '${typing.map(firstName).join(', ')} লিখছে…'
-                      : (others.isEmpty ? 'শুধু আপনি' : 'আপনি, ${others.join(', ')}'),
+                      ? 'chat.typing'.tr(namedArgs: {'names': typing.map(firstName).join(', ')})
+                      : (others.isEmpty ? 'chat.onlyYou'.tr() : 'chat.youAnd'.tr(namedArgs: {'names': others.join(', ')})),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: typing.isNotEmpty ? AppColors.mint : const Color(0xD9FFFFFF), fontSize: 12.5),
@@ -486,7 +489,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
             ),
           ),
           IconButton(
-            tooltip: 'Message খুঁজুন',
+            tooltip: 'chat.search.tooltip'.tr(),
             icon: const Icon(Icons.search_rounded, color: Colors.white),
             onPressed: () => setState(() {
               _searching = true;
@@ -509,7 +512,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
         data: const IconThemeData(color: Colors.white),
         child: Row(
           children: [
-            IconButton(tooltip: 'বন্ধ', icon: const Icon(Icons.close_rounded), onPressed: _clearSelection),
+            IconButton(tooltip: 'chat.close'.tr(), icon: const Icon(Icons.close_rounded), onPressed: _clearSelection),
             const Spacer(),
             if (!m.deleted)
               IconButton(tooltip: 'Reply', icon: const Icon(Icons.reply_rounded), onPressed: () => _reply(m)),
@@ -527,7 +530,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
                 },
               ),
             if (canDelete)
-              IconButton(tooltip: 'মুছুন', icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _delete(m)),
+              IconButton(tooltip: 'chat.delete.tooltip'.tr(), icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _delete(m)),
             if (!mine && !m.deleted)
               IconButton(tooltip: 'Report', icon: const Icon(Icons.flag_outlined), onPressed: () => _report(m)),
           ],
@@ -544,7 +547,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'বন্ধ',
+            tooltip: 'chat.close'.tr(),
             icon: const Icon(Icons.arrow_back_rounded),
             onPressed: () => setState(() => _searching = false),
           ),
@@ -555,8 +558,8 @@ class _ChatTabState extends ConsumerState<ChatTab> {
               textInputAction: TextInputAction.search,
               onChanged: (_) => setState(() => _hit = 0),
               onSubmitted: (_) => _goHit(0),
-              decoration: const InputDecoration(
-                hintText: 'খুঁজুন…',
+              decoration: InputDecoration(
+                hintText: 'chat.search.hint'.tr(),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -567,16 +570,16 @@ class _ChatTabState extends ConsumerState<ChatTab> {
           ),
           if (_search.text.trim().isNotEmpty)
             Text(
-              hits.isEmpty ? 'পাওয়া যায়নি' : '${bnDigits(_hit + 1)}/${bnDigits(hits.length)}',
+              hits.isEmpty ? 'chat.search.notFound'.tr() : '${bnDigits(_hit + 1)}/${bnDigits(hits.length)}',
               style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
           IconButton(
-            tooltip: 'আগেরটা',
+            tooltip: 'chat.search.previous'.tr(),
             icon: const Icon(Icons.keyboard_arrow_up_rounded),
             onPressed: hits.isEmpty ? null : () => _goHit(_hit + 1),
           ),
           IconButton(
-            tooltip: 'পরেরটা',
+            tooltip: 'chat.search.next'.tr(),
             icon: const Icon(Icons.keyboard_arrow_down_rounded),
             onPressed: hits.isEmpty || _hit == 0 ? null : () => _goHit(_hit - 1),
           ),
@@ -704,7 +707,7 @@ class _UnreadLine extends StatelessWidget {
     color: const Color(0x99FFFFFF),
     alignment: Alignment.center,
     child: Text(
-      '${bnDigits(n)}টি না পড়া message',
+      countLabel('chat.unread', n),
       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary),
     ),
   );

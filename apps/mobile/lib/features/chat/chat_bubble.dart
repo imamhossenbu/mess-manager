@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -42,9 +43,9 @@ final _urlRe = RegExp(r'https?://[^\s]+', caseSensitive: false);
 /// One piece of message text: plain, a mention, or a link.
 typedef TextPart = ({String text, String kind}); // kind: plain | mention | link
 
-/// Splits text into plain runs, "@name"/"@সবাই" mentions and http(s) links.
+/// Splits text into plain runs, "@name"/"@all" mentions and http(s) links.
 List<TextPart> splitMessageText(String text, Iterable<String> names) {
-  final tags = [...names.where((n) => n.trim().isNotEmpty), mentionAllWord]
+  final tags = [...names.where((n) => n.trim().isNotEmpty), ...mentionAllWords]
     ..sort((a, b) => b.length.compareTo(a.length));
   final mentionRe = tags.map((n) => RegExp.escape('@$n')).join('|');
   final re = RegExp('(${_urlRe.pattern})|($mentionRe)', caseSensitive: false);
@@ -258,7 +259,7 @@ class _Meta extends StatelessWidget {
       children: [
         if (msg.editedAt != null && !msg.deleted)
           Text(
-            'সম্পাদিত ',
+            'chat.edited'.tr(),
             style: TextStyle(fontSize: 11, color: c, fontStyle: FontStyle.italic),
           ),
         Text(chatClock(msg.at), style: TextStyle(fontSize: 11, color: c)),
@@ -285,7 +286,7 @@ class TickIcon extends StatelessWidget {
         Icons.done_all_rounded,
         size: 16,
         color: light ? const Color(0xFF8FD0FF) : seenBlue,
-        semanticLabel: 'সবাই দেখেছে',
+        semanticLabel: 'chat.seenByAll'.tr(),
       ),
     };
   }
@@ -352,7 +353,7 @@ class ChatBubble extends StatelessWidget {
             const SizedBox(width: 6),
             Flexible(
               child: Text(
-                mine ? 'আপনি এই message মুছে ফেলেছেন' : 'এই message মুছে ফেলা হয়েছে',
+                mine ? 'chat.deletedByYou'.tr() : 'chat.deleted'.tr(),
                 style: TextStyle(fontSize: 14.5, fontStyle: FontStyle.italic, color: AppColors.muted),
               ),
             ),
@@ -420,7 +421,7 @@ class ChatBubble extends StatelessWidget {
                 Padding(
                   padding: EdgeInsets.fromLTRB(isImage ? 6 : 0, isImage ? 3 : 0, 0, 1),
                   child: Text(
-                    c.names[msg.senderId] ?? 'সাবেক সদস্য',
+                    c.displayName(msg.senderId ?? ''),
                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: nameColor(msg.senderId!)),
                   ),
                 ),
@@ -533,12 +534,12 @@ class QuotePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final who = msg.senderId == controller.me ? 'আপনি' : (controller.names[msg.senderId] ?? 'সাবেক সদস্য');
+    final who = msg.senderId == controller.me ? 'chat.you'.tr() : controller.displayName(msg.senderId ?? '');
     final (IconData? icon, String text) = msg.deleted
-        ? (Icons.block_rounded, 'মুছে ফেলা message')
+        ? (Icons.block_rounded, 'chat.deletedQuote'.tr())
         : switch (msg.type) {
-            'image' => (Icons.photo_camera_rounded, msg.body ?? 'ছবি'),
-            'voice' => (Icons.mic_rounded, 'Voice message (${voiceLength(msg.duration ?? 0)})'),
+            'image' => (Icons.photo_camera_rounded, msg.body ?? 'chat.photo'.tr()),
+            'voice' => (Icons.mic_rounded, '${'chat.voiceMessage'.tr()} (${voiceLength(msg.duration ?? 0)})'),
             _ => (null, msg.body ?? ''),
           };
     return Column(
@@ -663,7 +664,7 @@ class _VoiceNoteState extends State<VoiceNote> {
                 ? const Padding(padding: EdgeInsets.all(10), child: CircularProgressIndicator(strokeWidth: 2.2))
                 : IconButton(
                     padding: EdgeInsets.zero,
-                    tooltip: _playing ? 'থামান' : 'Voice message চালান',
+                    tooltip: _playing ? 'chat.pause'.tr() : 'chat.playVoice'.tr(),
                     onPressed: widget.msg.pending ? null : _toggle,
                     icon: Icon(
                       _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
@@ -772,7 +773,7 @@ class ChatImage extends StatelessWidget {
       future: controller.imageUrl(path),
       builder: (context, snap) {
         if (!snap.hasData) return frame(placeholder);
-        final who = msg.senderId == controller.me ? 'আপনি' : firstName(controller.names[msg.senderId] ?? '');
+        final who = msg.senderId == controller.me ? 'chat.you'.tr() : firstName(controller.displayName(msg.senderId ?? ''));
         return GestureDetector(
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute(

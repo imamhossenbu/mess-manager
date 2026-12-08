@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/fmt.dart';
@@ -69,7 +70,7 @@ Future<void> showReactions(BuildContext context, ChatController c, ChatMsg m) {
               Padding(
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
                 child: Text(
-                  'সব ${bnDigits(r.length)}   ${counts.entries.map((e) => '${e.key} ${bnDigits(e.value)}').join('   ')}',
+                  '${'chat.reactions.all'.tr(namedArgs: {'n': bnDigits(r.length)})}   ${counts.entries.map((e) => '${e.key} ${bnDigits(e.value)}').join('   ')}',
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -77,19 +78,19 @@ Future<void> showReactions(BuildContext context, ChatController c, ChatMsg m) {
               if (rows.isEmpty)
                 Padding(
                   padding: EdgeInsets.all(24),
-                  child: Text('কোনো reaction নেই', style: TextStyle(color: AppColors.muted)),
+                  child: Text('chat.reactions.none'.tr(), style: TextStyle(color: AppColors.muted)),
                 ),
               for (final e in rows)
                 ListTile(
                   leading: CircleAvatar(
                     backgroundColor: nameColor(e.key).withValues(alpha: 0.15),
                     child: Text(
-                      initialOf(c.names[e.key] ?? '?'),
+                      initialOf(c.displayName(e.key)),
                       style: TextStyle(color: nameColor(e.key), fontWeight: FontWeight.w700),
                     ),
                   ),
-                  title: Text(e.key == c.me ? 'আপনি' : (c.names[e.key] ?? 'সাবেক সদস্য')),
-                  subtitle: e.key == c.me ? const Text('সরাতে চাপুন') : null,
+                  title: Text(e.key == c.me ? 'chat.you'.tr() : c.displayName(e.key)),
+                  subtitle: e.key == c.me ? Text('chat.reactions.tapToRemove'.tr()) : null,
                   trailing: Text(e.value, style: const TextStyle(fontSize: 24)),
                   onTap: e.key == c.me
                       ? () {
@@ -130,11 +131,11 @@ Future<void> showMessageInfo(BuildContext context, ChatController c, ChatMsg m) 
             radius: 18,
             backgroundColor: nameColor(u).withValues(alpha: 0.15),
             child: Text(
-              initialOf(c.names[u] ?? '?'),
+              initialOf(c.displayName(u)),
               style: TextStyle(color: nameColor(u), fontWeight: FontWeight.w700),
             ),
           ),
-          title: Text(c.names[u] ?? '', style: const TextStyle(fontSize: 15)),
+          title: Text(c.displayName(u), style: const TextStyle(fontSize: 15)),
           trailing: Text(when(t), style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
         );
         Widget head(String text, Tick tick) => Padding(
@@ -163,20 +164,20 @@ Future<void> showMessageInfo(BuildContext context, ChatController c, ChatMsg m) 
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(color: mineBubble, borderRadius: BorderRadius.circular(10)),
                     child: Text(
-                      m.body ?? (m.type == 'image' ? '📷 ছবি' : '🎤 Voice message'),
+                      m.body ?? (m.type == 'image' ? '📷 ${'chat.photo'.tr()}' : '🎤 ${'chat.voiceMessage'.tr()}'),
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ),
-                head('দেখেছে', Tick.seen),
+                head('chat.info.seen'.tr(), Tick.seen),
                 if (r.seen.isEmpty)
                   Padding(
                     padding: EdgeInsets.fromLTRB(18, 4, 18, 4),
-                    child: Text('এখনো কেউ দেখেনি', style: TextStyle(color: AppColors.muted)),
+                    child: Text('chat.info.noneSeen'.tr(), style: TextStyle(color: AppColors.muted)),
                   ),
                 for (final (u, t) in r.seen) person(u, t),
-                head('পৌঁছেছে', Tick.delivered),
+                head('chat.info.delivered'.tr(), Tick.delivered),
                 if (r.delivered.isEmpty)
                   Padding(
                     padding: EdgeInsets.fromLTRB(18, 4, 18, 4),
@@ -187,7 +188,7 @@ Future<void> showMessageInfo(BuildContext context, ChatController c, ChatMsg m) 
                   Padding(
                     padding: const EdgeInsets.fromLTRB(18, 12, 18, 8),
                     child: Text(
-                      '${bnDigits(waiting)} জনের কাছে এখনো পৌঁছায়নি',
+                      'chat.info.waiting'.tr(namedArgs: {'n': bnDigits(waiting)}),
                       style: TextStyle(color: AppColors.muted),
                     ),
                   ),

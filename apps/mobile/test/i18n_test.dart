@@ -15,10 +15,8 @@ import 'support/lang.dart';
 const pending = <String>[
   'lib/features/activity',
   'lib/features/bazar',
-  'lib/features/chat',
   'lib/features/deposit',
   'lib/features/duty',
-  'lib/features/entry',
   'lib/features/meals',
   'lib/features/members',
   'lib/features/menu',
@@ -28,7 +26,6 @@ const pending = <String>[
   'lib/features/settings',
   'lib/features/shared',
   'lib/features/summary',
-  'lib/features/support',
 ];
 
 Map<String, String> _flatten(Map<String, dynamic> m, [String prefix = '']) {
@@ -53,12 +50,26 @@ Map<String, String> _load(String code) => _flatten(
 /// (digit table, ৳ sign, Bangla name endings: data for formatting, not copy).
 const _alwaysAllowed = <String>['lib/core/language.dart', 'lib/core/fmt.dart'];
 
+/// Lines that may hold Bangla because they are words people TYPE and the app
+/// matches (data matching, not UI text). One exact pattern per file.
+final _dataWordLines = <String, RegExp>{
+  // accepted spellings of "@everyone" (the parser must read both app languages)
+  'lib/features/chat/chat_data.dart': RegExp(r"^const mentionAllWords = \{'সবাই', 'all'\};$"),
+  // "mess" as people write it in a mess name, dropped when making initials
+  'lib/features/chat/chat_screen.dart': RegExp(r"^const _messNameWords = \{'মেস', 'Mess'\};$"),
+};
+
 /// True when a non-comment line holds Bangla (comments may be in Bangla).
-bool hasBanglaCode(String source) {
+bool hasBanglaCode(String source, {RegExp? allowedLine}) {
   final bangla = RegExp('[ঀ-৿]');
   return source
       .split('\n')
-      .any((l) => !l.trim().startsWith('//') && bangla.hasMatch(l));
+      .any(
+        (l) =>
+            !l.trim().startsWith('//') &&
+            !(allowedLine?.hasMatch(l) ?? false) &&
+            bangla.hasMatch(l),
+      );
 }
 
 bool _isPending(String path) =>
@@ -91,7 +102,9 @@ void main() {
       final path = f.path.replaceAll('\\', '/');
       if (!path.endsWith('.dart') || _alwaysAllowed.contains(path)) continue;
       if (_isPending(path)) continue;
-      if (hasBanglaCode(f.readAsStringSync())) offenders.add(path);
+      if (hasBanglaCode(f.readAsStringSync(), allowedLine: _dataWordLines[path])) {
+        offenders.add(path);
+      }
     }
     expect(
       offenders,

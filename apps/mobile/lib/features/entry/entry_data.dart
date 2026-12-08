@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../widgets/report_sheet.dart';
@@ -29,10 +30,10 @@ extension EntryTypeInfo on EntryType {
 
   /// Screen title, e.g. "বাজারের বিস্তারিত".
   String get title => switch (this) {
-    EntryType.meal => 'মিলের বিস্তারিত',
-    EntryType.bazar => 'বাজারের বিস্তারিত',
-    EntryType.deposit => 'Deposit-এর বিস্তারিত',
-    EntryType.sharedExpense => 'Shared খরচের বিস্তারিত',
+    EntryType.meal => 'entry.title.meal'.tr(),
+    EntryType.bazar => 'entry.title.bazar'.tr(),
+    EntryType.deposit => 'entry.title.deposit'.tr(),
+    EntryType.sharedExpense => 'entry.title.shared'.tr(),
   };
 }
 

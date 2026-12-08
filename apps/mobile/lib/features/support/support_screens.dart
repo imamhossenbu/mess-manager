@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -48,11 +49,11 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
     final list = _list;
     final today = DateTime.now();
     return Scaffold(
-      appBar: AppBar(title: const Text('Help ও Support')),
+      appBar: AppBar(title: Text('support.title'.tr())),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _open(const NewTicketScreen()),
         icon: const Icon(Icons.edit_outlined),
-        label: const Text('নতুন প্রশ্ন'),
+        label: Text('support.newQuestion'.tr()),
       ),
       body: RefreshIndicator(
         onRefresh: _load,
@@ -62,7 +63,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
             if (_error != null) ...[
               MessageBox(_error!),
               const SizedBox(height: 12),
-              OutlinedButton(onPressed: _load, child: const Text('আবার চেষ্টা করুন')),
+              OutlinedButton(onPressed: _load, child: Text('gate.retry'.tr())),
             ] else if (list == null)
               const Padding(
                 padding: EdgeInsets.only(top: 80),
@@ -75,11 +76,10 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                   children: [
                     Icon(Icons.support_agent_rounded, size: 48, color: AppColors.muted),
                     SizedBox(height: 10),
-                    Text('কোনো প্রশ্ন করা হয়নি', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                    Text('support.empty.title'.tr(), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                     SizedBox(height: 4),
                     Text(
-                      'হিসাব মিলছে না, app-এ সমস্যা বা কোনো পরামর্শ? লিখুন, app-এর টিম উত্তর দেবে। '
-                      'উত্তর এলে notification পাবেন।',
+                      'support.empty.body'.tr(),
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted),
                     ),
@@ -197,7 +197,7 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
 
   Future<void> _send() async {
     if (_subject.text.trim().isEmpty || _body.text.trim().isEmpty) {
-      setState(() => _error = 'বিষয় আর বিস্তারিত দুটোই লিখুন।');
+      setState(() => _error = 'support.new.required'.tr());
       return;
     }
     setState(() {
@@ -214,7 +214,7 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
         appVersion: s.appVersion,
       );
       if (!mounted) return;
-      showSnack(context, 'পাঠানো হয়েছে। উত্তর এলে notification পাবেন।');
+      showSnack(context, 'support.new.sent'.tr());
       Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => TicketScreen(ticketId: id)));
     } catch (e) {
       if (mounted) {
@@ -228,11 +228,11 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('নতুন প্রশ্ন')),
+    appBar: AppBar(title: Text('support.newQuestion'.tr())),
     body: ListView(
       padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
       children: [
-        const FieldLabel('কী নিয়ে'),
+        FieldLabel('support.new.about'.tr()),
         for (final c in ticketCategories)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -269,33 +269,33 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
             ),
           ),
         const SizedBox(height: 8),
-        const FieldLabel('বিষয়'),
+        FieldLabel('support.new.subject'.tr()),
         TextField(
           controller: _subject,
           maxLength: 120,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(hintText: 'যেমন: নভেম্বরের জমা কম দেখাচ্ছে', counterText: ''),
+          decoration: InputDecoration(hintText: 'support.new.subjectHint'.tr(), counterText: ''),
         ),
         const SizedBox(height: 14),
-        const FieldLabel('বিস্তারিত'),
+        FieldLabel('support.new.details'.tr()),
         TextField(
           controller: _body,
           minLines: 5,
           maxLines: 10,
           maxLength: 4000,
-          decoration: const InputDecoration(
-            hintText: 'কী হয়েছে, কবে থেকে, কোন screen-এ: যত পরিষ্কার লিখবেন তত তাড়াতাড়ি সমাধান হবে।',
+          decoration: InputDecoration(
+            hintText: 'support.new.detailsHint'.tr(),
             counterText: '',
           ),
         ),
         const SizedBox(height: 8),
         Text(
-          'আপনার নাম, email, mess, app version আর phone-এর ধরন টিমের কাছে যাবে, যাতে সমস্যা খুঁজে পেতে সুবিধা হয়।',
+          'support.new.privacy'.tr(),
           style: TextStyle(fontSize: 13, color: AppColors.muted, height: 1.5),
         ),
         if (_error != null) ...[const SizedBox(height: 12), MessageBox(_error!)],
         const SizedBox(height: 18),
-        PrimaryButton(label: 'পাঠান', loading: _busy, onPressed: _send),
+        PrimaryButton(label: 'support.send'.tr(), loading: _busy, onPressed: _send),
       ],
     ),
   );
@@ -349,15 +349,15 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
   Future<void> _close() async {
     final ok = await showConfirmDialog(
       context,
-      title: 'Ticket বন্ধ করবেন?',
-      message: 'সমস্যার সমাধান হয়ে গেলে বন্ধ করুন। পরে কিছু লাগলে নতুন প্রশ্ন করতে পারবেন।',
-      confirmLabel: 'বন্ধ করুন',
+      title: 'support.close.title'.tr(),
+      message: 'support.close.message'.tr(),
+      confirmLabel: 'support.close.confirm'.tr(),
     );
     if (!ok || !mounted) return;
     try {
       await closeTicket(ref.read(sessionProvider).client, widget.ticketId);
       await _loadTicket();
-      if (mounted) showSnack(context, 'Ticket বন্ধ হয়েছে');
+      if (mounted) showSnack(context, 'support.close.done'.tr());
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e), kind: ToastKind.error);
     }
@@ -385,7 +385,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
           if (t != null && !closed)
             PopupMenuButton<String>(
               onSelected: (_) => _close(),
-              itemBuilder: (_) => const [PopupMenuItem(value: 'close', child: Text('সমাধান হয়েছে, বন্ধ করুন'))],
+              itemBuilder: (_) => [PopupMenuItem(value: 'close', child: Text('support.close.menu'.tr()))],
             ),
         ],
       ),
@@ -393,10 +393,10 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
         listenable: _thread,
         builder: (context, _) => Column(
           children: [
-            Expanded(child: SupportThreadList(thread: _thread, teamName: 'Support টিম')),
+            Expanded(child: SupportThreadList(thread: _thread, teamName: 'support.teamSupport'.tr())),
             closed
                 ? const _ClosedBar()
-                : SupportComposer(onSend: _thread.send, hint: 'উত্তর লিখুন'),
+                : SupportComposer(onSend: _thread.send, hint: 'support.replyHint'.tr()),
           ],
         ),
       ),
@@ -415,7 +415,7 @@ class _ClosedBar extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       color: AppColors.ground,
       child: Text(
-        'Ticket বন্ধ। আরও কিছু জানতে চাইলে নতুন প্রশ্ন করুন।',
+        'support.closedBar'.tr(),
         textAlign: TextAlign.center,
         style: TextStyle(color: AppColors.muted),
       ),
@@ -466,9 +466,9 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Admin টিম'),
+            Text('support.teamAdmin'.tr()),
             Text(
-              'মেস ম্যানেজার app-এর টিম',
+              'support.adminSub'.tr(),
               style: TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w400),
             ),
           ],
@@ -481,7 +481,7 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
                 children: [
                   MessageBox(_error!),
                   const SizedBox(height: 12),
-                  OutlinedButton(onPressed: _start, child: const Text('আবার চেষ্টা করুন')),
+                  OutlinedButton(onPressed: _start, child: Text('gate.retry'.tr())),
                 ],
               ),
             )
@@ -494,12 +494,11 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
                   Expanded(
                     child: SupportThreadList(
                       thread: thread,
-                      teamName: 'Admin টিম',
-                      empty: 'Mess চালাতে কোনো সমস্যা, প্রশ্ন বা পরামর্শ থাকলে সরাসরি app-এর টিমকে লিখুন। '
-                          'উত্তর এলে notification পাবেন।',
+                      teamName: 'support.teamAdmin'.tr(),
+                      empty: 'support.adminEmpty'.tr(),
                     ),
                   ),
-                  SupportComposer(onSend: thread.send, hint: 'Message লিখুন'),
+                  SupportComposer(onSend: thread.send, hint: 'support.messageHint'.tr()),
                 ],
               ),
             ),
@@ -522,9 +521,9 @@ class SupportThreadList extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         child: Column(
           children: [
-            const MessageBox('Message আনা যায়নি। Internet দেখে আবার চেষ্টা করুন।'),
+            MessageBox('support.loadFailed'.tr()),
             const SizedBox(height: 12),
-            OutlinedButton(onPressed: thread.reload, child: const Text('আবার চেষ্টা করুন')),
+            OutlinedButton(onPressed: thread.reload, child: Text('gate.retry'.tr())),
           ],
         ),
       );
@@ -539,7 +538,7 @@ class SupportThreadList extends StatelessWidget {
               Icon(Icons.support_agent_rounded, size: 48, color: AppColors.muted),
               const SizedBox(height: 10),
               Text(
-                empty ?? 'এখনো কোনো message নেই',
+                empty ?? 'support.noMessages'.tr(),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted),
               ),
@@ -617,12 +616,12 @@ class _Bubble extends StatelessWidget {
             if (msg.body != null)
               Text(msg.body!, style: TextStyle(fontSize: 15, height: 1.45, color: mine ? Colors.white : AppColors.ink)),
             if (msg.imageUrl != null)
-              Text('ছবি', style: TextStyle(fontStyle: FontStyle.italic, color: mine ? Colors.white70 : AppColors.muted)),
+              Text('chat.photo'.tr(), style: TextStyle(fontStyle: FontStyle.italic, color: mine ? Colors.white70 : AppColors.muted)),
             const SizedBox(height: 2),
             Align(
               alignment: Alignment.bottomRight,
               child: Text(
-                '${chatClock(msg.at)}${seen == null ? '' : seen! ? ' · দেখেছেন' : ''}',
+                '${chatClock(msg.at)}${seen == null ? '' : seen! ? ' · ${'support.seen'.tr()}' : ''}',
                 style: TextStyle(fontSize: 11, color: mine ? Colors.white70 : AppColors.muted),
               ),
             ),
@@ -694,7 +693,7 @@ class _SupportComposerState extends State<SupportComposer> {
             icon: _busy
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2))
                 : const Icon(Icons.send_rounded),
-            tooltip: 'পাঠান',
+            tooltip: 'support.send'.tr(),
           ),
         ],
       ),
