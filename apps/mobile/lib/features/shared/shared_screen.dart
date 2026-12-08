@@ -5,6 +5,7 @@ import '../../core/bn.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/report_sheet.dart';
 import '../bazar/add_bazar_screen.dart' show bnFullDate;
 import '../meals/meal_data.dart';
 import '../mess/home_data.dart';
@@ -91,6 +92,11 @@ class _SharedScreenState extends ConsumerState<SharedScreen> {
                   ),
                 ),
                 Text(bnMoney(e.amount), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+                EntryMoreButton(
+                  type: ReportTarget.sharedExpense,
+                  id: e.id,
+                  label: 'Shared খরচ: ${e.title}, ${bnFullDate(e.date)}, ${bnMoney(e.amount)}',
+                ),
               ],
             ),
             const SizedBox(height: 14),

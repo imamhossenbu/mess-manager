@@ -51,3 +51,10 @@ String bnRelativeDay(DateTime d, DateTime today) {
   if (diff == 1) return 'কাল';
   return bnDayMonth(d);
 }
+
+/// "তানভীর" -> "তানভীরের", "নাঈমা" -> "নাঈমার".
+String bnPossessiveName(String name) {
+  if (name.isEmpty) return name;
+  const vowels = 'ািীুূৃেৈোৌ';
+  return vowels.contains(name[name.length - 1]) ? '$nameর' : '$nameের';
+}

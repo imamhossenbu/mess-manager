@@ -87,8 +87,9 @@ Future<Map<String, MealRow>> mealsOn(SupabaseClient db, String mess, DateTime da
 }
 
 class MonthMeals {
-  const MonthMeals({required this.byUserDay, required this.meals, required this.bazar});
+  const MonthMeals({required this.byUserDay, required this.meals, required this.bazar, this.ids = const {}});
   final Map<String, Map<int, MealRow>> byUserDay; // user -> day of month -> row
+  final Map<String, Map<int, String>> ids; // user -> day of month -> meals.id (for reporting)
   final num meals;
   final num bazar;
   num get rate => liveRate(bazar, meals);
@@ -114,17 +115,20 @@ Future<MonthMeals> loadMonthMeals(SupabaseClient db, String mess, DateTime month
   final results = await Future.wait<dynamic>([
     db
         .from('meals')
-        .select('user_id, date, breakfast, lunch, dinner, guest')
+        .select('id, user_id, date, breakfast, lunch, dinner, guest')
         .eq('mess_id', mess)
         .gte('date', isoDate(first))
         .lt('date', isoDate(next)),
     monthTotalsFor(db, mess, first),
   ]);
   final by = <String, Map<int, MealRow>>{};
+  final ids = <String, Map<int, String>>{};
   for (final r in (results[0] as List).cast<Map>()) {
     final day = DateTime.parse(r['date'] as String).day;
-    (by[r['user_id'] as String] ??= {})[day] = mealRowOf(r);
+    final user = r['user_id'] as String;
+    (by[user] ??= {})[day] = mealRowOf(r);
+    (ids[user] ??= {})[day] = r['id'] as String;
   }
   final t = results[1] as ({num meals, num bazar});
-  return MonthMeals(byUserDay: by, meals: t.meals, bazar: t.bazar);
+  return MonthMeals(byUserDay: by, meals: t.meals, bazar: t.bazar, ids: ids);
 }

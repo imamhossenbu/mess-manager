@@ -8,6 +8,7 @@ import '../../core/bn.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/report_sheet.dart';
 import '../meals/meal_data.dart' show initialOf, firstName;
 import '../session/session_controller.dart';
 import 'chat_bubble.dart';
@@ -20,13 +21,6 @@ String messInitials(String name) {
   final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty && w != 'মেস' && w != 'Mess').toList();
   if (words.isEmpty) return initialOf(name);
   return words.take(2).map((w) => String.fromCharCode(w.runes.first)).join();
-}
-
-/// "তানভীর" -> "তানভীরের", "নাঈমা" -> "নাঈমার".
-String bnPossessiveName(String name) {
-  if (name.isEmpty) return name;
-  const vowels = 'ািীুূৃেৈোৌ';
-  return vowels.contains(name[name.length - 1]) ? '$nameর' : '$nameের';
 }
 
 /// The mess group chat, shown as the চ্যাট tab.
@@ -287,13 +281,12 @@ class _ChatTabState extends ConsumerState<ChatTab> {
     final preview = b == null
         ? (m.type == 'voice' ? 'voice message' : 'ছবি')
         : '"${b.length > 40 ? '${b.substring(0, 40)}…' : b}"';
-    final sent = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => ReportSheet(target: '${bnPossessiveName(who)} message: $preview', msg: m, controller: c),
+    await showReportSheet(
+      context,
+      type: ReportTarget.message,
+      id: m.id,
+      label: '${bnPossessiveName(who)} message: $preview',
     );
-    if (sent == true && mounted) showSnack(context, 'Report পাঠানো হয়েছে, admin দেখবে');
   }
 
   // ------------------------------------------------------------ jumping

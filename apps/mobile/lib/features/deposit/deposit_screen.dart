@@ -6,6 +6,7 @@ import '../../core/bn.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/report_sheet.dart';
 import '../bazar/add_bazar_screen.dart' show BnDigitsFormatter, bnFullDate;
 import '../bazar/bazar_data.dart' show parseAmount;
 import '../meals/meal_data.dart';
@@ -79,6 +80,43 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
     ref.invalidate(homeDataProvider);
     await _load();
   }
+
+  /// Read-only view for members, with ⋯ → Report. A deposit that came from
+  /// a self-paid bazar is reported as that bazar, since that is where it is fixed.
+  void _showDetail(Deposit d, String name) => showModalBottomSheet(
+    context: context,
+    showDragHandle: true,
+    backgroundColor: Colors.white,
+    builder: (_) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                  Text(
+                    '${ledgerName(d.ledger)} deposit · ${depositMeta(d)}',
+                    style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                  ),
+                ],
+              ),
+            ),
+            Text(bnMoney(d.amount), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            EntryMoreButton(
+              type: d.fromBazar ? ReportTarget.bazar : ReportTarget.deposit,
+              id: d.bazarId ?? d.id,
+              label: d.fromBazar
+                  ? '${bnPossessiveName(firstName(name))} বাজার, ${bnFullDate(d.date)}, ${bnMoney(d.amount)}'
+                  : '${bnPossessiveName(firstName(name))} ${ledgerName(d.ledger)} deposit, ${bnFullDate(d.date)}, ${bnMoney(d.amount)}',
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +242,7 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                               deposit: list[i],
                               name: names[list[i].userId] ?? 'কেউ',
                               onTap: !isManager
-                                  ? null
+                                  ? () => _showDetail(list[i], names[list[i].userId] ?? 'কেউ')
                                   : list[i].fromBazar
                                   ? () => showSnack(
                                       context,

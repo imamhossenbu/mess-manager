@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/bn.dart';
-import '../../core/errors.dart';
 import '../../core/theme.dart';
-import '../../widgets/common.dart';
 import '../meals/meal_data.dart' show initialOf;
 import 'chat_bubble.dart';
 import 'chat_data.dart';
@@ -200,110 +197,6 @@ Future<void> showMessageInfo(BuildContext context, ChatController c, ChatMsg m) 
           ),
         );
       },
-    ),
-  );
-}
-
-/// Report a message to the app admins (anonymous to the mess).
-class ReportSheet extends ConsumerStatefulWidget {
-  const ReportSheet({super.key, required this.target, required this.msg, required this.controller});
-  final String target;
-  final ChatMsg msg;
-  final ChatController controller;
-
-  @override
-  ConsumerState<ReportSheet> createState() => _ReportSheetState();
-}
-
-class _ReportSheetState extends ConsumerState<ReportSheet> {
-  int _reason = 0;
-  final _details = TextEditingController();
-  bool _busy = false;
-
-  @override
-  void dispose() {
-    _details.dispose();
-    super.dispose();
-  }
-
-  Future<void> _send() async {
-    setState(() => _busy = true);
-    try {
-      final d = _details.text.trim();
-      await widget.controller.report(widget.msg, reportReasons[_reason].$1, d.isEmpty ? null : d);
-      if (mounted) Navigator.pop(context, true);
-    } catch (e) {
-      if (mounted) {
-        setState(() => _busy = false);
-        showSnack(context, friendlyError(e), kind: ToastKind.error);
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(18, 0, 18, 20 + MediaQuery.viewInsetsOf(context).bottom),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const Text('Report করুন', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-        Text(widget.target, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
-        const SizedBox(height: 12),
-        for (var i = 0; i < reportReasons.length; i++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => setState(() => _reason = i),
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 48),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  color: _reason == i ? AppColors.dueSoft : Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: _reason == i ? AppColors.due : AppColors.field, width: 1.5),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      _reason == i ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                      size: 20,
-                      color: _reason == i ? AppColors.due : AppColors.field,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(reportReasons[i].$2, style: const TextStyle(fontSize: 15)),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        const SizedBox(height: 6),
-        TextField(
-          controller: _details,
-          minLines: 2,
-          maxLines: 3,
-          maxLength: 500,
-          decoration: const InputDecoration(hintText: 'আর কিছু বলতে চাইলে লিখুন (ঐচ্ছিক)', counterText: ''),
-        ),
-        const SizedBox(height: 10),
-        const Text(
-          'Report যাবে app-এর admin-এর কাছে। কে report করেছে, তা mess-এর কেউ জানবে না।',
-          style: TextStyle(fontSize: 13, color: AppColors.muted),
-        ),
-        const SizedBox(height: 14),
-        FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: AppColors.due),
-          onPressed: _busy ? null : _send,
-          child: _busy
-              ? const SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
-                )
-              : const Text('Report পাঠান'),
-        ),
-      ],
     ),
   );
 }

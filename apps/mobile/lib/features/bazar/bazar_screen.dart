@@ -5,6 +5,7 @@ import '../../core/bn.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/report_sheet.dart';
 import '../meals/meal_data.dart';
 import '../mess/home_data.dart';
 import '../session/session_controller.dart';
@@ -111,6 +112,12 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
                   ),
                 ),
                 Text(bnMoney(e.amount), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+                EntryMoreButton(
+                  type: ReportTarget.bazar,
+                  id: e.id,
+                  label:
+                      '${bnPossessiveName(firstName(names[e.shopperId] ?? ''))} বাজার, ${bnFullDate(e.date)}, ${bnMoney(e.amount)}',
+                ),
               ],
             ),
             if (e.paidBySelf) ...[

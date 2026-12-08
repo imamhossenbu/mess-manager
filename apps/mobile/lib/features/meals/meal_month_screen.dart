@@ -5,6 +5,7 @@ import '../../core/bn.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/report_sheet.dart';
 import '../mess/home_data.dart';
 import '../session/session_controller.dart';
 import 'meal_data.dart';
@@ -73,6 +74,9 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
             return [for (var i = 0; i < 4; i++) a[i] + r[i]];
           })
         : (d.byUserDay[_who]?[date.day] ?? const [0, 0, 0, 0]);
+    // only one person's saved day is a single entry that can be reported
+    final mealId = _who == null ? null : d.ids[_who]?[date.day];
+    final who = _who == null ? '' : _who == me ? 'আমার' : bnPossessiveName(firstName(_nameOf(_who!)));
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
@@ -81,8 +85,18 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('${bnDayMonth(date)} · ${_who == null ? 'সবার মিল' : _who == me ? 'আমার মিল' : _nameOf(_who!)}',
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            Row(children: [
+              Expanded(
+                child: Text('${bnDayMonth(date)} · ${_who == null ? 'সবার মিল' : _who == me ? 'আমার মিল' : _nameOf(_who!)}',
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              ),
+              if (mealId != null)
+                EntryMoreButton(
+                  type: ReportTarget.meal,
+                  id: mealId,
+                  label: '$who মিল, ${bnDayMonth(date)}: ${bnNumber(rowTotal(row), maxDecimals: 1)}টা',
+                ),
+            ]),
             const SizedBox(height: 14),
             Row(children: [
               for (var i = 0; i < 4; i++) ...[

@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mess_manager/widgets/report_sheet.dart';
 import 'package:mess_manager/features/support/support_screens.dart' show AdminChatScreen, SupportScreen, TicketScreen;
 import 'package:mess_manager/core/bn.dart';
 import 'package:mess_manager/features/activity/activity_data.dart';
@@ -8,7 +10,7 @@ import 'package:mess_manager/features/bazar/add_bazar_screen.dart' show bnFullDa
 import 'package:mess_manager/features/bazar/bazar_data.dart';
 import 'package:mess_manager/features/chat/chat_data.dart';
 import 'package:mess_manager/features/chat/chat_bubble.dart' show splitMessageText, voiceLength;
-import 'package:mess_manager/features/chat/chat_screen.dart' show messInitials, bnPossessiveName, chatListItems, ChatDayItem, ChatUnreadItem;
+import 'package:mess_manager/features/chat/chat_screen.dart' show messInitials, chatListItems, ChatDayItem, ChatUnreadItem;
 import 'package:mess_manager/features/deposit/deposit_data.dart';
 import 'package:mess_manager/features/deposit/deposit_screen.dart' show depositMeta;
 import 'package:mess_manager/features/duty/duty_data.dart' show stepLabel, turnLabel;
@@ -797,6 +799,54 @@ void main() {
       expect(c.feature('chat'), isTrue);
       expect(c.feature('duty'), isTrue); // not set
       expect(AppConfig.fromJson({}).feature('pdf'), isTrue);
+    });
+  });
+
+  group('reports', () {
+    test('target codes match reports.target_type in the database', () {
+      expect(ReportTarget.values.map((t) => t.code), ['message', 'meal', 'bazar', 'deposit', 'shared_expense']);
+      expect(reportReasons.map((r) => r.$1), ['abuse', 'wrong_entry', 'spam', 'other']);
+    });
+
+    testWidgets('report sheet sends the chosen reason and trimmed details, then closes', (tester) async {
+      final sent = <(String, String?)>[];
+      Future<void> open() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: TextButton(
+                  onPressed: () => showModalBottomSheet<bool>(
+                    context: context,
+                    isScrollControlled: true,
+                    builder: (_) => ReportSheet(
+                      target: 'বাজার',
+                      initialReason: 1,
+                      onSend: (r, d) async => sent.add((r, d)),
+                    ),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('open'));
+        await tester.pumpAndSettle();
+      }
+
+      await open();
+      await tester.tap(find.text('Report পাঠান'));
+      await tester.pumpAndSettle();
+      expect(sent.last, ('wrong_entry', null));
+      expect(find.text('Report পাঠান'), findsNothing);
+
+      await open();
+      await tester.tap(find.text('Spam বা বিজ্ঞাপন'));
+      await tester.enterText(find.byType(TextField), '  দুইবার লেখা  ');
+      await tester.tap(find.text('Report পাঠান'));
+      await tester.pumpAndSettle();
+      expect(sent.last, ('spam', 'দুইবার লেখা'));
     });
   });
 }

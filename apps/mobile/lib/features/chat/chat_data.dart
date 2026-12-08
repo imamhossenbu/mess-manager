@@ -12,14 +12,6 @@ const chatPageSize = 50;
 const chatReactions = ['👍', '❤️', '😂', '😮', '🙏'];
 const mentionAllWord = 'সবাই';
 
-/// (code stored in reports.reason, label shown)
-const reportReasons = [
-  ('abuse', 'গালিগালাজ বা হয়রানি'),
-  ('wrong_entry', 'ভুল বা ভুয়া হিসাব'),
-  ('spam', 'Spam বা বিজ্ঞাপন'),
-  ('other', 'অন্য কিছু'),
-];
-
 class ChatMsg {
   ChatMsg({
     required this.id,
@@ -609,11 +601,6 @@ class ChatController extends ChangeNotifier {
         .eq('id', m.id);
     _replace(m.id, _copy(m, deleted: true));
   }
-
-  Future<void> report(ChatMsg m, String reason, String? details) => db.rpc(
-    'report_content',
-    params: {'p_target_type': 'message', 'p_target_id': m.id, 'p_reason': reason, 'p_details': details},
-  );
 
   /// Signed URL for a private chat file (image or voice), cached for most of its hour.
   Future<String> imageUrl(String path) async {
