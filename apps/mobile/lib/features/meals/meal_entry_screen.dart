@@ -19,13 +19,14 @@ const _mintInk = Color(0xFF0A2E24);
 
 /// Manager: tap cells to set each member's meals for a day, then save.
 class MealEntryScreen extends ConsumerStatefulWidget {
-  const MealEntryScreen({super.key});
+  const MealEntryScreen({super.key, this.day});
+  final DateTime? day; // open on this day instead of today
   @override
   ConsumerState<MealEntryScreen> createState() => _MealEntryScreenState();
 }
 
 class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
-  late DateTime _day = todayBd();
+  late DateTime _day = widget.day ?? todayBd();
   Map<String, MealRow> _saved = {};
   Map<String, MealRow> _edits = {};
   ({num meals, num bazar}) _month = (meals: 0, bazar: 0);

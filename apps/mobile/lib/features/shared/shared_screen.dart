@@ -5,8 +5,8 @@ import '../../core/bn.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
-import '../../widgets/report_sheet.dart';
-import '../bazar/add_bazar_screen.dart' show bnFullDate;
+import '../entry/entry_data.dart' show EntryType;
+import '../entry/entry_detail_screen.dart' show openEntryDetail;
 import '../meals/meal_data.dart';
 import '../mess/home_data.dart';
 import '../session/session_controller.dart';
@@ -68,72 +68,11 @@ class _SharedScreenState extends ConsumerState<SharedScreen> {
     }
   }
 
-  void _showDetail(SharedExpense e, Map<String, String> names, String me) => showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    backgroundColor: Colors.white,
-    builder: (c) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(e.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                      Text(bnFullDate(e.date), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
-                    ],
-                  ),
-                ),
-                Text(bnMoney(e.amount), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-                EntryMoreButton(
-                  type: ReportTarget.sharedExpense,
-                  id: e.id,
-                  label: 'Shared খরচ: ${e.title}, ${bnFullDate(e.date)}, ${bnMoney(e.amount)}',
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Text(splitSummary(e), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
-            const SizedBox(height: 6),
-            for (final entry in e.shares.entries)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        entry.key == me ? '${names[entry.key] ?? 'কেউ'} (আপনি)' : names[entry.key] ?? 'কেউ',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: entry.key == me ? FontWeight.w700 : FontWeight.w500,
-                          color: entry.key == me ? AppColors.shared : AppColors.ink,
-                        ),
-                      ),
-                    ),
-                    Text(bnMoney(entry.value), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(sessionProvider);
     final isManager = s.membership!.isManager;
     final me = s.user!.id;
-    final members = ref.watch(messMembersProvider).value ?? const <MemberLite>[];
-    final names = {for (final m in members) m.userId: m.name};
     final list = _list;
     final today = todayBd();
     final isCurrent = _month == DateTime(today.year, today.month);
@@ -227,7 +166,9 @@ class _SharedScreenState extends ConsumerState<SharedScreen> {
                 _ExpenseCard(
                   expense: e,
                   myShare: e.shares[me],
-                  onTap: () => isManager ? _openForm(e) : _showDetail(e, names, me),
+                  onTap: () async {
+                    if (await openEntryDetail(context, EntryType.sharedExpense, e.id)) await _load();
+                  },
                 ),
                 const SizedBox(height: 10),
               ],

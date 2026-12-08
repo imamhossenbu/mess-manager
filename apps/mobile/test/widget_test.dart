@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_manager/widgets/report_sheet.dart';
+import 'package:mess_manager/features/entry/entry_data.dart';
+import 'package:mess_manager/features/entry/entry_detail_screen.dart' show EntryDetailScreen, CommentCard;
 import 'package:mess_manager/features/support/support_screens.dart' show AdminChatScreen, SupportScreen, TicketScreen;
 import 'package:mess_manager/core/bn.dart';
 import 'package:mess_manager/features/activity/activity_data.dart';
@@ -763,11 +765,18 @@ void main() {
       expect(notificationPage('ticket_reply', {'ticket_id': 't1'}), isA<TicketScreen>());
       expect(notificationPage('admin_message', {}), isA<AdminChatScreen>());
       expect(notificationPage('broadcast', {}), isNull);
+      final page = notificationPage('comment', {'entry_type': 'bazar', 'entry_id': 'b1'});
+      expect(page, isA<EntryDetailScreen>());
+      expect((page as EntryDetailScreen).type, EntryType.bazar);
+      expect(page.id, 'b1');
+      expect(notificationPage('objection', {'entry_type': 'meal', 'entry_id': 'm1'}), isA<EntryDetailScreen>());
+      expect(notificationPage('objection_resolved', {'entry_type': 'shared_expense', 'entry_id': 's1'}), isA<EntryDetailScreen>());
+      expect(notificationTab('objection', {'entry_type': 'bazar', 'entry_id': 'b1'}), isNull);
     });
 
     test('push categories match the database check and hide manager-only rows', () {
       expect(pushCategories.map((c) => c.key).toSet(),
-          {'chat', 'mention', 'notice', 'bazar', 'deposit', 'objection', 'duty', 'poll'});
+          {'chat', 'mention', 'notice', 'bazar', 'deposit', 'objection', 'comment', 'duty', 'poll'});
       expect(pushCategories.where((c) => c.managerOnly).map((c) => c.key), ['objection']);
     });
 
@@ -847,6 +856,80 @@ void main() {
       await tester.tap(find.text('Report পাঠান'));
       await tester.pumpAndSettle();
       expect(sent.last, ('spam', 'দুইবার লেখা'));
+    });
+  });
+
+  group('entry comments', () {
+    test('entry type codes match entry_comments.entry_type and the report targets', () {
+      expect(EntryType.values.map((t) => t.code), ['meal', 'bazar', 'deposit', 'shared_expense']);
+      for (final t in EntryType.values) {
+        expect(entryTypeOf(t.code), t);
+        expect(t.reportTarget.code, t.code);
+      }
+      expect(entryTypeOf('notice'), isNull);
+      expect(entryTypeOf(null), isNull);
+    });
+
+    test('comment rows parse; an objection is open until resolved', () {
+      final c = EntryComment.fromRow({
+        'id': 'c1',
+        'body': 'দাম বেশি',
+        'created_at': '2026-12-08T04:00:00Z',
+        'is_objection': true,
+        'author_id': 'u1',
+        'resolved_at': null,
+        'resolved_by': null,
+        'profiles': {'full_name': 'নাঈম খান'},
+      });
+      expect(c.authorName, 'নাঈম খান');
+      expect(c.isOpenObjection, isTrue);
+      final done = EntryComment.fromRow({
+        'id': 'c2',
+        'body': 'ঠিক আছে',
+        'created_at': '2026-12-08T04:00:00Z',
+        'is_objection': true,
+        'resolved_at': '2026-12-08T05:00:00Z',
+        'resolved_by': 'u2',
+      });
+      expect(done.isOpenObjection, isFalse);
+      expect(done.authorName, isNull);
+    });
+
+    testWidgets('objection card shows its state and the manager action', (tester) async {
+      bool? resolvedTo;
+      EntryComment objection({String? resolvedAt}) => EntryComment.fromRow({
+        'id': 'c1',
+        'body': 'ডিমের দাম ভুল',
+        'created_at': '2026-12-08T04:00:00Z',
+        'is_objection': true,
+        'resolved_at': resolvedAt,
+        'resolved_by': resolvedAt == null ? null : 'u2',
+        'profiles': {'full_name': 'নাঈম খান'},
+      });
+      Future<void> show(EntryComment c) => tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CommentCard(
+              comment: c,
+              today: DateTime(2026, 12, 8),
+              mine: false,
+              resolvedByName: 'রাকিব হাসান',
+              onResolve: (v) => resolvedTo = v,
+            ),
+          ),
+        ),
+      );
+
+      await show(objection());
+      expect(find.text('আপত্তি'), findsOneWidget);
+      await tester.tap(find.text('সমাধান হয়েছে'));
+      expect(resolvedTo, isTrue);
+
+      await show(objection(resolvedAt: '2026-12-08T05:00:00Z'));
+      expect(find.text('সমাধান হয়েছে'), findsOneWidget); // the tag
+      expect(find.textContaining('সমাধান করেছে রাকিব'), findsOneWidget);
+      await tester.tap(find.text('আবার খুলুন'));
+      expect(resolvedTo, isFalse);
     });
   });
 }

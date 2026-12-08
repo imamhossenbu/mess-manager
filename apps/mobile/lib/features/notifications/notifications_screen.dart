@@ -8,6 +8,8 @@ import '../../widgets/common.dart';
 import '../chat/chat_data.dart' show chatClock, chatDayLabel;
 import '../deposit/deposit_screen.dart';
 import '../duty/duty_screen.dart';
+import '../entry/entry_data.dart';
+import '../entry/entry_detail_screen.dart';
 import '../notices/notices_screen.dart';
 import '../polls/polls_screen.dart';
 import '../session/session_controller.dart';
@@ -20,7 +22,8 @@ import 'push_service.dart';
 int? notificationTab(String type, Map<String, String> data) => switch (type) {
   'chat' || 'mention' => 3,
   'bazar' => 2,
-  'objection' => switch (data['entry_type']) {
+  // older objection notifications carried no entry id: fall back to the list
+  'objection' when data['entry_id'] == null => switch (data['entry_type']) {
     'bazar' => 2,
     'meal' => 1,
     _ => null,
@@ -36,9 +39,10 @@ Widget? notificationPage(String type, Map<String, String> data) => switch (type)
   'poll' => const PollsScreen(),
   'ticket_reply' => data['ticket_id'] == null ? const SupportScreen() : TicketScreen(ticketId: data['ticket_id']!),
   'admin_message' => const AdminChatScreen(),
-  'objection' => switch (data['entry_type']) {
-    'deposit' => const DepositScreen(),
-    'shared_expense' => const SharedScreen(),
+  'objection' || 'comment' || 'objection_resolved' => switch ((entryTypeOf(data['entry_type']), data['entry_id'])) {
+    (final t?, final id?) => EntryDetailScreen(type: t, id: id),
+    (EntryType.deposit, _) => const DepositScreen(),
+    (EntryType.sharedExpense, _) => const SharedScreen(),
     _ => null,
   },
   _ => null,

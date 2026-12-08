@@ -49,6 +49,8 @@ class AppNotification {
   'bazar' => (Icons.shopping_bag_outlined, AppColors.primary),
   'deposit' => (Icons.account_balance_wallet_outlined, AppColors.shared),
   'objection' => (Icons.report_gmailerrorred_rounded, AppColors.due),
+  'objection_resolved' => (Icons.task_alt_rounded, AppColors.primary),
+  'comment' => (Icons.forum_outlined, AppColors.primary),
   'duty' || 'duty_swap' => (Icons.checklist_rounded, AppColors.amber),
   'poll' => (Icons.how_to_vote_outlined, AppColors.amber),
   'ticket_reply' || 'admin_message' => (Icons.support_agent_rounded, AppColors.shared),
@@ -204,6 +206,7 @@ const pushCategories = <PushCategory>[
   (key: 'deposit', title: 'Deposit', hint: 'আপনার নামে টাকা জমা হলে', managerOnly: false),
   (key: 'duty', title: 'Duty', hint: 'সকালে আজকের পালা, duty বদলের অনুরোধ', managerOnly: false),
   (key: 'poll', title: 'Poll', hint: 'নতুন poll এলে', managerOnly: false),
+  (key: 'comment', title: 'Comment', hint: 'আপনার হিসাবে বা যেখানে আপনি লিখেছেন সেখানে নতুন comment, আপত্তির সমাধান', managerOnly: false),
   (key: 'objection', title: 'আপত্তি', hint: 'কোনো হিসাবে কেউ আপত্তি জানালে', managerOnly: true),
 ];
 

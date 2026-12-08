@@ -5,7 +5,8 @@ import '../../core/bn.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
-import '../../widgets/report_sheet.dart';
+import '../entry/entry_data.dart' show EntryType;
+import '../entry/entry_detail_screen.dart' show openEntryDetail;
 import '../mess/home_data.dart';
 import '../session/session_controller.dart';
 import 'meal_data.dart';
@@ -76,7 +77,6 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
         : (d.byUserDay[_who]?[date.day] ?? const [0, 0, 0, 0]);
     // only one person's saved day is a single entry that can be reported
     final mealId = _who == null ? null : d.ids[_who]?[date.day];
-    final who = _who == null ? '' : _who == me ? 'আমার' : bnPossessiveName(firstName(_nameOf(_who!)));
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
@@ -90,12 +90,6 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
                 child: Text('${bnDayMonth(date)} · ${_who == null ? 'সবার মিল' : _who == me ? 'আমার মিল' : _nameOf(_who!)}',
                     style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
               ),
-              if (mealId != null)
-                EntryMoreButton(
-                  type: ReportTarget.meal,
-                  id: mealId,
-                  label: '$who মিল, ${bnDayMonth(date)}: ${bnNumber(rowTotal(row), maxDecimals: 1)}টা',
-                ),
             ]),
             const SizedBox(height: 14),
             Row(children: [
@@ -119,7 +113,24 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
               ],
             ]),
             const SizedBox(height: 14),
-            const MessageBox('মিল নিয়ে comment বা আপত্তি দেওয়ার option পরের ধাপে আসছে।', error: false),
+            if (mealId != null)
+              OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.pop(c);
+                  openEntryDetail(context, EntryType.meal, mealId).then((changed) {
+                    if (changed && mounted) _load();
+                  });
+                },
+                icon: const Icon(Icons.forum_outlined),
+                label: const Text('Comment বা আপত্তি'),
+              )
+            else
+              MessageBox(
+                _who == null
+                    ? 'কারো মিল নিয়ে comment বা আপত্তি দিতে উপরে তার নাম বেছে নিন।'
+                    : 'এই দিনে কোনো মিল লেখা হয়নি।',
+                error: false,
+              ),
           ]),
         ),
       ),

@@ -24,6 +24,8 @@ const CATEGORY: Record<string, string | null> = {
   bazar: "bazar",
   deposit: "deposit",
   objection: "objection",
+  comment: "comment",
+  objection_resolved: "comment",
   duty: "duty",
   duty_swap: "duty",
   poll: "poll",

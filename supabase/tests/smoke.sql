@@ -212,14 +212,14 @@ select pg_temp.ok((select count(*) from public.reports) = 0, 'other users cannot
 select pg_temp.as_admin_db();
 insert into public.admins (user_id, role_id) select '00000000-0000-0000-0000-00000000000d', id from public.admin_roles where name = 'Support';
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
-select pg_temp.ok((select count(*) from public.messes) = 1, 'support admin can view messes');
-select pg_temp.ok((select count(*) from public.support_tickets) = 1 and (select count(*) from public.reports) = 1, 'support admin sees tickets + reports');
-insert into public.ticket_messages (ticket_id, sender_id, is_admin, body) select id, '00000000-0000-0000-0000-00000000000d', true, 'ঠিক করা হয়েছে' from public.support_tickets;
-select pg_temp.ok((select status = 'answered' from public.support_tickets), 'admin reply marks ticket answered');
-update public.app_config set maintenance = true;   -- RLS: silently 0 rows
+select pg_temp.ok(exists (select 1 from public.messes where id = (select mess from ctx)), 'support admin can view messes');
+create temp table tk as select id from public.support_tickets where user_id::text like '00000000-0000-0000-0000-00000000000_';
+select pg_temp.ok((select count(*) from tk) = 1 and (select count(*) from public.reports where mess_id = (select mess from ctx)) = 1, 'support admin sees tickets + reports');
+insert into public.ticket_messages (ticket_id, sender_id, is_admin, body) select id, '00000000-0000-0000-0000-00000000000d', true, 'ঠিক করা হয়েছে' from tk;
+select pg_temp.ok((select status = 'answered' from public.support_tickets where id = (select id from tk)), 'admin reply marks ticket answered');
+select pg_temp.fails($$update public.app_config set maintenance = true$$, 'permission denied', 'support cannot change app config');
 select pg_temp.ok((select maintenance = false from public.app_config), 'app config unchanged');
-update public.admin_roles set permissions = '{}' where name = 'Support';
-select pg_temp.ok((select cardinality(permissions) = 4 from public.admin_roles where name = 'Support'), 'support cannot edit roles');
+select pg_temp.fails($$update public.admin_roles set permissions = '{}' where name = 'Support'$$, 'permission denied', 'support cannot edit roles');
 
 select pg_temp.as_admin_db();
 select pg_temp.fails($$update public.admin_roles set name = 'X' where is_locked$$, 'ROLE_LOCKED', 'Super Admin role is locked');
@@ -274,10 +274,67 @@ select public.mark_notice_seen((select id from nt));
 select pg_temp.ok((select count(*) from public.notice_reads where notice_id = (select id from nt)) = 2, 'seen counted once per member (author counted on posting)');
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
 select pg_temp.fails(format($$select public.mark_notice_seen(%L)$$, (select id from nt)), 'NOT_FOUND', 'outsider cannot mark seen');
-select pg_temp.ok((select count(*) from public.notice_reads) = 2, 'support admin (view_data, not a member) can view reads');
+select pg_temp.ok((select count(*) from public.notice_reads where notice_id = (select id from nt)) = 2, 'support admin (view_data, not a member) can view reads');
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 delete from public.notices where id = (select id from nt);
 select pg_temp.ok((select count(*) from public.entry_comments where entry_type = 'notice') = 0, 'notice comments removed with the notice');
+select pg_temp.as_admin_db();
+
+-- comments & objections on entries ------------------------------------------
+-- A, B managers; C member; D outsider. The bazar is B's.
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+insert into public.bazar_entries (mess_id, date, shopper_id, amount, items)
+values ((select mess from ctx), '2027-01-04', '00000000-0000-0000-0000-00000000000b', 450, 'comment test');
+create temp table bz as select id from public.bazar_entries where items = 'comment test';
+grant select on bz to authenticated;
+select pg_temp.as_admin_db();
+delete from public.notifications where mess_id = (select mess from ctx);
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.fails(format($$insert into public.entry_comments (mess_id, entry_type, entry_id, author_id, body) values (%L, 'bazar', gen_random_uuid(), %L, 'x')$$,
+  (select mess from ctx), '00000000-0000-0000-0000-00000000000c'), 'NOT_FOUND', 'comment needs a real entry of the mess');
+insert into public.entry_comments (mess_id, entry_type, entry_id, author_id, body)
+values ((select mess from ctx), 'bazar', (select id from bz), '00000000-0000-0000-0000-00000000000c', 'মাছ কত কেজি?');
+insert into public.entry_comments (mess_id, entry_type, entry_id, author_id, body, is_objection, resolved_at)
+values ((select mess from ctx), 'bazar', (select id from bz), '00000000-0000-0000-0000-00000000000c', 'দাম বেশি লেখা হয়েছে', true, now());
+create temp table obj as select id from public.entry_comments where body = 'দাম বেশি লেখা হয়েছে';
+grant select on obj to authenticated;
+select pg_temp.ok((select resolved_at is null from public.entry_comments where id = (select id from obj)), 'a new objection starts unsolved');
+select pg_temp.fails(format($$update public.entry_comments set resolved_at = now() where id = %L$$, (select id from obj)),
+  'FORBIDDEN', 'member cannot settle their own objection');
+update public.entry_comments set body = 'দাম অনেক বেশি', entry_id = gen_random_uuid() where id = (select id from obj);
+select pg_temp.ok((select body = 'দাম অনেক বেশি' and entry_id = (select id from bz) from public.entry_comments where id = (select id from obj)),
+  'author can edit the text but not move the comment');
+
+select pg_temp.as_admin_db();
+select pg_temp.ok((select count(*) from public.notifications where type = 'comment' and mess_id = (select mess from ctx)) = 1
+                  and exists (select 1 from public.notifications where type = 'comment' and user_id = '00000000-0000-0000-0000-00000000000b'),
+                  'plain comment notifies only the bazar''s shopper');
+select pg_temp.ok((select array_agg(user_id order by user_id) from public.notifications where type = 'objection' and mess_id = (select mess from ctx))
+                  = array['00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b']::uuid[],
+                  'objection notifies the managers');
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select pg_temp.fails(format($$update public.entry_comments set body = 'বদলে দিলাম' where id = %L$$, (select id from obj)),
+  'FORBIDDEN', 'manager cannot rewrite someone''s comment');
+update public.entry_comments set resolved_at = '2000-01-01' where id = (select id from obj);
+select pg_temp.ok((select resolved_at > now() - interval '1 minute' and resolved_by = '00000000-0000-0000-0000-00000000000a'
+                   from public.entry_comments where id = (select id from obj)), 'manager settles it, stamped with time and name');
+insert into public.entry_comments (mess_id, entry_type, entry_id, author_id, body)
+values ((select mess from ctx), 'bazar', (select id from bz), '00000000-0000-0000-0000-00000000000a', 'রশিদ দেখে ঠিক করেছি');
+select pg_temp.as_admin_db();
+select pg_temp.ok(exists (select 1 from public.notifications where type = 'objection_resolved' and user_id = '00000000-0000-0000-0000-00000000000c'),
+  'objector told it was settled');
+select pg_temp.ok((select count(*) from public.notifications where type = 'comment' and title like 'রাকিব%'
+                   and user_id in ('00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000c')) = 2,
+                  'reply notifies the shopper and the earlier commenter, once each');
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
+select pg_temp.fails(format($$insert into public.entry_comments (mess_id, entry_type, entry_id, author_id, body) values (%L, 'bazar', %L, %L, 'x')$$,
+  (select mess from ctx), (select id from bz), '00000000-0000-0000-0000-00000000000d'), 'row-level security', 'outsider cannot comment');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+delete from public.bazar_entries where id = (select id from bz);
+select pg_temp.ok(not exists (select 1 from public.entry_comments where entry_id = (select id from bz)), 'comments go with their entry');
 select pg_temp.as_admin_db();
 
 -- weekly menu -----------------------------------------------------------------

@@ -5,7 +5,8 @@ import '../../core/bn.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
-import '../../widgets/report_sheet.dart';
+import '../entry/entry_data.dart' show EntryType;
+import '../entry/entry_detail_screen.dart' show openEntryDetail;
 import '../meals/meal_data.dart';
 import '../mess/home_data.dart';
 import '../session/session_controller.dart';
@@ -79,6 +80,10 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
     }
   }
 
+  Future<void> _openDetail(BazarEntry e) async {
+    if (await openEntryDetail(context, EntryType.bazar, e.id)) await _load();
+  }
+
   Future<void> _openRotation() async {
     final changed = await Navigator.of(context)
         .push<bool>(MaterialPageRoute(builder: (_) => BazarRotationScreen(existing: _duty)));
@@ -87,67 +92,6 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
       await _load();
     }
   }
-
-  void _showDetail(BazarEntry e, Map<String, String> names) => showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    backgroundColor: Colors.white,
-    builder: (c) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(names[e.shopperId] ?? '', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                      Text(bnFullDate(e.date), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
-                    ],
-                  ),
-                ),
-                Text(bnMoney(e.amount), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-                EntryMoreButton(
-                  type: ReportTarget.bazar,
-                  id: e.id,
-                  label:
-                      '${bnPossessiveName(firstName(names[e.shopperId] ?? ''))} বাজার, ${bnFullDate(e.date)}, ${bnMoney(e.amount)}',
-                ),
-              ],
-            ),
-            if (e.paidBySelf) ...[
-              const SizedBox(height: 10),
-              Text(
-                '${firstName(names[e.shopperId] ?? '')} নিজের টাকায় বাজার করেছে, তাই এই টাকা তার Meal deposit-এ জমা হয়েছে।',
-                style: const TextStyle(fontSize: 13, color: AppColors.primary),
-              ),
-            ],
-            if ((e.items ?? '').isNotEmpty) ...[
-              const SizedBox(height: 14),
-              Text(e.items!, style: const TextStyle(fontSize: 15, height: 1.5)),
-            ],
-            if (e.receiptPath != null) ...[
-              const SizedBox(height: 14),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: SizedBox(
-                  height: 260,
-                  child: ReceiptImage(path: e.receiptPath!, fit: BoxFit.contain),
-                ),
-              ),
-            ],
-            const SizedBox(height: 14),
-            const MessageBox('বাজার নিয়ে comment বা আপত্তি দেওয়ার option পরের ধাপে আসছে।', error: false),
-          ],
-        ),
-      ),
-    ),
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -302,7 +246,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
               entry: e,
               name: names[e.shopperId] ?? 'কেউ',
               today: today,
-              onTap: () => isManager ? _openAdd(e) : _showDetail(e, names),
+              onTap: () => _openDetail(e),
             ),
             const SizedBox(height: 12),
           ],
