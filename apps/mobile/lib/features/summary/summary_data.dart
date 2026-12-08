@@ -8,7 +8,7 @@ import '../mess/home_data.dart';
 class MemberLine {
   const MemberLine({
     required this.userId,
-    required this.name,
+    this.name,
     required this.active,
     required this.meals,
     required this.mealDeposit,
@@ -18,9 +18,13 @@ class MemberLine {
   });
 
   final String userId;
-  final String name;
+  // null = no name saved (a former member)
+  final String? name;
   final bool active;
   final num meals, mealDeposit, mealCost, sharedDeposit, sharedCost;
+
+  /// The name to show, resolved in the current language.
+  String get displayName => name ?? 'summary.formerMember'.tr();
 
   num deposit(Ledger l) => l == Ledger.meal ? mealDeposit : sharedDeposit;
   num cost(Ledger l) => l == Ledger.meal ? mealCost : sharedCost;
@@ -28,7 +32,7 @@ class MemberLine {
 
   factory MemberLine.fromRow(Map r) => MemberLine(
     userId: r['user_id'] as String,
-    name: (r['full_name'] as String?) ?? 'summary.formerMember'.tr(),
+    name: r['full_name'] as String?,
     active: r['is_active'] == true,
     meals: (r['meals'] as num?) ?? 0,
     mealDeposit: (r['meal_deposit'] as num?) ?? 0,
@@ -96,7 +100,8 @@ Future<MonthSummary> loadMonthSummary(SupabaseClient db, String mess, DateTime m
   final members = (r[1] as List).cast<Map>().map(MemberLine.fromRow).toList()
     ..sort((a, b) {
       if (a.active != b.active) return a.active ? -1 : 1; // former members last
-      return a.name.compareTo(b.name);
+      if (a.name == null || b.name == null) return a.name == null ? (b.name == null ? 0 : 1) : -1;
+      return a.name!.compareTo(b.name!);
     });
   final mo = r[2] as Map;
 

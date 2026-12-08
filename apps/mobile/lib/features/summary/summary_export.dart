@@ -47,7 +47,7 @@ class ReportData {
   final List<BazarEntry> bazar; // oldest first
   final List<SharedExpense> shared; // oldest first
 
-  late final Map<String, String> names = {for (final m in summary.members) m.userId: m.name};
+  late final Map<String, String> names = {for (final m in summary.members) m.userId: m.displayName};
   String name(String id) => names[id] ?? 'summary.formerMember'.tr();
 }
 
@@ -486,7 +486,7 @@ _Cell _final(num v, {bool bold = true}) {
   );
 }
 
-String _who(MemberLine m) => m.active ? m.name : 'summary.memberLeft'.tr(namedArgs: {'name': m.name});
+String _who(MemberLine m) => m.active ? m.displayName : 'summary.memberLeft'.tr(namedArgs: {'name': m.displayName});
 
 /// Meal khata per member: meals by time, cost, deposit, owes / gets back.
 class _MealSheet extends StatelessWidget {

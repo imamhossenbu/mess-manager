@@ -498,7 +498,7 @@ class MemberTable extends StatelessWidget {
           for (final m in members)
             row([
               Text(
-                m.active ? m.name : 'summary.memberLeft'.tr(namedArgs: {'name': m.name}),
+                m.active ? m.displayName : 'summary.memberLeft'.tr(namedArgs: {'name': m.displayName}),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

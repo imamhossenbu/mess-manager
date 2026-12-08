@@ -422,7 +422,7 @@ void main() {
       expect(s.carryOut(Ledger.shared), -7750);
     });
 
-    test('member line balance', () {
+    test('member line balance', () async {
       final m = MemberLine.fromRow({
         'user_id': 'u',
         'full_name': null,
@@ -432,7 +432,10 @@ void main() {
         'shared_deposit': 3500,
         'shared_cost': 4350,
       });
-      expect(m.name, 'সাবেক সদস্য');
+      expect(m.displayName, 'সাবেক সদস্য');
+      await useLanguage(AppLanguage.en);
+      expect(m.displayName, 'Former member');
+      await useLanguage(AppLanguage.bn);
       expect(m.balance(Ledger.meal), -694.68);
       expect(m.balance(Ledger.shared), -850);
     });
