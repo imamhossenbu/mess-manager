@@ -9,6 +9,7 @@ chat, notice, duty, poll আর সাপ্তাহিক menu। বাংল
 | Email template (OTP) | [`supabase/templates/`](supabase/templates/) | ✅ চালু |
 | Mobile app (Flutter) | [`apps/mobile/`](apps/mobile/) | 🚧 login, OTP, mess তৈরি/join, home |
 | Admin panel (Next.js) | [`apps/admin/`](apps/admin/) | শুরু হয়নি |
+| Download website (Vercel) | [`apps/website/`](apps/website/) | ✅ তৈরি, deploy বাকি |
 | Feature list | [`docs/SPEC.md`](docs/SPEC.md) | ✅ |
 
 ## শুরু করতে
