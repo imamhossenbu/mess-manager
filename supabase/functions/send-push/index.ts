@@ -107,15 +107,17 @@ function pickText(row: TextRow, locale: string): { title: string; body: string }
 async function locales(sb: SupabaseClient, users: string[]): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   if (!users.length) return out;
-  const { data } = await sb.from("profiles").select("id, locale").in("id", users);
+  const { data, error } = await sb.from("profiles").select("id, locale").in("id", users);
+  if (error) console.error("locales lookup failed; falling back to bn", error.message);
   for (const r of data ?? []) out.set(r.id as string, r.locale === "en" ? "en" : "bn");
   return out;
 }
 
 async function notificationPushes(sb: SupabaseClient, ids: string[]): Promise<Push[]> {
-  const { data } = await sb.from("notifications")
+  const { data, error } = await sb.from("notifications")
     .select("id, user_id, mess_id, type, title, body, title_en, body_en, data, read_at")
     .in("id", ids);
+  if (error) throw new Error(`notifications select failed: ${error.message}`);
   const rows = (data ?? []).filter((r) => !r.read_at);
   const recipients = [...new Set(rows.map((r) => r.user_id as string))];
   const prefs = await muted(sb, recipients);
