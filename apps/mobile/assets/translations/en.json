@@ -996,6 +996,7 @@
   },
   "duty": {
     "title": "Duty Roster",
+    "bazarName": "Bazar",
     "done": "Done",
     "all": "All",
     "step": {
@@ -1042,8 +1043,8 @@
       "cancelled": "Request cancelled",
       "incoming": "{name} wants to swap duty",
       "waiting": "Waiting for {name} to reply",
-      "askedYou": "Asks you to take {type} on {when}",
-      "askedThem": "You asked them to take {type} on {when}",
+      "askedYou": "Asks you to take {type}: {when}",
+      "askedThem": "You asked them to take {type}: {when}",
       "no": "No",
       "cancel": "Cancel request",
       "accept": "Accept",
@@ -1250,7 +1251,7 @@
     "menuPin": "Pin to the top",
     "menuEdit": "Edit",
     "wasShown": "Was shown until {day}",
-    "staysOn": "On the board · {until}",
+    "staysOn": "Notice board · {until}",
     "seenCount": {
       "one": "{} person saw it",
       "other": "{} people saw it"
@@ -1298,7 +1299,7 @@
     "meals": {
       "insert": "added {whose} meal for {day}{parts}",
       "delete": "deleted {whose} meal for {day}",
-      "one": "changed {whose} {meal} meals for {day}",
+      "one": "changed {whose} {meal} meal for {day}",
       "many": "changed {whose} meals for {day}"
     },
     "bazar": {

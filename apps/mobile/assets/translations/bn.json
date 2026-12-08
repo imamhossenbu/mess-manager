@@ -996,6 +996,7 @@
   },
   "duty": {
     "title": "Duty Roster",
+    "bazarName": "বাজার",
     "done": "হয়ে গেছে",
     "all": "সব",
     "step": {

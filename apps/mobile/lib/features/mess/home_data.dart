@@ -2,6 +2,8 @@ import 'package:easy_localization/easy_localization.dart' show StringTranslateEx
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/data_words.dart' show isBazarDutyName;
+import '../deposit/deposit_data.dart' show Ledger;
+import '../deposit/deposit_screen.dart' show ledgerName;
 import '../session/session_controller.dart';
 import '../shared/shared_data.dart' show sharedTitleOf;
 
@@ -235,7 +237,7 @@ ActivityItem _describe(Map r, Map<String, String?> names) {
       return ActivityItem(
           () => 'home.act.deposit'.tr(namedArgs: {
                 'name': who('user_id'),
-                'ledger': row['ledger'] == 'shared' ? 'Shared' : 'Meal',
+                'ledger': ledgerName(row['ledger'] == 'shared' ? Ledger.shared : Ledger.meal),
                 'edit': edited(),
               }),
           amount);

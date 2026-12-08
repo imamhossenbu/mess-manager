@@ -72,8 +72,8 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
     final t = widget.existing!;
     final ok = await showConfirmDialog(
       context,
-      title: 'duty.type.stopTitle'.tr(namedArgs: {'name': t.name}),
-      message: 'duty.type.stopMessage'.tr(namedArgs: {'name': t.name}),
+      title: 'duty.type.stopTitle'.tr(namedArgs: {'name': t.displayName}),
+      message: 'duty.type.stopMessage'.tr(namedArgs: {'name': t.displayName}),
       confirmLabel: 'duty.type.stopConfirm'.tr(),
       danger: true,
     );
@@ -82,7 +82,7 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
     try {
       await stopDutyType(ref.read(sessionProvider).client, t.id);
       if (mounted) {
-        showSnack(context, 'duty.type.stopped'.tr(namedArgs: {'name': t.name}));
+        showSnack(context, 'duty.type.stopped'.tr(namedArgs: {'name': t.displayName}));
         Navigator.pop(context, true);
       }
     } catch (e) {
@@ -117,7 +117,7 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
             children: [
               Text(
                 _editing
-                    ? 'duty.type.editTitle'.tr(namedArgs: {'name': widget.existing!.name})
+                    ? 'duty.type.editTitle'.tr(namedArgs: {'name': widget.existing!.displayName})
                     : 'duty.type.newTitle'.tr(),
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
@@ -241,7 +241,7 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
                 TextButton(
                   onPressed: _saving ? null : _stop,
                   style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-                  child: Text('duty.type.stop'.tr(namedArgs: {'name': widget.existing!.name})),
+                  child: Text('duty.type.stop'.tr(namedArgs: {'name': widget.existing!.displayName})),
                 ),
               ],
             ],

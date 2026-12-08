@@ -17,6 +17,14 @@ const chatReactions = ['👍', '❤️', '😂', '😮', '🙏'];
 /// app language, so the parser accepts all of them. This is data matching, not UI text.
 const mentionAllWords = {'সবাই', 'all'};
 
+/// "@all" / "@সবাই" as a whole word: not part of an email ("a@all.com") and not followed
+/// by a letter, mark, digit or underscore.
+final mentionAllRe = RegExp(
+  '(?<![\\p{L}\\p{M}\\p{N}_])@(?:${mentionAllWords.map(RegExp.escape).join('|')})(?![\\p{L}\\p{M}\\p{N}_])',
+  caseSensitive: false,
+  unicode: true,
+);
+
 /// The word shown in the composer's suggestion, in the current language.
 String get mentionAllWord => 'chat.mentionAllWord'.tr();
 
@@ -110,7 +118,7 @@ Tick tickFor(ChatMsg m, String me, Iterable<String> others, Map<String, ReadMark
       rest = rest.replaceAll(tag, ' ');
     }
   }
-  return (users: users, all: mentionAllWords.any((w) => rest.contains('@$w')));
+  return (users: users, all: mentionAllRe.hasMatch(rest));
 }
 
 /// The "@part" being typed right before the cursor, or null.

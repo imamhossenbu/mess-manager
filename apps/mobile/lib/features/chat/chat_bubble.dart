@@ -45,10 +45,10 @@ typedef TextPart = ({String text, String kind}); // kind: plain | mention | link
 
 /// Splits text into plain runs, "@name"/"@all" mentions and http(s) links.
 List<TextPart> splitMessageText(String text, Iterable<String> names) {
-  final tags = [...names.where((n) => n.trim().isNotEmpty), ...mentionAllWords]
-    ..sort((a, b) => b.length.compareTo(a.length));
-  final mentionRe = tags.map((n) => RegExp.escape('@$n')).join('|');
-  final re = RegExp('(${_urlRe.pattern})|($mentionRe)', caseSensitive: false);
+  final tags = names.where((n) => n.trim().isNotEmpty).toList()..sort((a, b) => b.length.compareTo(a.length));
+  final nameRe = tags.map((n) => RegExp.escape('@$n')).join('|');
+  final mentionRe = nameRe.isEmpty ? mentionAllRe.pattern : '$nameRe|${mentionAllRe.pattern}';
+  final re = RegExp('(${_urlRe.pattern})|($mentionRe)', caseSensitive: false, unicode: true);
   final out = <TextPart>[];
   var last = 0;
   for (final m in re.allMatches(text)) {

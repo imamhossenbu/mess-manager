@@ -14,7 +14,7 @@ import 'package:mess_manager/features/entry/entry_data.dart';
 import 'package:mess_manager/features/entry/entry_detail_screen.dart' show EntryDetailScreen, CommentCard;
 import 'package:mess_manager/features/support/support_screens.dart' show AdminChatScreen, SupportScreen, TicketScreen;
 import 'package:mess_manager/core/fmt.dart';
-import 'package:mess_manager/core/data_words.dart' show isBazarDutyName;
+import 'package:mess_manager/core/data_words.dart' show dutyNameText, isBazarDutyName;
 import 'package:mess_manager/features/gate/gate_screens.dart' show maintenanceTimeLabel, blockedMessage;
 import 'package:mess_manager/features/activity/activity_data.dart';
 import 'package:mess_manager/features/balance/balance_data.dart';
@@ -602,6 +602,43 @@ void main() {
     });
   });
 
+  group('bazar duty name', () {
+    test('the app-created bazar name follows the language; typed names stay', () async {
+      addTearDown(() => useLanguage(AppLanguage.bn));
+      expect(dutyNameText('বাজার'), 'বাজার');
+      expect(dutyNameText('রান্না'), 'রান্না');
+      await useLanguage(AppLanguage.en);
+      expect(dutyNameText('বাজার'), 'Bazar');
+      expect(dutyNameText('রান্না'), 'রান্না');
+      expect(dutyNameText('Cleaning'), 'Cleaning');
+      expect(dutyNameText('সকালের বাজার'), 'সকালের বাজার');
+      const t = DutyType(id: 'i', name: 'বাজার', step: 1, rotation: [], colorIndex: 0);
+      expect(t.displayName, 'Bazar');
+    });
+  });
+
+  group('member names resolved at display', () {
+    test('an empty profile name shows the current language word', () async {
+      addTearDown(() => useLanguage(AppLanguage.bn));
+      const m = MemberLite(userId: 'u', name: '', active: true, isManager: false);
+      const named = MemberLite(userId: 'u', name: 'Rahim', active: true, isManager: false);
+      expect(m.name, 'নাম নেই');
+      await useLanguage(AppLanguage.en);
+      expect(m.name, 'No name');
+      expect(named.name, 'Rahim');
+    });
+  });
+
+  group('shared title prefill', () {
+    test('a default title starts empty in the edit form, a typed one is kept', () async {
+      addTearDown(() => useLanguage(AppLanguage.bn));
+      await useLanguage(AppLanguage.en);
+      expect(sharedTitleForEdit('ভাড়া', 'ভাড়া'), '');
+      expect(sharedTitleForEdit('Shared খরচ', null), '');
+      expect(sharedTitleForEdit('Dec bill', 'ভাড়া'), 'Dec bill');
+    });
+  });
+
   group('polls', () {
     final now = DateTime(2026, 12, 7, 15, 0); // Monday
     Poll poll({DateTime? closes, List<List<String>> votes = const [[], []]}) => Poll(
@@ -627,6 +664,13 @@ void main() {
       expect(pollStatus(poll(closes: DateTime(2026, 12, 8, 22)), now), 'চলছে · কাল রাত ১০টায় শেষ');
       expect(pollStatus(poll(closes: DateTime(2026, 12, 11, 13, 30)), now), 'চলছে · শুক্রবার দুপুর ১:৩০-এ শেষ');
       expect(pollStatus(poll(closes: DateTime(2026, 11, 29, 22)), now), 'শেষ হয়েছে · ২৯ নভেম্বর');
+    });
+
+    test('status line in English: relative day is lower case mid-sentence', () async {
+      addTearDown(() => useLanguage(AppLanguage.bn));
+      await useLanguage(AppLanguage.en);
+      expect(pollStatus(poll(closes: DateTime(2026, 12, 8, 22)), now), 'Open · ends tomorrow 10 PM');
+      expect(pollStatus(poll(closes: DateTime(2026, 12, 11, 13, 30)), now), 'Open · ends Friday 1:30 PM');
     });
 
     test('result line', () {
@@ -805,7 +849,7 @@ void main() {
         old: {'user_id': 'a', 'date': '2026-12-06', 'dinner': 1, 'guest': 0},
         now: {'user_id': 'a', 'date': '2026-12-06', 'dinner': 1, 'guest': 2},
       );
-      expect(l.text, 'changed their own guest meals for yesterday');
+      expect(l.text, 'changed their own guest meal for yesterday');
       expect((l.old, l.now), ('0', '2'));
       expect(l.kind, 'Meals · Changed');
       expect(activityFilters.map((f) => f.$1).first, 'All');
@@ -859,6 +903,21 @@ void main() {
       expect(mentionAllWord, 'all');
       await useLanguage(AppLanguage.bn);
       expect(mentionAllWord, 'সবাই');
+    });
+
+    test('mention-all matches whole words only, any case, in both app languages', () async {
+      for (final lang in AppLanguage.values) {
+        await useLanguage(lang);
+        addTearDown(() => useLanguage(AppLanguage.bn));
+        for (final yes in ['@all', '@All', '@ALL hi', 'hey @all, dinner', '@সবাই', '@সবাই আজ', 'x @all!']) {
+          expect(findMentions(yes, names).all, isTrue, reason: yes);
+        }
+        for (final no in ['@allow', '@alliance', '@all_x', '@all2', '@সবাইকে', 'mail@all.com x', '@alls']) {
+          expect(findMentions(no, names).all, isFalse, reason: no);
+        }
+        expect(splitMessageText('@allow @all', const []).map((p) => p.kind).toList(), ['plain', 'mention']);
+        expect(splitMessageText('@All hi', const []).first.kind, 'mention');
+      }
     });
 
     test('list items: day labels in English', () async {
@@ -1040,6 +1099,9 @@ void main() {
       expect(deleteConfirmWord, 'DELETE');
       expect(deleteWordMatches('DELETE'), isTrue);
       expect(deleteWordMatches('মুছে ফেলুন'), isFalse);
+      expect(deleteWordMatches(' delete '), isTrue);
+      expect(deleteWordMatches('Delete'), isTrue);
+      expect(deleteWordMatches('delet'), isFalse);
     });
 
     test('rows parse data values as strings and mark read', () {

@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart' show StringTranslateEx
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../core/data_words.dart' show isBazarDutyName;
+import '../../core/data_words.dart' show dutyNameText, isBazarDutyName;
 import '../../core/fmt.dart';
 import '../../core/theme.dart';
 import '../mess/home_data.dart' show isoDate, todayBd;
@@ -48,6 +48,9 @@ class DutyType {
   Color get color => dutyPalette[colorIndex % dutyPalette.length];
 
   bool get isBazar => isBazarDutyName(name);
+
+  /// The name to show: the app's own bazar name follows the language.
+  String get displayName => dutyNameText(name);
 }
 
 /// "প্রতিদিন" / "একদিন পর পর" / "সপ্তাহে ১ দিন" / "৩ দিন পর পর"

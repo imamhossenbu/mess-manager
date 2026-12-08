@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart' show StringTranslateEx
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/data_words.dart' show dutyNameText;
 import '../../core/fmt.dart';
 import '../../core/language.dart';
 import '../../core/theme.dart';
@@ -292,7 +293,7 @@ ActivityLine describeActivity(Map r, Map<String, String> names, DateTime today) 
         text = t('notice.edit', args);
       }
     case 'duty_types':
-      final args = {'name': '${row['name'] ?? t('duty.word')}'};
+      final args = {'name': row['name'] == null ? t('duty.word') : dutyNameText('${row['name']}')};
       if (action == 'insert') {
         text = t('duty.insert', args);
       } else if (action == 'delete') {
@@ -301,8 +302,8 @@ ActivityLine describeActivity(Map r, Map<String, String> names, DateTime today) 
         text = t('duty.stop', args);
       } else if (changed('name')) {
         text = t('duty.rename');
-        old = '${oldRow['name']}';
-        now = '${newRow['name']}';
+        old = dutyNameText('${oldRow['name']}');
+        now = dutyNameText('${newRow['name']}');
       } else {
         text = t('duty.reshuffle', args);
       }
@@ -311,8 +312,8 @@ ActivityLine describeActivity(Map r, Map<String, String> names, DateTime today) 
         text = t('mess.insert', {'name': '${row['name'] ?? ''}'});
       } else if (changed('name')) {
         text = t('mess.rename');
-        old = '${oldRow['name']}';
-        now = '${newRow['name']}';
+        old = dutyNameText('${oldRow['name']}');
+        now = dutyNameText('${newRow['name']}');
       } else if (changed('menu_enabled')) {
         text = t(newRow['menu_enabled'] == true ? 'mess.menuOn' : 'mess.menuOff');
       } else if (changed('menu_repeat_weekly')) {

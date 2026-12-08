@@ -43,6 +43,10 @@ String sharedTitleOf(String title, String? category) {
   return title;
 }
 
+/// What the edit form's title field starts with: empty for a default title (a category id
+/// or the old default), so saving unchanged keeps the default; a typed title as it is.
+String sharedTitleForEdit(String title, String? category) => sharedTitleOf(title, category) != title ? '' : title;
+
 String sharedTitleText(SharedExpense e) => sharedTitleOf(e.title, e.category);
 
 class SharedExpense {

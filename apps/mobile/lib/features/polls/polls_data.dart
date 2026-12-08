@@ -161,7 +161,10 @@ String pollStatus(Poll p, DateTime now) {
   final c = bnClock(p.closesAt!);
   // Bangla joins "-এ" / "য়" to the time; English has no ending
   final at = (p.closesAt!.minute == 0 ? 'polls.clock.atHour' : 'polls.clock.at').tr(namedArgs: {'c': c});
-  return 'polls.status.runningUntil'.tr(namedArgs: {'day': bnDayWord(p.closesAt!, now), 'at': at});
+  // "ends tomorrow 10 PM": relative words are lower case mid-sentence in English
+  final day = bnDayWord(p.closesAt!, now);
+  final relative = {'common.today', 'common.tomorrow', 'chat.yesterday'}.any((k) => day == k.tr());
+  return 'polls.status.runningUntil'.tr(namedArgs: {'day': relative ? day.toLowerCase() : day, 'at': at});
 }
 
 /// "জয়ী: খিচুড়ি (৪ ভোট)" / "সমান: রুটি ও খিচুড়ি (২ ভোট করে)" / "কেউ ভোট দেয়নি"

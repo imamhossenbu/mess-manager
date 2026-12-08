@@ -25,7 +25,9 @@ class AddSharedScreen extends ConsumerStatefulWidget {
 
 class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
   late String? _category = widget.existing?.category ?? sharedCategories.first.$1;
-  late final _title = TextEditingController(text: widget.existing?.title ?? '');
+  late final _title = TextEditingController(
+    text: widget.existing == null ? '' : sharedTitleForEdit(widget.existing!.title, widget.existing!.category),
+  );
   late final _amount = TextEditingController(
     text: widget.existing == null ? '' : bnDigits(_plain(widget.existing!.amount)),
   );

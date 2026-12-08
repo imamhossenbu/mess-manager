@@ -162,7 +162,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                 children: [
                   _Dot(t.color, size: 12),
                   const SizedBox(width: 10),
-                  Text(t.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  Text(t.displayName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                 ],
               ),
               const SizedBox(height: 4),
@@ -217,7 +217,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
     final db = s.client;
     switch (act) {
       case _Act.done:
-        await _run(() => markDutyDone(db, e.id, true), 'duty.snack.done'.tr(namedArgs: {'name': t.name}));
+        await _run(() => markDutyDone(db, e.id, true), 'duty.snack.done'.tr(namedArgs: {'name': t.displayName}));
       case _Act.undone:
         await _run(() => markDutyDone(db, e.id, false), 'duty.snack.undone'.tr());
       case _Act.swap:
@@ -225,18 +225,18 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
       case _Act.reassign:
         final to = await _pickPerson(
           people.values.where((m) => m.active && m.userId != e.userId).toList(),
-          title: 'duty.reassign.title'.tr(namedArgs: {'when': dutyWhen(e.date, today), 'name': t.name}),
+          title: 'duty.reassign.title'.tr(namedArgs: {'when': dutyWhen(e.date, today), 'name': t.displayName}),
         );
         if (to == null || !mounted) return;
         final until = await _pickUntil(e.date, t, to.name);
         if (until == null) return;
         if (until == e.date) {
-          await _run(() => reassignDuty(db, e.id, to.userId), 'duty.reassign.one'.tr(namedArgs: {'name': t.name, 'to': to.name}));
+          await _run(() => reassignDuty(db, e.id, to.userId), 'duty.reassign.one'.tr(namedArgs: {'name': t.displayName, 'to': to.name}));
         } else {
           await _run(
             () => assignDutyRange(db, t.id, e.date, until, to.userId),
             'duty.reassign.range'.tr(
-              namedArgs: {'until': dutyDayLabel(until, today), 'name': t.name, 'to': to.name},
+              namedArgs: {'until': dutyDayLabel(until, today), 'name': t.displayName, 'to': to.name},
             ),
           );
         }
@@ -252,7 +252,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
       showDragHandle: true,
       backgroundColor: AppColors.surface,
       builder: (_) => _SwapSheet(
-        title: 'duty.swap.sheetTitle'.tr(namedArgs: {'when': dutyWhen(e.date, todayBd()), 'name': t.name}),
+        title: 'duty.swap.sheetTitle'.tr(namedArgs: {'when': dutyWhen(e.date, todayBd()), 'name': t.displayName}),
         people: people.values.where((m) => m.active && m.userId != s.user!.id).toList(),
       ),
     );
@@ -276,7 +276,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 0, 18, 6),
               child: Text(
-                'duty.until.title'.tr(namedArgs: {'who': who, 'name': t.name}),
+                'duty.until.title'.tr(namedArgs: {'who': who, 'name': t.displayName}),
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ),
@@ -417,7 +417,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                     ),
                     for (final t in b.types)
                       _TypeChip(
-                        label: t.name,
+                        label: t.displayName,
                         color: t.color,
                         selected: _filter == t.id,
                         onTap: () => setState(() => _filter = _filter == t.id ? null : t.id),
@@ -486,7 +486,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                     swap: w,
                     incoming: w.to == me,
                     otherName: nameOf(w.to == me ? w.from : w.to, full: true),
-                    typeName: b.type(w.typeId)?.name ?? 'duty.word'.tr(),
+                    typeName: b.type(w.typeId)?.displayName ?? 'duty.word'.tr(),
                     when: dutyWhen(w.date, today),
                     onAccept: () => _run(() => respondDutySwap(s.client, w.id, true), 'duty.swap.accepted'.tr()),
                     onReject: () => _run(
@@ -500,7 +500,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                   padding: const EdgeInsets.only(bottom: 14),
                   child: _NextCard(
                     when: dutyWhen(b.next!.date, today),
-                    typeName: b.type(b.next!.typeId)!.name,
+                    typeName: b.type(b.next!.typeId)!.displayName,
                     canSwap: !b.swaps.any((w) => w.rosterId == b.next!.id),
                     onSwap: () => _askSwap(b.next!, people),
                   ),
@@ -535,7 +535,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                               () => markDutyDone(s.client, e.id, !e.done),
                               e.done
                                   ? 'duty.snack.undone'.tr()
-                                  : 'duty.snack.done'.tr(namedArgs: {'name': b.type(e.typeId)!.name}),
+                                  : 'duty.snack.done'.tr(namedArgs: {'name': b.type(e.typeId)!.displayName}),
                             ),
                             onTap: () => _openEntry(e, people),
                           ),
@@ -787,7 +787,7 @@ class _DutyRow extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              type.name,
+              type.displayName,
               style: TextStyle(
                 fontSize: 15,
                 color: done ? AppColors.muted : AppColors.ink,

@@ -53,6 +53,12 @@ select id, status_code, left(content::text, 200) from net._http_response order b
 select type, title, pushed_at from public.notifications order by created_at desc limit 5;
 ```
 
+## Bangla / English রিলিজের ক্রম
+
+১. migration `20261208000100` (আগেই apply করা আছে)।
+২. `npx supabase functions deploy send-push --remote="$SUPABASE_PROJECT_REF" --no-verify-jwt --use-api`
+৩. তারপর অ্যাপ রিলিজ করুন।
+
 ## Planned
 
 - `send-broadcast`: sends admin broadcasts to the chosen users.

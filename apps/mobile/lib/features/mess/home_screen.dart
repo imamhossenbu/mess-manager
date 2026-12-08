@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/data_words.dart' show dutyNameText;
 import '../../core/fmt.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
@@ -551,7 +552,7 @@ class _HomeTab extends ConsumerWidget {
                   .push(MaterialPageRoute(builder: (_) => const DutyScreen())),
               title: duty == null
                   ? 'home.notDecidedShort'.tr()
-                  : '${bnRelativeDay(duty.date, d.today)} · ${duty.duty}',
+                  : '${bnRelativeDay(duty.date, d.today)} · ${dutyNameText(duty.duty)}',
             ),
           ),
           const SizedBox(width: 10),

@@ -16,11 +16,16 @@ String initialOf(String name) => name.trim().isEmpty ? '?' : name.trim().charact
 String firstName(String name) => name.trim().split(RegExp(r'\s+')).first;
 
 class MemberLite {
-  const MemberLite({required this.userId, required this.name, required this.active, required this.isManager});
+  const MemberLite({required this.userId, required String name, required this.active, required this.isManager})
+      // ignore: prefer_initializing_formals
+      : _name = name;
   final String userId;
-  final String name;
+  final String _name;
   final bool active;
   final bool isManager;
+
+  /// "No name" is looked up when shown, so a cached list follows a language switch.
+  String get name => _name.trim().isEmpty ? 'meals.noName'.tr() : _name;
 }
 
 /// Everyone who has ever been in the mess, active first, in join order.
@@ -35,9 +40,7 @@ final messMembersProvider = FutureProvider.autoDispose<List<MemberLite>>((ref) a
     for (final r in rows.cast<Map>())
       MemberLite(
         userId: r['user_id'] as String,
-        name: ((r['profiles'] as Map?)?['full_name'] as String?)?.trim().isNotEmpty == true
-            ? (r['profiles'] as Map)['full_name'] as String
-            : 'meals.noName'.tr(),
+        name: ((r['profiles'] as Map?)?['full_name'] as String?) ?? '',
         active: r['left_at'] == null,
         isManager: r['role'] == 'manager',
       ),

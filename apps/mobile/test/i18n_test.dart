@@ -46,11 +46,11 @@ final _dataWordLines = <String, RegExp>{
   // Bangla digit table: phone numbers may be typed with Bangla digits
   'lib/features/settings/settings_data.dart': RegExp(r"^  const bn = '০১২৩৪৫৬৭৮৯';$"),
   'lib/features/bazar/bazar_data.dart': RegExp(
-    r"^(  const bn = '০১২৩৪৫৬৭৮৯';|\s+\.ilike\('name', '%বাজার%'\)|\s+\.insert\(\{\.\.\.values, 'mess_id': mess, 'name': 'বাজার', 'icon': 'shopping_bag'\}\))$",
+    r"^(  const bn = '০১২৩৪৫৬৭৮৯';)$",
   ),
   'lib/features/meals/meal_data.dart': RegExp(r"^  const bn = '০১২৩৪৫৬৭৮৯';$"),
   // duty type names are typed by the admin ("বাজার" = bazar): matched, not shown
-  'lib/core/data_words.dart': RegExp(r"^  return name.contains\('বাজার'\) \|\| name.toLowerCase\(\).contains\('bazar'\);$"),
+  'lib/core/data_words.dart': RegExp(r"^const bazarDutyName = 'বাজার';$"),
   // category ids stored in shared_expenses.category (data, not copy)
   'lib/features/shared/shared_data.dart': RegExp(r"^(  \('[^']+', 'shared\.cat\.\w+', Icons\.\w+\),|const _oldDefaultTitle = 'Shared খরচ';)$"),
 };

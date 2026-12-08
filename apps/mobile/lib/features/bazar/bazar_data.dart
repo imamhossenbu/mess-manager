@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/data_words.dart' show bazarDutyName;
 import '../mess/home_data.dart';
 
 class BazarEntry {
@@ -80,7 +81,7 @@ Future<BazarDuty?> loadBazarDuty(SupabaseClient db, String mess) async {
               .select('id, name, rotation, frequency, interval_days')
               .eq('mess_id', mess)
               .eq('is_active', true)
-              .ilike('name', '%বাজার%')
+              .or('name.ilike.%$bazarDutyName%,name.ilike.%bazar%')
               .order('created_at', ascending: true)
               .limit(1)
           as List;
@@ -142,7 +143,7 @@ Future<void> saveBazarRotation(
   if (existing == null) {
     final row = await db
         .from('duty_types')
-        .insert({...values, 'mess_id': mess, 'name': 'বাজার', 'icon': 'shopping_bag'})
+        .insert({...values, 'mess_id': mess, 'name': bazarDutyName, 'icon': 'shopping_bag'})
         .select('id')
         .single();
     id = row['id'] as String;

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/fmt.dart';
+import '../../core/language.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
@@ -11,11 +12,13 @@ import '../members/members_screen.dart';
 import '../session/session_controller.dart';
 import 'settings_data.dart';
 
-/// Word the user types to confirm deleting the account.
 /// The word the person types to confirm deleting the account: only the current language's word.
 String get deleteConfirmWord => 'settings.delete.word'.tr();
 
-bool deleteWordMatches(String typed) => typed.trim() == deleteConfirmWord;
+bool deleteWordMatches(String typed) {
+  final word = deleteConfirmWord;
+  return appLanguage.value == AppLanguage.en ? typed.trim().toLowerCase() == word.toLowerCase() : typed.trim() == word;
+}
 
 /// Name, room and mobile number.
 class EditProfileScreen extends ConsumerStatefulWidget {
