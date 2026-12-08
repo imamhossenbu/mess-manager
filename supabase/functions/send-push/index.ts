@@ -93,12 +93,33 @@ async function muted(sb: SupabaseClient, users: string[]): Promise<Map<string, S
   return out;
 }
 
+type TextRow = { title: string; body: string | null; title_en: string | null; body_en: string | null };
+
+/** English pair only for locale 'en' with an English title; otherwise (or for broadcasts / old rows) Bangla. */
+function pickText(row: TextRow, locale: string): { title: string; body: string } {
+  if (locale === "en" && row.title_en != null) {
+    return { title: row.title_en, body: row.body_en ?? row.body ?? "" };
+  }
+  return { title: row.title, body: row.body ?? "" };
+}
+
+/** user id -> 'bn' | 'en' in one query; missing profiles count as 'bn'. */
+async function locales(sb: SupabaseClient, users: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  if (!users.length) return out;
+  const { data } = await sb.from("profiles").select("id, locale").in("id", users);
+  for (const r of data ?? []) out.set(r.id as string, r.locale === "en" ? "en" : "bn");
+  return out;
+}
+
 async function notificationPushes(sb: SupabaseClient, ids: string[]): Promise<Push[]> {
   const { data } = await sb.from("notifications")
-    .select("id, user_id, mess_id, type, title, body, data, read_at")
+    .select("id, user_id, mess_id, type, title, body, title_en, body_en, data, read_at")
     .in("id", ids);
   const rows = (data ?? []).filter((r) => !r.read_at);
-  const prefs = await muted(sb, [...new Set(rows.map((r) => r.user_id as string))]);
+  const recipients = [...new Set(rows.map((r) => r.user_id as string))];
+  const prefs = await muted(sb, recipients);
+  const loc = await locales(sb, recipients);
   return rows
     .filter((r) => {
       const cat = CATEGORY[r.type] ?? null;
@@ -106,8 +127,7 @@ async function notificationPushes(sb: SupabaseClient, ids: string[]): Promise<Pu
     })
     .map((r) => ({
       userId: r.user_id,
-      title: r.title,
-      body: r.body ?? "",
+      ...pickText(r, loc.get(r.user_id) ?? "bn"),
       data: {
         notification_id: r.id,
         type: r.type,
@@ -133,14 +153,20 @@ async function chatPushes(sb: SupabaseClient, id: string): Promise<Push[]> {
   const skip = new Set<string>([m.sender_id, ...(mentions ?? []).map((r) => r.user_id as string)]);
   const users = (members ?? []).map((r) => r.user_id as string).filter((u) => !skip.has(u));
   const prefs = await muted(sb, users);
-  const preview = m.type === "voice" ? "🎤 Voice message" : m.type === "image" ? "📷 ছবি" : (m.body ?? "");
+  const loc = await locales(sb, users);
+  const previewFor = (u: string) =>
+    m.type === "voice"
+      ? "🎤 Voice message"
+      : m.type === "image"
+      ? (loc.get(u) === "en" ? "📷 Photo" : "📷 ছবি")
+      : (m.body ?? "");
   const who = sender?.full_name ?? "কেউ";
   return users
     .filter((u) => !prefs.get(u)?.has("chat"))
     .map((u) => ({
       userId: u,
       title: mess?.name ?? "Chat",
-      body: `${who}: ${preview}`.slice(0, 200),
+      body: `${who}: ${previewFor(u)}`.slice(0, 200),
       data: { type: "chat", mess_id: m.mess_id, message_id: m.id },
       tag: `chat-${m.mess_id}`,
     }));
