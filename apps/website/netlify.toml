@@ -1,0 +1,24 @@
+# Netlify: static site, nothing to build. Base directory in the Netlify UI: apps/website
+[build]
+  publish = "."
+
+[build.environment]
+  # sharp and the font packages are only for tools/; don't install them on deploy.
+  NPM_FLAGS = "--omit=dev"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
