@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mess_manager/features/support/support_screens.dart' show AdminChatScreen, SupportScreen, TicketScreen;
 import 'package:mess_manager/core/bn.dart';
 import 'package:mess_manager/features/activity/activity_data.dart';
 import 'package:mess_manager/features/balance/balance_data.dart';
@@ -756,7 +757,10 @@ void main() {
       expect(notificationPage('duty', {}), isA<DutyScreen>());
       expect(notificationPage('duty_swap', {}), isA<DutyScreen>());
       expect(notificationPage('objection', {'entry_type': 'shared_expense'}), isA<SharedScreen>());
-      expect(notificationPage('ticket_reply', {}), isNull);
+      expect(notificationPage('ticket_reply', {}), isA<SupportScreen>());
+      expect(notificationPage('ticket_reply', {'ticket_id': 't1'}), isA<TicketScreen>());
+      expect(notificationPage('admin_message', {}), isA<AdminChatScreen>());
+      expect(notificationPage('broadcast', {}), isNull);
     });
 
     test('push categories match the database check and hide manager-only rows', () {

@@ -7,6 +7,7 @@ import '../../core/env.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
 import '../session/session_controller.dart';
+import '../support/support_screens.dart';
 
 class _Centered extends StatelessWidget {
   const _Centered({required this.children});
@@ -160,7 +161,13 @@ class MessBlockedScreen extends ConsumerWidget {
           label: Text('Support: $email'),
         ),
       ],
-      const SizedBox(height: 22),
+      const SizedBox(height: 12),
+      TextButton.icon(
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SupportScreen())),
+        icon: const Icon(Icons.support_agent_rounded),
+        label: const Text('App-এর টিমকে লিখুন'),
+      ),
+      const SizedBox(height: 10),
       OutlinedButton(onPressed: s.refreshMembership, child: const Text('আবার দেখুন')),
       const SizedBox(height: 8),
       TextButton(onPressed: s.signOut, child: const Text('Logout')),

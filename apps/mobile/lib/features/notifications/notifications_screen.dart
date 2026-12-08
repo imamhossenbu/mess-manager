@@ -12,6 +12,7 @@ import '../notices/notices_screen.dart';
 import '../polls/polls_screen.dart';
 import '../session/session_controller.dart';
 import '../shared/shared_screen.dart';
+import '../support/support_screens.dart';
 import 'notifications_data.dart';
 import 'push_service.dart';
 
@@ -33,6 +34,8 @@ Widget? notificationPage(String type, Map<String, String> data) => switch (type)
   'deposit' => const DepositScreen(),
   'duty' || 'duty_swap' => const DutyScreen(),
   'poll' => const PollsScreen(),
+  'ticket_reply' => data['ticket_id'] == null ? const SupportScreen() : TicketScreen(ticketId: data['ticket_id']!),
+  'admin_message' => const AdminChatScreen(),
   'objection' => switch (data['entry_type']) {
     'deposit' => const DepositScreen(),
     'shared_expense' => const SharedScreen(),

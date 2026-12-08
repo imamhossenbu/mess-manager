@@ -28,6 +28,7 @@ import '../notifications/notifications_data.dart';
 import '../notifications/notifications_screen.dart';
 import '../notifications/push_service.dart';
 import '../settings/settings_screen.dart';
+import '../support/support_screens.dart';
 import 'home_data.dart';
 
 const _okGreen = Color(0xFF0F6B45);
@@ -1564,6 +1565,27 @@ class _MoreTab extends ConsumerWidget {
         _MoreGroup(title: 'মেসের কাজ', items: life),
         const SizedBox(height: 22),
         _MoreGroup(title: 'মেস', items: mess),
+        const SizedBox(height: 22),
+        _MoreGroup(
+          title: 'সাহায্য',
+          items: [
+            (
+              icon: Icons.support_agent_rounded,
+              color: AppColors.shared,
+              title: 'Help ও Support',
+              hint: 'হিসাব বা app নিয়ে প্রশ্ন, উত্তর দেবে app-এর টিম',
+              onTap: () => open(const SupportScreen()),
+            ),
+            if (m.isManager)
+              (
+                icon: Icons.forum_outlined,
+                color: AppColors.shared,
+                title: 'Admin টিমকে লিখুন',
+                hint: 'Manager হিসেবে app-এর টিমের সাথে সরাসরি কথা',
+                onTap: () => open(const AdminChatScreen()),
+              ),
+          ],
+        ),
         const SizedBox(height: 22),
         _WhiteBox(
           child: Material(
