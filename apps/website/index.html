@@ -27,7 +27,16 @@
     document.documentElement.dataset.theme = t;
     if (localStorage.getItem('mm-lang') === 'en') document.documentElement.lang = 'en';
   } catch (e) {}
+  // Hero intro start state; js/site.js runs it. If the script never runs, show the hero anyway.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('intro');
+    setTimeout(function () {
+      var c = document.documentElement.classList;
+      if (!c.contains('intro-run')) c.remove('intro');
+    }, 2500);
+  }
 </script>
+<script type="module" src="js/site.js"></script>
 </head>
 <body>
 
@@ -123,7 +132,7 @@
     <strong data-flow-title data-i18n="s4.t">হোম</strong>
     <span data-flow-body data-i18n="s4.b">লাইভ meal rate, নিজের খাতা আর আজকের মিল</span>
   </div>
-  <div class="wrap chips" role="tablist">
+  <div class="wrap chips" role="group" aria-label="App screens">
     <button type="button" class="chip" data-shot-chip data-i18n="s1.t">মিল Calendar</button>
     <button type="button" class="chip" data-shot-chip data-i18n="s2.t">বাজার</button>
     <button type="button" class="chip" data-shot-chip data-i18n="s3.t">মেসের Chat</button>

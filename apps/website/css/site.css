@@ -96,6 +96,14 @@ html[lang="bn"] .pill-toggle [data-lang="bn"], html[lang="en"] .pill-toggle [dat
 [data-theme="dark"] .icon-btn .i-sun { display: block; }
 @media (max-width: 860px) { .nav { display: none; } }
 @media (max-width: 420px) { .header-dl { display: none; } }
+@media (max-width: 480px) {
+  .header-row { flex-wrap: nowrap; gap: 10px; }
+  .wrap { width: min(1160px, 100% - 32px); }
+  .brand { font-size: 17px; gap: 8px; }
+  .brand img { width: 32px; height: 32px; }
+  .header-tools { gap: 8px; }
+  .pill-toggle span { padding: 9px 10px; }
+}
 
 /* Hero */
 .hero { position: relative; overflow: hidden; padding-top: clamp(40px, 8vw, 84px); }
