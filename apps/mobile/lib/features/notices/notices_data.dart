@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../core/bn.dart';
+import '../../core/fmt.dart';
 import '../mess/home_data.dart' show isoDate;
 
 /// notice_category in the DB, in the order the create screen shows them.

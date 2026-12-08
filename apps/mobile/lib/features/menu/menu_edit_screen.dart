@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/bn.dart';
+import '../../core/fmt.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
@@ -111,7 +111,7 @@ class _MenuEditScreenState extends ConsumerState<MenuEditScreen> {
     try {
       await copyMenuDay(s.client, s.membership!.messId, _m.editWeek, from, to);
       final where = to.length == 6 ? 'সব দিনে' : '${bnDigits(to.length)} দিনে';
-      if (mounted) showSnack(context, '${menuDayFull[from]}-এর menu $where copy হয়েছে');
+      if (mounted) showSnack(context, '${weekdayFull(from)}-এর menu $where copy হয়েছে');
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e), kind: ToastKind.error);
     }
@@ -150,7 +150,7 @@ class _MenuEditScreenState extends ConsumerState<MenuEditScreen> {
                   if (d > 0) const SizedBox(width: 6),
                   Expanded(
                     child: _DayPill(
-                      label: menuDayShort[d],
+                      label: weekdayShort(d),
                       selected: d == _day,
                       today: d == today,
                       onTap: () => setState(() => _day = d),
@@ -161,7 +161,7 @@ class _MenuEditScreenState extends ConsumerState<MenuEditScreen> {
             ),
             const SizedBox(height: 14),
             Text(
-              _day == today ? '${menuDayFull[_day]} (আজ)' : menuDayFull[_day],
+              _day == today ? '${weekdayFull(_day)} (আজ)' : weekdayFull(_day),
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
@@ -202,7 +202,7 @@ class _MenuEditScreenState extends ConsumerState<MenuEditScreen> {
                     onTap: _saving ? null : _copy,
                     leading: Icon(Icons.copy_all_outlined, color: AppColors.primary),
                     title: Text(
-                      '${menuDayShort[_day]}-এর menu অন্য দিনে copy করুন',
+                      '${weekdayShort(_day)}-এর menu অন্য দিনে copy করুন',
                       style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary),
                     ),
                   ),
@@ -365,7 +365,7 @@ class _CopySheetState extends State<_CopySheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '${menuDayFull[widget.from]}-এর menu কোন কোন দিনে বসাবেন?',
+              '${weekdayFull(widget.from)}-এর menu কোন কোন দিনে বসাবেন?',
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
@@ -382,7 +382,7 @@ class _CopySheetState extends State<_CopySheet> {
                 ),
                 for (final d in others)
                   FilterChip(
-                    label: Text(menuDayShort[d]),
+                    label: Text(weekdayShort(d)),
                     selected: _to.contains(d),
                     onSelected: (on) => setState(() => on ? _to.add(d) : _to.remove(d)),
                   ),

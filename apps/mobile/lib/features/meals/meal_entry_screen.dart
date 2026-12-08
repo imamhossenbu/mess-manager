@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/bn.dart';
+import '../../core/fmt.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
@@ -284,7 +284,7 @@ class _DayChip extends StatelessWidget {
               border: Border.all(color: selected ? AppColors.primary : AppColors.line),
             ),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text(day == today ? 'আজ' : bnWeekShort[menuDay(day)],
+              Text(day == today ? 'আজ' : weekdayShort(menuDay(day)),
                   style: TextStyle(fontSize: 11, color: selected ? Colors.white : AppColors.ink)),
               Text(bnDigits(day.day),
                   style: TextStyle(

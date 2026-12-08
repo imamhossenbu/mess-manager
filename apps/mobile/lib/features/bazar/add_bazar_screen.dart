@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 
-import '../../core/bn.dart';
+import '../../core/fmt.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
@@ -13,10 +13,8 @@ import '../mess/home_data.dart';
 import '../session/session_controller.dart';
 import 'bazar_data.dart';
 
-const bnWeekFull = ['শনিবার', 'রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার'];
-
 /// "৭ ডিসেম্বর ২০২৬, সোমবার"
-String bnFullDate(DateTime d) => '${bnDayMonth(d)} ${bnDigits(d.year)}, ${bnWeekFull[menuDay(d)]}';
+String bnFullDate(DateTime d) => '${bnDayMonth(d)} ${bnDigits(d.year)}, ${weekdayFull(menuDay(d))}';
 
 /// Manager: add a bazar, or edit/delete one ([existing]).
 class AddBazarScreen extends ConsumerStatefulWidget {

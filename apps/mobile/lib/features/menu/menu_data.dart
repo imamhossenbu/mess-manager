@@ -1,14 +1,10 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../core/bn.dart';
+import '../../core/fmt.dart';
 import '../mess/home_data.dart' show isoDate, menuDay;
 
 /// weekly_menu meal_time values, in the order they're shown.
 const mealTimes = [('breakfast', 'সকাল'), ('lunch', 'দুপুর'), ('dinner', 'রাত')];
-
-/// Saturday..Friday (weekly_menu.day 0..6).
-const menuDayShort = ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র'];
-const menuDayFull = ['শনিবার', 'রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার'];
 
 /// The Saturday a date's week starts on.
 DateTime menuWeekStart(DateTime d) {

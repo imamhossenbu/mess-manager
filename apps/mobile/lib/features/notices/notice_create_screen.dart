@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../../core/bn.dart';
+import '../../core/fmt.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
-import '../bazar/add_bazar_screen.dart' show ReceiptImage, bnFullDate, bnWeekFull;
+import '../bazar/add_bazar_screen.dart' show ReceiptImage, bnFullDate;
 import '../mess/home_data.dart';
 import '../session/session_controller.dart';
 import 'notices_data.dart';
@@ -19,7 +19,7 @@ String showUntil(DateTime? lastDay, DateTime today) {
   final diff = lastDay.difference(today).inDays;
   if (diff == 0) return 'আজ পর্যন্ত';
   if (diff == 1) return 'কাল পর্যন্ত';
-  if (diff > 1 && diff < 7) return '${bnWeekFull[menuDay(lastDay)]} পর্যন্ত';
+  if (diff > 1 && diff < 7) return '${weekdayFull(menuDay(lastDay))} পর্যন্ত';
   return '${bnDayMonth(lastDay)} পর্যন্ত';
 }
 

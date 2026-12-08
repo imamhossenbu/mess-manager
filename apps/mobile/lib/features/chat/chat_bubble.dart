@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/bn.dart';
+import '../../core/fmt.dart';
 import '../../core/theme.dart';
 import '../meals/meal_data.dart' show firstName;
 import 'chat_data.dart';

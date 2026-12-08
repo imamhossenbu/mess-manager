@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
-import '../core/bn.dart';
+import '../core/fmt.dart';
 import '../core/theme.dart';
 
 // App-styled toast, confirm dialog and date picker (from the design canvas),
@@ -240,8 +240,6 @@ Future<bool> showConfirmDialog(
   return ok == true;
 }
 
-const _bnWeekShort = ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র'];
-
 /// Bangla month calendar in a bottom sheet (Saturday first, Bangla digits).
 /// Tapping a day picks it. Days outside [first]..[last] can't be picked.
 Future<DateTime?> showBnDatePicker(
@@ -322,7 +320,7 @@ class _BnCalendarState extends State<_BnCalendar> {
             const SizedBox(height: 4),
             Row(
               children: [
-                for (final w in _bnWeekShort)
+                for (final w in [for (var i = 0; i < 7; i++) weekdayShort(i)])
                   Expanded(
                     child: Text(
                       w,

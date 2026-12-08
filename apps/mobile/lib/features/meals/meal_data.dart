@@ -10,9 +10,6 @@ num nextMealValue(num v) => v >= 2 ? 0 : v + 0.5;
 
 num liveRate(num bazar, num meals) => meals > 0 ? bazar / meals : 0;
 
-/// Indexed by [menuDay]: 0 = শনিবার
-const bnWeekShort = ['শনি', 'রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র'];
-
 String initialOf(String name) => name.trim().isEmpty ? '?' : name.trim().characters.first;
 
 String firstName(String name) => name.trim().split(RegExp(r'\s+')).first;

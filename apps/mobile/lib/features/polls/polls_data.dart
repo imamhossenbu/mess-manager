@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../core/bn.dart';
+import '../../core/fmt.dart';
 
 class PollOption {
   const PollOption({required this.id, required this.label, this.createdBy, this.voters = const []});

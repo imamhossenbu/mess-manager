@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/bn.dart';
+import '../../core/fmt.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
@@ -200,7 +200,7 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
               ]),
               const SizedBox(height: 6),
               Row(children: [
-                for (final w in bnWeekShort)
+                for (final w in [for (var i = 0; i < 7; i++) weekdayShort(i)])
                   Expanded(
                     child: Text(w,
                         textAlign: TextAlign.center,

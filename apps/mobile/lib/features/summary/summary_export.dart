@@ -10,7 +10,7 @@ import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../core/bn.dart';
+import '../../core/fmt.dart';
 import '../../core/theme.dart';
 import '../../core/theme_mode.dart';
 import '../bazar/bazar_data.dart';

@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../core/bn.dart';
+import '../../core/fmt.dart';
 import '../session/session_controller.dart';
 
 const chatPageSize = 50;

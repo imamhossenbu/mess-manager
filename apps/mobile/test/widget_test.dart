@@ -8,7 +8,7 @@ import 'package:mess_manager/core/theme_mode.dart';
 import 'package:mess_manager/features/entry/entry_data.dart';
 import 'package:mess_manager/features/entry/entry_detail_screen.dart' show EntryDetailScreen, CommentCard;
 import 'package:mess_manager/features/support/support_screens.dart' show AdminChatScreen, SupportScreen, TicketScreen;
-import 'package:mess_manager/core/bn.dart';
+import 'package:mess_manager/core/fmt.dart';
 import 'package:mess_manager/features/activity/activity_data.dart';
 import 'package:mess_manager/features/balance/balance_data.dart';
 import 'package:mess_manager/features/balance/my_balance_screen.dart' show balanceTone, shareBasis;

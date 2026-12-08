@@ -4,5 +4,55 @@
       "title": "Language",
       "hint": "The app will show in English"
     }
+  },
+  "common": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "month": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+    },
+    "weekday": {
+      "short": {
+        "0": "Sat",
+        "1": "Sun",
+        "2": "Mon",
+        "3": "Tue",
+        "4": "Wed",
+        "5": "Thu",
+        "6": "Fri"
+      },
+      "full": {
+        "0": "Saturday",
+        "1": "Sunday",
+        "2": "Monday",
+        "3": "Tuesday",
+        "4": "Wednesday",
+        "5": "Thursday",
+        "6": "Friday"
+      }
+    },
+    "meals": {
+      "one": "{} meal",
+      "other": "{} meals"
+    },
+    "members": {
+      "one": "{} member",
+      "other": "{} members"
+    },
+    "days": {
+      "one": "{} day",
+      "other": "{} days"
+    }
   }
 }

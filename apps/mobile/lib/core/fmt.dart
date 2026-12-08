@@ -1,18 +1,23 @@
-import 'package:intl/intl.dart';
+import 'package:easy_localization/easy_localization.dart';
+
+import 'language.dart';
 
 const _bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 
-/// "12,450.5" -> "১২,৪৫০.৫"
-String bnDigits(Object value) =>
-    value.toString().replaceAllMapped(RegExp(r'[0-9]'), (m) => _bnDigits[int.parse(m[0]!)]);
+bool get _english => appLanguage.value == AppLanguage.en;
 
-/// Bangla number with lakh grouping: 125000 -> "১,২৫,০০০"
+/// "12,450.5" -> "১২,৪৫০.৫" (unchanged in English)
+String bnDigits(Object value) => _english
+    ? value.toString()
+    : value.toString().replaceAllMapped(RegExp(r'[0-9]'), (m) => _bnDigits[int.parse(m[0]!)]);
+
+/// Number with lakh grouping: 125000 -> "১,২৫,০০০" ("1,25,000" in English)
 String bnNumber(num value, {int maxDecimals = 2}) {
   final pattern = maxDecimals == 0 ? '#,##,##0' : '#,##,##0.${'#' * maxDecimals}';
   return bnDigits(NumberFormat(pattern, 'en_IN').format(value));
 }
 
-/// Taka with sign: 120 -> "৳১২০", -850 -> "−৳৮৫০"; withPlus adds "+" for positives.
+/// Taka with sign: 120 -> "৳১২০" ("৳120" in English), -850 -> "−৳৮৫০"; withPlus adds "+" for positives.
 String bnMoney(num value, {bool withPlus = false}) {
   final abs = bnNumber(value.abs());
   if (value < 0) return '−৳$abs';
@@ -20,13 +25,10 @@ String bnMoney(num value, {bool withPlus = false}) {
   return '৳$abs';
 }
 
-const _bnMonths = [
-  'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
-  'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর',
-];
+String _month(DateTime d) => 'common.month.${d.month}'.tr();
 
 /// DateTime(2026, 12) -> "ডিসেম্বর ২০২৬"
-String bnMonthYear(DateTime d) => '${_bnMonths[d.month - 1]} ${bnDigits(d.year)}';
+String bnMonthYear(DateTime d) => '${_month(d)} ${bnDigits(d.year)}';
 
 /// "1.4.2" < "1.10.0" aware comparison. Returns negative if a < b.
 int compareVersions(String a, String b) {
@@ -42,19 +44,28 @@ int compareVersions(String a, String b) {
 }
 
 /// DateTime(2026, 12, 7) -> "৭ ডিসেম্বর"
-String bnDayMonth(DateTime d) => '${bnDigits(d.day)} ${_bnMonths[d.month - 1]}';
+String bnDayMonth(DateTime d) => '${bnDigits(d.day)} ${_month(d)}';
 
 /// "আজ" / "কাল" / "৯ ডিসেম্বর" relative to [today] (dates without time).
 String bnRelativeDay(DateTime d, DateTime today) {
   final diff = DateTime(d.year, d.month, d.day).difference(today).inDays;
-  if (diff == 0) return 'আজ';
-  if (diff == 1) return 'কাল';
+  if (diff == 0) return 'common.today'.tr();
+  if (diff == 1) return 'common.tomorrow'.tr();
   return bnDayMonth(d);
 }
 
-/// "তানভীর" -> "তানভীরের", "নাঈমা" -> "নাঈমার".
+/// "তানভীর" -> "তানভীরের", "নাঈমা" -> "নাঈমার"; "Rahim" -> "Rahim's" in English.
 String bnPossessiveName(String name) {
   if (name.isEmpty) return name;
+  if (_english) return "$name's";
   const vowels = 'ািীুূৃেৈোৌ';
   return vowels.contains(name[name.length - 1]) ? '$nameর' : '$nameের';
 }
+
+/// Saturday-first weekday names (index = menuDay: 0 = Saturday).
+String weekdayShort(int index) => 'common.weekday.short.$index'.tr();
+String weekdayFull(int index) => 'common.weekday.full.$index'.tr();
+
+/// "common.meals" with a count: "১২ মিল" / "1 meal" / "2 meals". The count is
+/// formatted here so neither language shows the other's digits.
+String countLabel(String key, num count) => key.plural(count, args: [bnNumber(count)]);

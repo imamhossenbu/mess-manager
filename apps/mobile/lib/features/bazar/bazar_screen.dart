@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/bn.dart';
+import '../../core/fmt.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
@@ -414,7 +414,7 @@ class _TurnRow extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  isToday ? 'আজ' : bnWeekShort[menuDay(turn.date)],
+                  isToday ? 'আজ' : weekdayShort(menuDay(turn.date)),
                   style: TextStyle(fontSize: 11, color: AppColors.muted),
                 ),
                 Text(bnDigits(turn.date.day), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),

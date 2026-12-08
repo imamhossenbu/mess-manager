@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/errors.dart';
+import '../../core/fmt.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
 import '../mess/home_data.dart' show homeDataProvider, menuDay, todayBd;
@@ -145,7 +146,7 @@ class _DayCard extends StatelessWidget {
         SizedBox(
           width: 56,
           child: Text(
-            today ? 'আজ' : menuDayShort[day],
+            today ? 'আজ' : weekdayShort(day),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,

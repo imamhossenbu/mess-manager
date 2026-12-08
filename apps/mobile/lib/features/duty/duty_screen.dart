@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/bn.dart';
+import '../../core/fmt.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
-import '../bazar/add_bazar_screen.dart' show bnWeekFull;
 import '../meals/meal_data.dart' show MemberLite, firstName, messMembersProvider;
 import '../mess/home_data.dart';
 import '../session/session_controller.dart';
@@ -14,7 +13,7 @@ import 'duty_type_sheet.dart';
 
 /// "আজ · সোমবার ৭" / "মঙ্গলবার ৮"
 String dutyDayLabel(DateTime d, DateTime today) {
-  final base = '${bnWeekFull[menuDay(d)]} ${bnDigits(d.day)}';
+  final base = '${weekdayFull(menuDay(d))} ${bnDigits(d.day)}';
   final diff = d.difference(today).inDays;
   if (diff == 0) return 'আজ · $base';
   if (diff == 1) return 'কাল · $base';
@@ -24,7 +23,7 @@ String dutyDayLabel(DateTime d, DateTime today) {
 /// "আজ, সোমবার ৭" style for one-line mentions, with the month when it isn't this week.
 String dutyWhen(DateTime d, DateTime today) {
   final diff = d.difference(today).inDays;
-  final day = '${bnWeekFull[menuDay(d)]}, ${bnDayMonth(d)}';
+  final day = '${weekdayFull(menuDay(d))}, ${bnDayMonth(d)}';
   if (diff == 0) return 'আজ, $day';
   if (diff == 1) return 'কাল, $day';
   return day;
@@ -383,7 +382,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                             Icon(Icons.calendar_month_outlined, size: 18, color: AppColors.primary),
                             const SizedBox(width: 6),
                             Text(
-                              '${bnWeekFull[menuDay(_day)]}, ${bnDayMonth(_day)}',
+                              '${weekdayFull(menuDay(_day))}, ${bnDayMonth(_day)}',
                               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                             ),
                           ],

@@ -13,7 +13,7 @@ import 'support/lang.dart';
 /// Paths under lib/ that still hold Bangla text. Each later task removes its
 /// entries; the last one empties the list. lib/core/language.dart is always allowed.
 const pending = <String>[
-  'lib/core/bn.dart',
+  'lib/core/fmt.dart',
   'lib/core/errors.dart',
   'lib/core/theme.dart',
   'lib/core/theme_mode.dart',

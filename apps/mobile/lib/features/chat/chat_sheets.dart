@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/bn.dart';
+import '../../core/fmt.dart';
 import '../../core/theme.dart';
 import '../meals/meal_data.dart' show initialOf;
 import 'chat_bubble.dart';
