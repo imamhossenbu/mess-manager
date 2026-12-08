@@ -231,7 +231,7 @@ class _MyBalanceScreenState extends ConsumerState<MyBalanceScreen> {
                 _Item(
                   icon: categoryIcon(e.category),
                   color: AppColors.shared,
-                  title: e.title,
+                  title: sharedTitleText(e),
                   sub: '${bnDayMonth(e.date)} · ${shareBasis(e)}',
                   amount: bnMoney(e.shares[_me] ?? 0),
                 ),

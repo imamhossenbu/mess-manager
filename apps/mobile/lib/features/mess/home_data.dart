@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart' show StringTranslateEx
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../session/session_controller.dart';
+import '../shared/shared_data.dart' show sharedTitleOf;
 
 /// Bangladesh calendar day (the DB uses Asia/Dhaka too).
 DateTime todayBd() {
@@ -240,7 +241,9 @@ ActivityItem _describe(Map r, Map<String, String?> names) {
     case 'shared_expenses':
       return ActivityItem(
           () => 'home.act.shared'.tr(namedArgs: {
-                'title': (row['title'] as String?) ?? 'home.act.sharedTitle'.tr(),
+                'title': (row['title'] as String?) == null
+                    ? 'home.act.sharedTitle'.tr()
+                    : sharedTitleOf(row['title'] as String, row['category'] as String?),
                 'edit': edited(),
               }),
           amount);
