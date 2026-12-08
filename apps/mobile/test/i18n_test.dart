@@ -13,12 +13,6 @@ import 'support/lang.dart';
 /// Paths under lib/ that still hold Bangla text. Each later task removes its
 /// entries; the last one empties the list. lib/core/language.dart is always allowed.
 const pending = <String>[
-  'lib/core/fmt.dart',
-  'lib/core/errors.dart',
-  'lib/core/theme.dart',
-  'lib/core/theme_mode.dart',
-  'lib/main.dart',
-  'lib/widgets',
   'lib/features/activity',
   'lib/features/auth',
   'lib/features/balance',
@@ -59,6 +53,18 @@ Map<String, String> _load(String code) => _flatten(
       as Map<String, dynamic>,
 );
 
+/// Files that may always hold Bangla: language.dart (picker label) and fmt.dart
+/// (digit table, ৳ sign, Bangla name endings: data for formatting, not copy).
+const _alwaysAllowed = <String>['lib/core/language.dart', 'lib/core/fmt.dart'];
+
+/// True when a non-comment line holds Bangla (comments may be in Bangla).
+bool hasBanglaCode(String source) {
+  final bangla = RegExp('[ঀ-৿]');
+  return source
+      .split('\n')
+      .any((l) => !l.trim().startsWith('//') && bangla.hasMatch(l));
+}
+
 bool _isPending(String path) =>
     pending.any((p) => path == p || path.startsWith('$p/'));
 
@@ -76,16 +82,20 @@ void main() {
     expect(en.entries.where((e) => e.value.trim().isEmpty), isEmpty);
   });
 
+  test('guard ignores Bangla comment lines but catches Bangla code lines', () {
+    expect(hasBanglaCode('// আজ\n/// "৳১২০" example\nfinal a = 1;'), isFalse);
+    expect(hasBanglaCode("// আজ\nfinal a = 'আজ';"), isTrue);
+  });
+
   test('no Bangla literals outside translations', () {
-    final bangla = RegExp('[ঀ-৿]');
     final offenders = <String>[];
     for (final f in Directory(
       'lib',
     ).listSync(recursive: true).whereType<File>()) {
       final path = f.path.replaceAll('\\', '/');
-      if (!path.endsWith('.dart') || path == 'lib/core/language.dart') continue;
+      if (!path.endsWith('.dart') || _alwaysAllowed.contains(path)) continue;
       if (_isPending(path)) continue;
-      if (bangla.hasMatch(f.readAsStringSync())) offenders.add(path);
+      if (hasBanglaCode(f.readAsStringSync())) offenders.add(path);
     }
     expect(
       offenders,
@@ -95,7 +105,6 @@ void main() {
   });
 
   test('every pending entry still has Bangla (remove finished ones)', () {
-    final bangla = RegExp('[ঀ-৿]');
     for (final p in pending) {
       final files = FileSystemEntity.isDirectorySync(p)
           ? Directory(p)
@@ -104,7 +113,7 @@ void main() {
                 .where((f) => f.path.endsWith('.dart'))
           : [File(p)];
       expect(
-        files.any((f) => bangla.hasMatch(f.readAsStringSync())),
+        files.any((f) => hasBanglaCode(f.readAsStringSync())),
         isTrue,
         reason: '$p is clean: drop it from pending',
       );

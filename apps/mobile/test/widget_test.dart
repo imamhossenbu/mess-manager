@@ -1,4 +1,8 @@
+import 'dart:io' show SocketException;
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthException, PostgrestException;
+import 'package:mess_manager/core/errors.dart';
+import 'package:mess_manager/widgets/common.dart' show validateEmail;
 import 'package:mess_manager/core/language.dart';
 import 'support/lang.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -887,6 +891,33 @@ void main() {
       expect(c.feature('chat'), isTrue);
       expect(c.feature('duty'), isTrue); // not set
       expect(AppConfig.fromJson({}).feature('pdf'), isTrue);
+    });
+  });
+
+  group('core and widget text in the chosen language', () {
+    tearDown(() => useLanguage(AppLanguage.bn));
+
+    test('friendlyError', () async {
+      expect(friendlyError(const SocketException('x')), 'Internet নেই বা খুব ধীর। সংযোগ দেখে আবার চেষ্টা করুন।');
+      await useLanguage(AppLanguage.en);
+      expect(friendlyError(const SocketException('x')), 'No internet or it is very slow. Check your connection and try again.');
+      expect(friendlyError(const AuthException('x', code: 'invalid_credentials')), 'Wrong email or password.');
+      expect(friendlyError(const PostgrestException(message: 'x', hint: 'NOT_MANAGER')), 'Only a manager can do this.');
+    });
+
+    test('ThemeChoice.label', () async {
+      expect(ThemeChoice.system.label, 'Phone অনুযায়ী');
+      await useLanguage(AppLanguage.en);
+      expect(ThemeChoice.system.label, 'Follow phone');
+      expect(ThemeChoice.dark.label, 'Dark');
+    });
+
+    test('report reasons and email check follow the language', () async {
+      expect(reportReasons[3].$2, 'অন্য কিছু');
+      expect(validateEmail(''), 'Email লিখুন');
+      await useLanguage(AppLanguage.en);
+      expect(reportReasons[3].$2, 'Something else');
+      expect(validateEmail(''), 'Enter your email');
     });
   });
 

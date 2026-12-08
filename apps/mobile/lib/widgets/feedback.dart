@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
@@ -162,20 +163,21 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
   }
 }
 
-/// Confirm dialog from the design (Months "edit করবেন?"): white card, title, muted text,
+/// Confirm dialog from the design (Months "edit?"): white card, title, muted text,
 /// two equal buttons. Returns true only when confirmed.
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'বাতিল',
+  String? cancelLabel,
   bool danger = false,
 }) async {
+  final cancel = cancelLabel ?? 'common.cancel'.tr();
   final ok = await showGeneralDialog<bool>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: cancelLabel,
+    barrierLabel: cancel,
     barrierColor: AppColors.scrim,
     transitionDuration: const Duration(milliseconds: 200),
     transitionBuilder: (_, a, _, child) => FadeTransition(
@@ -211,7 +213,7 @@ Future<bool> showConfirmDialog(
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
                           onPressed: () => Navigator.pop(c, false),
-                          child: Text(cancelLabel),
+                          child: Text(cancel),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -240,19 +242,19 @@ Future<bool> showConfirmDialog(
   return ok == true;
 }
 
-/// Bangla month calendar in a bottom sheet (Saturday first, Bangla digits).
+/// Month calendar in a bottom sheet (Saturday first; Bangla digits in Bangla).
 /// Tapping a day picks it. Days outside [first]..[last] can't be picked.
 Future<DateTime?> showBnDatePicker(
   BuildContext context, {
   required DateTime initial,
   required DateTime first,
   required DateTime last,
-  String title = 'তারিখ বেছে নিন',
+  String? title,
   Color? color,
 }) => showModalBottomSheet<DateTime>(
   context: context,
   isScrollControlled: true,
-  builder: (_) => _BnCalendar(initial: initial, first: first, last: last, title: title, color: color ?? AppColors.primary),
+  builder: (_) => _BnCalendar(initial: initial, first: first, last: last, title: title ?? 'common.pickDate'.tr(), color: color ?? AppColors.primary),
 );
 
 class _BnCalendar extends StatefulWidget {
@@ -299,7 +301,7 @@ class _BnCalendarState extends State<_BnCalendar> {
             Row(
               children: [
                 IconButton(
-                  tooltip: 'আগের মাস',
+                  tooltip: 'common.prevMonth'.tr(),
                   onPressed: canBack ? () => setState(() => _month = DateTime(_month.year, _month.month - 1)) : null,
                   icon: const Icon(Icons.chevron_left_rounded),
                 ),
@@ -311,7 +313,7 @@ class _BnCalendarState extends State<_BnCalendar> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'পরের মাস',
+                  tooltip: 'common.nextMonth'.tr(),
                   onPressed: canNext ? () => setState(() => _month = DateTime(_month.year, _month.month + 1)) : null,
                   icon: const Icon(Icons.chevron_right_rounded),
                 ),
@@ -350,7 +352,7 @@ class _BnCalendarState extends State<_BnCalendar> {
                         button: true,
                         enabled: enabled,
                         selected: selected,
-                        label: '${bnDayMonth(date)}${isToday ? ', আজ' : ''}',
+                        label: isToday ? 'common.dateToday'.tr(namedArgs: {'date': bnDayMonth(date)}) : bnDayMonth(date),
                         excludeSemantics: true,
                         child: InkWell(
                           customBorder: const CircleBorder(),
@@ -385,7 +387,7 @@ class _BnCalendarState extends State<_BnCalendar> {
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('বাতিল')),
+                  child: OutlinedButton(onPressed: () => Navigator.pop(context), child: Text('common.cancel'.tr())),
                 ),
                 if (!todayD.isBefore(first) && !todayD.isAfter(last)) ...[
                   const SizedBox(width: 10),
@@ -396,7 +398,7 @@ class _BnCalendarState extends State<_BnCalendar> {
                         side: BorderSide(color: widget.color),
                       ),
                       onPressed: () => Navigator.pop(context, todayD),
-                      child: const Text('আজ'),
+                      child: Text('common.today'.tr()),
                     ),
                   ),
                 ],

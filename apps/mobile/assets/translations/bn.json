@@ -53,9 +53,100 @@
     "days": {
       "one": "{} দিন",
       "other": "{} দিন"
+    },
+    "cancel": "বাতিল",
+    "pickDate": "তারিখ বেছে নিন",
+    "prevMonth": "আগের মাস",
+    "nextMonth": "পরের মাস",
+    "dateToday": "{date}, আজ",
+    "theme": {
+      "system": "Phone অনুযায়ী",
+      "light": "Light",
+      "dark": "Dark"
     }
   },
   "deposit": {
     "selfPaidNote": "নিজের টাকায় বাজার"
+  },
+  "errors": {
+    "network": "Internet নেই বা খুব ধীর। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "generic": "কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।",
+    "noPermission": "আপনার এই অনুমতি নেই।",
+    "auth": {
+      "invalidCredentials": "Email বা password ভুল।",
+      "emailNotConfirmed": "Email এখনো যাচাই হয়নি।",
+      "codeInvalid": "কোডটা ভুল বা মেয়াদ শেষ। নতুন কোড নিন।",
+      "rateLimit": "অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।",
+      "weakPassword": "Password খুব সহজ। অক্ষর আর সংখ্যা মিলিয়ে অন্তত ৮টা দিন।",
+      "accountExists": "এই email দিয়ে আগেই account আছে। Login করুন।",
+      "samePassword": "নতুন password আগেরটার থেকে আলাদা হতে হবে।",
+      "emailInvalid": "Email ঠিকানাটা ঠিক নেই।",
+      "banned": "এই account বন্ধ করা আছে। Support-এ যোগাযোগ করুন।",
+      "generic": "Login-এ সমস্যা হয়েছে। আবার চেষ্টা করুন।"
+    },
+    "hint": {
+      "NOT_AUTHENTICATED": "আবার login করুন।",
+      "NOT_MANAGER": "এটা শুধু manager করতে পারে।",
+      "NOT_MEMBER": "আপনি এই mess-এর সদস্য নন।",
+      "ALREADY_IN_MESS": "আপনি আগেই একটা mess-এ আছেন।",
+      "INVALID_CODE": "Invite code ভুল। আবার দেখে লিখুন।",
+      "MESS_INACTIVE": "এই mess এখন বন্ধ আছে।",
+      "SOLE_MANAGER": "আপনি একমাত্র manager। আগে অন্য কাউকে manager বানান।",
+      "LAST_MANAGER": "Mess-এ অন্তত একজন manager থাকতে হবে।",
+      "SHARES_MISMATCH": "সবার ভাগ যোগ করলে মোট টাকার সমান হতে হবে।",
+      "SHARES_REQUIRED": "প্রত্যেকের ভাগ লিখুন।",
+      "NO_MEMBERS": "Mess-এ কোনো সদস্য নেই।",
+      "BAD_WEEK": "সপ্তাহ বা দিনটা ঠিক নেই, আবার চেষ্টা করুন।",
+      "MENU_ITEMS": "এক বেলায় সর্বোচ্চ ১২টা item রাখা যায়।",
+      "POLL_OPTIONS": "অন্তত ২টা আর বেশি হলে ১০টা আলাদা option দিন।",
+      "POLL_CLOSES": "শেষ হওয়ার সময় এখনের পরে আর ৩১ দিনের মধ্যে হতে হবে।",
+      "POLL_CLOSED": "Poll শেষ হয়ে গেছে।",
+      "USE_LEAVE": "নিজেকে সরাতে \"Mess ছেড়ে দিন\" ব্যবহার করুন।",
+      "MONTH_CLOSED": "এই মাস শেষ করা হয়েছে। কিছু বদলাতে হলে manager আগে মাসটা আবার খুলবে।",
+      "NOT_FOUND": "খুঁজে পাওয়া যায়নি।",
+      "NOT_ALLOWED": "আপনার এই অনুমতি নেই।",
+      "NOT_PENDING": "এই অনুরোধের উত্তর আগেই দেওয়া হয়েছে।",
+      "EMPTY_ROTATION": "পালার তালিকায় অন্তত একজন রাখুন।",
+      "DUTY_FUTURE": "Duty-র দিন আসার আগে \"হয়ে গেছে\" দেওয়া যাবে না।",
+      "BAD_RANGE": "শেষের তারিখ শুরুর পরে আর ৬০ দিনের মধ্যে হতে হবে।",
+      "DUTY_PAST": "এই duty-র দিন চলে গেছে বা হয়ে গেছে, এখন আর বদলানো যাবে না।",
+      "SWAP_PENDING": "এই duty-র জন্য আগেই একটা বদলের অনুরোধ পাঠানো আছে।",
+      "SWAP_STALE": "এর মধ্যে duty-টা বদলে গেছে, তাই এই অনুরোধ আর কাজ করবে না।"
+    }
+  },
+  "widgets": {
+    "password": {
+      "hint": "অন্তত ৮ অক্ষর",
+      "show": "Password দেখান",
+      "hide": "Password লুকান",
+      "tooShort": "অন্তত ৮ অক্ষর দিন",
+      "needMix": "অক্ষর আর সংখ্যা দুটোই রাখুন"
+    },
+    "email": {
+      "required": "Email লিখুন",
+      "invalid": "Email ঠিকানাটা ঠিক নেই"
+    },
+    "otp": {
+      "noCode": "Copy করা লেখায় ৬ সংখ্যার কোড পাওয়া যায়নি",
+      "found": "Copy করা কোড পাওয়া গেছে: {code}",
+      "ask": "Email থেকে কোড copy করেছেন?",
+      "use": "বসান",
+      "paste": "Paste করুন"
+    },
+    "report": {
+      "reason": {
+        "abuse": "গালিগালাজ বা হয়রানি",
+        "wrong_entry": "ভুল বা ভুয়া হিসাব",
+        "spam": "Spam বা বিজ্ঞাপন",
+        "other": "অন্য কিছু"
+      },
+      "sent": "Report পাঠানো হয়েছে, admin দেখবে",
+      "more": "আরও",
+      "action": "Report করুন",
+      "detailsHint": "আর কিছু বলতে চাইলে লিখুন (ঐচ্ছিক)",
+      "privacy": "Report যাবে app-এর admin-এর কাছে। কে report করেছে, তা mess-এর কেউ জানবে না।",
+      "send": "Report পাঠান"
+    },
+    "appTitle": "মেস ম্যানেজার"
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -79,7 +80,7 @@ class _OtpInputState extends State<OtpInput> with WidgetsBindingObserver {
     final code = _extract(data?.text);
     if (!mounted) return;
     if (code == null) {
-      showSnack(context, 'Copy করা লেখায় ৬ সংখ্যার কোড পাওয়া যায়নি', kind: ToastKind.error);
+      showSnack(context, 'widgets.otp.noCode'.tr(), kind: ToastKind.error);
       return;
     }
     _fill(code);
@@ -161,12 +162,12 @@ class _OtpInputState extends State<OtpInput> with WidgetsBindingObserver {
                     Expanded(
                       child: Text(
                         _clipCode != null
-                            ? 'Copy করা কোড পাওয়া গেছে: ${bnDigits(_clipCode!)}'
-                            : 'Email থেকে কোড copy করেছেন?',
+                            ? 'widgets.otp.found'.tr(namedArgs: {'code': bnDigits(_clipCode!)})
+                            : 'widgets.otp.ask'.tr(),
                         style: TextStyle(fontSize: 14, color: AppColors.primaryDark),
                       ),
                     ),
-                    Text(_clipCode != null ? 'বসান' : 'Paste করুন',
+                    Text(_clipCode != null ? 'widgets.otp.use'.tr() : 'widgets.otp.paste'.tr(),
                         style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
                   ],
                 ),

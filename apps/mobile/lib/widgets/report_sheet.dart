@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -6,11 +7,8 @@ import '../core/theme.dart';
 import 'common.dart';
 
 /// (code stored in reports.reason, label shown)
-const reportReasons = [
-  ('abuse', 'গালিগালাজ বা হয়রানি'),
-  ('wrong_entry', 'ভুল বা ভুয়া হিসাব'),
-  ('spam', 'Spam বা বিজ্ঞাপন'),
-  ('other', 'অন্য কিছু'),
+List<(String, String)> get reportReasons => [
+  for (final code in const ['abuse', 'wrong_entry', 'spam', 'other']) (code, 'widgets.report.reason.$code'.tr()),
 ];
 
 /// What can be reported; matches reports.target_type in the database.
@@ -26,7 +24,7 @@ Future<void> sendReport(SupabaseClient db, ReportTarget type, String id, String 
 );
 
 /// Opens the report sheet for one item and shows a toast when it is sent.
-/// Entries default to "ভুল বা ভুয়া হিসাব", messages to "গালিগালাজ".
+/// Entries default to "wrong or fake entry", messages to "abuse".
 Future<void> showReportSheet(
   BuildContext context, {
   required ReportTarget type,
@@ -44,10 +42,10 @@ Future<void> showReportSheet(
       onSend: (reason, details) => sendReport(Supabase.instance.client, type, id, reason, details),
     ),
   );
-  if (sent == true && context.mounted) showSnack(context, 'Report পাঠানো হয়েছে, admin দেখবে');
+  if (sent == true && context.mounted) showSnack(context, 'widgets.report.sent'.tr());
 }
 
-/// "⋯" button for an entry's detail sheet; its menu has "Report করুন".
+/// "⋯" button for an entry's detail sheet; its menu has "Report".
 class EntryMoreButton extends StatelessWidget {
   const EntryMoreButton({super.key, required this.type, required this.id, required this.label});
   final ReportTarget type;
@@ -56,7 +54,7 @@ class EntryMoreButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PopupMenuButton<String>(
-    tooltip: 'আরও',
+    tooltip: 'widgets.report.more'.tr(),
     icon: Icon(Icons.more_horiz_rounded, color: AppColors.muted),
     onSelected: (_) => showReportSheet(context, type: type, id: id, label: label),
     itemBuilder: (_) => [
@@ -66,7 +64,7 @@ class EntryMoreButton extends StatelessWidget {
           children: [
             Icon(Icons.flag_outlined, size: 20, color: AppColors.due),
             SizedBox(width: 10),
-            Text('Report করুন'),
+            Text('widgets.report.action'.tr()),
           ],
         ),
       ),
@@ -117,7 +115,7 @@ class _ReportSheetState extends State<ReportSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text('Report করুন', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+        Text('widgets.report.action'.tr(), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
         Text(widget.target, style: TextStyle(fontSize: 13, color: AppColors.muted)),
         const SizedBox(height: 12),
         for (var i = 0; i < reportReasons.length; i++)
@@ -154,11 +152,11 @@ class _ReportSheetState extends State<ReportSheet> {
           minLines: 2,
           maxLines: 3,
           maxLength: 500,
-          decoration: const InputDecoration(hintText: 'আর কিছু বলতে চাইলে লিখুন (ঐচ্ছিক)', counterText: ''),
+          decoration: InputDecoration(hintText: 'widgets.report.detailsHint'.tr(), counterText: ''),
         ),
         const SizedBox(height: 10),
         Text(
-          'Report যাবে app-এর admin-এর কাছে। কে report করেছে, তা mess-এর কেউ জানবে না।',
+          'widgets.report.privacy'.tr(),
           style: TextStyle(fontSize: 13, color: AppColors.muted),
         ),
         const SizedBox(height: 14),
@@ -171,7 +169,7 @@ class _ReportSheetState extends State<ReportSheet> {
                   height: 22,
                   child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
                 )
-              : const Text('Report পাঠান'),
+              : Text('widgets.report.send'.tr()),
         ),
       ],
     ),

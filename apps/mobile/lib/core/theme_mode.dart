@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -8,9 +9,9 @@ enum ThemeChoice { system, light, dark }
 
 extension ThemeChoiceLabel on ThemeChoice {
   String get label => switch (this) {
-    ThemeChoice.system => 'Phone অনুযায়ী',
-    ThemeChoice.light => 'Light',
-    ThemeChoice.dark => 'Dark',
+    ThemeChoice.system => 'common.theme.system'.tr(),
+    ThemeChoice.light => 'common.theme.light'.tr(),
+    ThemeChoice.dark => 'common.theme.dark'.tr(),
   };
 }
 

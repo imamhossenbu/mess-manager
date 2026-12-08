@@ -94,7 +94,7 @@ class _MessManagerAppState extends State<MessManagerApp> with WidgetsBindingObse
   Widget build(BuildContext context) {
     bindLanguage(context);
     return MaterialApp.router(
-      title: 'মেস ম্যানেজার',
+      onGenerateTitle: (_) => 'widgets.appTitle'.tr(),
       debugShowCheckedModeBanner: false,
       theme: buildTheme(_palette),
       routerConfig: _router,

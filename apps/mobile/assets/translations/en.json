@@ -53,9 +53,100 @@
     "days": {
       "one": "{} day",
       "other": "{} days"
+    },
+    "cancel": "Cancel",
+    "pickDate": "Pick a date",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "dateToday": "{date}, today",
+    "theme": {
+      "system": "Follow phone",
+      "light": "Light",
+      "dark": "Dark"
     }
   },
   "deposit": {
     "selfPaidNote": "Bazar paid by self"
+  },
+  "errors": {
+    "network": "No internet or it is very slow. Check your connection and try again.",
+    "generic": "Something went wrong. Please try again.",
+    "noPermission": "You do not have permission for this.",
+    "auth": {
+      "invalidCredentials": "Wrong email or password.",
+      "emailNotConfirmed": "Your email is not verified yet.",
+      "codeInvalid": "The code is wrong or expired. Get a new code.",
+      "rateLimit": "Too many tries. Please try again in a little while.",
+      "weakPassword": "Password is too easy. Use at least 8 letters and numbers together.",
+      "accountExists": "An account with this email already exists. Please log in.",
+      "samePassword": "The new password must be different from the old one.",
+      "emailInvalid": "The email address is not valid.",
+      "banned": "This account is blocked. Please contact Support.",
+      "generic": "There was a problem with login. Please try again."
+    },
+    "hint": {
+      "NOT_AUTHENTICATED": "Please log in again.",
+      "NOT_MANAGER": "Only a manager can do this.",
+      "NOT_MEMBER": "You are not a member of this mess.",
+      "ALREADY_IN_MESS": "You are already in a mess.",
+      "INVALID_CODE": "The invite code is wrong. Check it and type again.",
+      "MESS_INACTIVE": "This mess is closed right now.",
+      "SOLE_MANAGER": "You are the only manager. Make someone else a manager first.",
+      "LAST_MANAGER": "A mess needs at least one manager.",
+      "SHARES_MISMATCH": "Everyone's shares must add up to the total amount.",
+      "SHARES_REQUIRED": "Enter a share for everyone.",
+      "NO_MEMBERS": "There are no members in this mess.",
+      "BAD_WEEK": "The week or day is not right. Please try again.",
+      "MENU_ITEMS": "A meal can have at most 12 items.",
+      "POLL_OPTIONS": "Give at least 2 and at most 10 different options.",
+      "POLL_CLOSES": "The end time must be after now and within 31 days.",
+      "POLL_CLOSED": "This poll has ended.",
+      "USE_LEAVE": "To remove yourself, use \"Leave mess\".",
+      "MONTH_CLOSED": "This month is closed. To change anything, the manager has to reopen it first.",
+      "NOT_FOUND": "Not found.",
+      "NOT_ALLOWED": "You do not have permission for this.",
+      "NOT_PENDING": "This request has already been answered.",
+      "EMPTY_ROTATION": "Keep at least one person in the rotation.",
+      "DUTY_FUTURE": "You cannot mark a duty \"done\" before its day.",
+      "BAD_RANGE": "The end date must be after the start and within 60 days.",
+      "DUTY_PAST": "This duty's day has passed or it is done, so it cannot be changed now.",
+      "SWAP_PENDING": "A swap request has already been sent for this duty.",
+      "SWAP_STALE": "The duty has changed since, so this request no longer works."
+    }
+  },
+  "widgets": {
+    "password": {
+      "hint": "At least 8 characters",
+      "show": "Show password",
+      "hide": "Hide password",
+      "tooShort": "Use at least 8 characters",
+      "needMix": "Include both letters and numbers"
+    },
+    "email": {
+      "required": "Enter your email",
+      "invalid": "The email address is not valid"
+    },
+    "otp": {
+      "noCode": "No 6-digit code found in the copied text",
+      "found": "Copied code found: {code}",
+      "ask": "Copied the code from your email?",
+      "use": "Use",
+      "paste": "Paste"
+    },
+    "report": {
+      "reason": {
+        "abuse": "Abuse or harassment",
+        "wrong_entry": "Wrong or fake entry",
+        "spam": "Spam or ads",
+        "other": "Something else"
+      },
+      "sent": "Report sent, an admin will look at it",
+      "more": "More",
+      "action": "Report",
+      "detailsHint": "Add more details if you like (optional)",
+      "privacy": "The report goes to the app admins. No one in the mess will know who reported.",
+      "send": "Send report"
+    },
+    "appTitle": "Mess Manager"
   }
 }

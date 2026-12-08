@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
@@ -55,14 +56,14 @@ class PasswordField extends StatefulWidget {
   const PasswordField({
     super.key,
     required this.controller,
-    this.hint = 'অন্তত ৮ অক্ষর',
+    this.hint,
     this.validator,
     this.textInputAction = TextInputAction.done,
     this.onSubmitted,
     this.autofillHints = const [AutofillHints.password],
   });
   final TextEditingController controller;
-  final String hint;
+  final String? hint;
   final String? Function(String?)? validator;
   final TextInputAction textInputAction;
   final ValueChanged<String>? onSubmitted;
@@ -85,9 +86,9 @@ class _PasswordFieldState extends State<PasswordField> {
         autofillHints: widget.autofillHints,
         style: const TextStyle(fontSize: 16),
         decoration: InputDecoration(
-          hintText: widget.hint,
+          hintText: widget.hint ?? 'widgets.password.hint'.tr(),
           suffixIcon: IconButton(
-            tooltip: _hidden ? 'Password দেখান' : 'Password লুকান',
+            tooltip: _hidden ? 'widgets.password.show'.tr() : 'widgets.password.hide'.tr(),
             icon: Icon(_hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined),
             onPressed: () => setState(() => _hidden = !_hidden),
           ),
@@ -117,16 +118,16 @@ class MessageBox extends StatelessWidget {
 
 String? validateEmail(String? v) {
   final s = v?.trim() ?? '';
-  if (s.isEmpty) return 'Email লিখুন';
-  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s)) return 'Email ঠিকানাটা ঠিক নেই';
+  if (s.isEmpty) return 'widgets.email.required'.tr();
+  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(s)) return 'widgets.email.invalid'.tr();
   return null;
 }
 
 String? validateNewPassword(String? v) {
   final s = v ?? '';
-  if (s.length < 8) return 'অন্তত ৮ অক্ষর দিন';
+  if (s.length < 8) return 'widgets.password.tooShort'.tr();
   if (!RegExp(r'[A-Za-z]').hasMatch(s) || !RegExp(r'[0-9]').hasMatch(s)) {
-    return 'অক্ষর আর সংখ্যা দুটোই রাখুন';
+    return 'widgets.password.needMix'.tr();
   }
   return null;
 }
