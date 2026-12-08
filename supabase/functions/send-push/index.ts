@@ -160,13 +160,13 @@ async function chatPushes(sb: SupabaseClient, id: string): Promise<Push[]> {
       : m.type === "image"
       ? (loc.get(u) === "en" ? "📷 Photo" : "📷 ছবি")
       : (m.body ?? "");
-  const who = sender?.full_name ?? "কেউ";
+  const whoFor = (u: string) => sender?.full_name ?? (loc.get(u) === "en" ? "Someone" : "কেউ");
   return users
     .filter((u) => !prefs.get(u)?.has("chat"))
     .map((u) => ({
       userId: u,
       title: mess?.name ?? "Chat",
-      body: `${who}: ${previewFor(u)}`.slice(0, 200),
+      body: `${whoFor(u)}: ${previewFor(u)}`.slice(0, 200),
       data: { type: "chat", mess_id: m.mess_id, message_id: m.id },
       tag: `chat-${m.mess_id}`,
     }));
