@@ -11,6 +11,7 @@ const features: { key: string; label: string; hint: string }[] = [
   { key: "weekly_menu", label: "সাপ্তাহিক Menu", hint: "আরও tab আর হোমের আজকের menu সরে যাবে" },
   { key: "pdf", label: "মাসের হিসাব PDF / Share", hint: "Summary-র PDF আর Share বোতাম সরে যাবে" },
   { key: "push", label: "Push notification", hint: "নতুন phone আর register হবে না; app-এর ভেতরের notification থাকবে" },
+  { key: "dark_mode", label: "Dark mode", hint: "Settings থেকে চেহারা বাছাই সরে যাবে, app সবসময় সাদা থাকবে" },
 ];
 
 const field = "w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-primary";

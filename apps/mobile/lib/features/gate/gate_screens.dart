@@ -70,16 +70,16 @@ class ForceUpdateScreen extends ConsumerWidget {
       const SizedBox(height: 22),
       const Text('নতুন version এসেছে', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
       const SizedBox(height: 10),
-      const Text('হিসাব ঠিক রাখতে এই update দরকার। Update না করলে app চালানো যাবে না।',
-          textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: Color(0xFF3D4A43), height: 1.6)),
+      Text('হিসাব ঠিক রাখতে এই update দরকার। Update না করলে app চালানো যাবে না।',
+          textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: AppColors.body, height: 1.6)),
       const SizedBox(height: 18),
       Card(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(children: [
-            Expanded(child: Text('আপনার version: ${bnDigits(s.appVersion)}', style: const TextStyle(color: AppColors.muted))),
+            Expanded(child: Text('আপনার version: ${bnDigits(s.appVersion)}', style: TextStyle(color: AppColors.muted))),
             Text('নতুন: ${bnDigits(s.config?.latestVersion ?? '')}',
-                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
+                style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
           ]),
         ),
       ),
@@ -89,7 +89,7 @@ class ForceUpdateScreen extends ConsumerWidget {
         onPressed: () => launchUrl(Uri.parse(Env.playStoreUrl), mode: LaunchMode.externalApplication),
       ),
       const SizedBox(height: 10),
-      const Text('আপনার সব হিসাব নিরাপদ আছে', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+      Text('আপনার সব হিসাব নিরাপদ আছে', style: TextStyle(fontSize: 13, color: AppColors.muted)),
     ]);
   }
 }
@@ -109,7 +109,7 @@ class MaintenanceScreen extends ConsumerWidget {
       Text(
         s.config?.maintenanceMessage ?? 'App আরও ভালো করতে server-এ কাজ চলছে। আপনার কোনো হিসাব হারাবে না।',
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 16, color: Color(0xFF3D4A43), height: 1.6),
+        style: TextStyle(fontSize: 16, color: AppColors.body, height: 1.6),
       ),
       if (until != null) ...[
         const SizedBox(height: 18),
@@ -117,12 +117,12 @@ class MaintenanceScreen extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(children: [
-              const Text('আবার চালু হবে আনুমানিক', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+              Text('আবার চালু হবে আনুমানিক', style: TextStyle(fontSize: 13, color: AppColors.muted)),
               Text(
                 '${bnDigits(until.day)} ${bnMonthYear(until).split(' ').first}, '
                 '${bnDigits(until.hour % 12 == 0 ? 12 : until.hour % 12)}:${bnDigits(until.minute.toString().padLeft(2, '0'))} '
                 '${until.hour < 12 ? 'AM' : 'PM'}',
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.primary),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.primary),
               ),
             ]),
           ),
@@ -151,7 +151,7 @@ class MessBlockedScreen extends ConsumerWidget {
         '"${s.membership?.messName ?? 'আপনার mess'}" admin সাময়িকভাবে block করেছে। '
         'এই সময় কোনো হিসাব দেখা বা লেখা যাবে না। আপনার হিসাব মুছে যায়নি।',
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 16, color: Color(0xFF3D4A43), height: 1.6),
+        style: TextStyle(fontSize: 16, color: AppColors.body, height: 1.6),
       ),
       if (email != null && email.isNotEmpty) ...[
         const SizedBox(height: 18),

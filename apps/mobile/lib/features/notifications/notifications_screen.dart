@@ -80,7 +80,7 @@ class NotificationsScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
             child: Text(
               day,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.muted),
             ),
           ),
         );
@@ -127,7 +127,7 @@ class NotificationsScreen extends ConsumerWidget {
                   if (c.error != null)
                     Padding(padding: const EdgeInsets.all(18), child: MessageBox(friendlyError(c.error!)))
                   else
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 120),
                       child: Column(
                         children: [
@@ -167,10 +167,10 @@ class _NotificationTile extends StatelessWidget {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(color: AppColors.dueSoft, borderRadius: BorderRadius.circular(14)),
-        child: const Icon(Icons.delete_outline_rounded, color: AppColors.due),
+        child: Icon(Icons.delete_outline_rounded, color: AppColors.due),
       ),
       child: Material(
-        color: n.read ? Colors.white : AppColors.primarySoft,
+        color: n.read ? AppColors.surface : AppColors.primarySoft,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -208,7 +208,7 @@ class _NotificationTile extends StatelessWidget {
                           n.body!,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13.5, color: AppColors.muted),
+                          style: TextStyle(fontSize: 13.5, color: AppColors.muted),
                         ),
                       ],
                     ],
@@ -218,13 +218,13 @@ class _NotificationTile extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(chatClock(n.at), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                    Text(chatClock(n.at), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     if (!n.read) ...[
                       const SizedBox(height: 8),
                       Container(
                         width: 9,
                         height: 9,
-                        decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                        decoration: BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
                       ),
                     ],
                   ],
@@ -295,7 +295,7 @@ class _NotificationPrefsScreenState extends ConsumerState<NotificationPrefsScree
             const MessageBox('এই build-এ phone-এ push চালু নেই। তবে bell-এ সব notification দেখতে পাবেন।', error: false),
             const SizedBox(height: 14),
           ],
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
               'কোনগুলো phone-এ আসবে',
@@ -312,7 +312,7 @@ class _NotificationPrefsScreenState extends ConsumerState<NotificationPrefsScree
           else
             Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.line),
               ),
@@ -321,12 +321,12 @@ class _NotificationPrefsScreenState extends ConsumerState<NotificationPrefsScree
                 child: Column(
                   children: [
                     for (final (i, c) in rows.indexed) ...[
-                      if (i > 0) const Divider(height: 1, indent: 16, color: AppColors.line),
+                      if (i > 0) Divider(height: 1, indent: 16, color: AppColors.line),
                       SwitchListTile(
                         value: !muted.contains(c.key),
                         onChanged: (on) => _toggle(c.key, on),
                         title: Text(c.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: Text(c.hint, style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
+                        subtitle: Text(c.hint, style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
                       ),
                     ],
                   ],
@@ -337,7 +337,7 @@ class _NotificationPrefsScreenState extends ConsumerState<NotificationPrefsScree
           Text(
             'Support টিমের উত্তর আর admin-এর message সবসময় আসবে। বন্ধ করা জিনিসও bell-এ জমা থাকবে, '
             'শুধু phone-এ শব্দ করে আসবে না। ${bnDigits(90)} দিনের পুরনো পড়া notification নিজে থেকে মুছে যায়।',
-            style: const TextStyle(fontSize: 12.5, color: AppColors.muted, height: 1.5),
+            style: TextStyle(fontSize: 12.5, color: AppColors.muted, height: 1.5),
           ),
         ],
       ),

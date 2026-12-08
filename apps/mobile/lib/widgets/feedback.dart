@@ -107,7 +107,8 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
             liveRegion: true,
             container: true,
             child: Material(
-              color: AppColors.ink,
+              // toasts stay dark in both themes; in dark mode lift them off the page
+              color: AppColors.isDark ? const Color(0xFF2A352F) : AppColors.ink,
               elevation: 6,
               shadowColor: Colors.black38,
               borderRadius: BorderRadius.circular(14),
@@ -175,7 +176,7 @@ Future<bool> showConfirmDialog(
     context: context,
     barrierDismissible: true,
     barrierLabel: cancelLabel,
-    barrierColor: const Color(0x7316211C),
+    barrierColor: AppColors.scrim,
     transitionDuration: const Duration(milliseconds: 200),
     transitionBuilder: (_, a, _, child) => FadeTransition(
       opacity: a,
@@ -189,7 +190,7 @@ Future<bool> showConfirmDialog(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Material(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(20),
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -202,7 +203,7 @@ Future<bool> showConfirmDialog(
                     child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                   ),
                   const SizedBox(height: 10),
-                  Text(message, style: const TextStyle(fontSize: 14, color: AppColors.muted, height: 1.6)),
+                  Text(message, style: TextStyle(fontSize: 14, color: AppColors.muted, height: 1.6)),
                   const SizedBox(height: 18),
                   Row(
                     children: [
@@ -249,11 +250,11 @@ Future<DateTime?> showBnDatePicker(
   required DateTime first,
   required DateTime last,
   String title = 'তারিখ বেছে নিন',
-  Color color = AppColors.primary,
+  Color? color,
 }) => showModalBottomSheet<DateTime>(
   context: context,
   isScrollControlled: true,
-  builder: (_) => _BnCalendar(initial: initial, first: first, last: last, title: title, color: color),
+  builder: (_) => _BnCalendar(initial: initial, first: first, last: last, title: title, color: color ?? AppColors.primary),
 );
 
 class _BnCalendar extends StatefulWidget {
@@ -286,7 +287,7 @@ class _BnCalendarState extends State<_BnCalendar> {
     final lead = (DateTime(_month.year, _month.month).weekday + 1) % 7; // Saturday = 0
     final today = DateTime.now();
     final todayD = DateTime(today.year, today.month, today.day);
-    final soft = Color.lerp(widget.color, Colors.white, .88)!;
+    final soft = Color.lerp(widget.color, AppColors.surface, .88)!;
 
     return SafeArea(
       child: Padding(
@@ -326,7 +327,7 @@ class _BnCalendarState extends State<_BnCalendar> {
                     child: Text(
                       w,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w600),
+                      style: TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w600),
                     ),
                   ),
               ],
@@ -372,7 +373,7 @@ class _BnCalendarState extends State<_BnCalendar> {
                                     ? Colors.white
                                     : enabled
                                     ? AppColors.ink
-                                    : const Color(0xFFB9C1BC),
+                                    : AppColors.outline,
                               ),
                             ),
                           ),

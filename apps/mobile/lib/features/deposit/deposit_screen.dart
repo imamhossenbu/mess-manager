@@ -16,6 +16,8 @@ import '../session/session_controller.dart';
 import 'deposit_data.dart';
 
 Color ledgerColor(Ledger l) => l == Ledger.meal ? AppColors.primary : AppColors.shared;
+/// Background of a ledger's big header card (white text on it).
+Color ledgerHero(Ledger l) => l == Ledger.meal ? AppColors.hero : AppColors.heroShared;
 Color ledgerSoft(Ledger l) => l == Ledger.meal ? AppColors.primarySoft : AppColors.sharedSoft;
 String ledgerName(Ledger l) => l == Ledger.meal ? 'Meal' : 'Shared';
 
@@ -73,7 +75,7 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       builder: (_) => DepositForm(ledger: existing?.ledger ?? _ledger, existing: existing),
     );
     if (result == null) return;
@@ -117,7 +119,7 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                 children: [
                   Container(
                     padding: const EdgeInsets.fromLTRB(16, 12, 6, 14),
-                    decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(18)),
+                    decoration: BoxDecoration(color: ledgerHero(_ledger), borderRadius: BorderRadius.circular(18)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -178,30 +180,30 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                       padding: const EdgeInsets.only(top: 30),
                       child: Column(
                         children: [
-                          const Icon(Icons.account_balance_wallet_outlined, size: 40, color: AppColors.muted),
+                          Icon(Icons.account_balance_wallet_outlined, size: 40, color: AppColors.muted),
                           const SizedBox(height: 10),
                           Text(
                             isManager
                                 ? 'এই মাসে ${ledgerName(_ledger)} খাতায় এখনো কেউ টাকা জমা দেয়নি।\nকেউ টাকা দিলে নিচের button থেকে যোগ করুন।'
                                 : 'এই মাসে ${ledgerName(_ledger)} খাতায় এখনো কেউ টাকা জমা দেয়নি।',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 15, color: AppColors.muted),
+                            style: TextStyle(fontSize: 15, color: AppColors.muted),
                           ),
                         ],
                       ),
                     )
                   else
                     Material(
-                      color: Colors.white,
+                      color: AppColors.surface,
                       clipBehavior: Clip.antiAlias,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
-                        side: const BorderSide(color: AppColors.line),
+                        side: BorderSide(color: AppColors.line),
                       ),
                       child: Column(
                         children: [
                           for (var i = 0; i < list.length; i++) ...[
-                            if (i > 0) const Divider(height: 1, color: Color(0xFFEEF1EE)),
+                            if (i > 0) Divider(height: 1, color: AppColors.lineSoft),
                             _DepositRow(
                               deposit: list[i],
                               name: names[list[i].userId] ?? 'কেউ',
@@ -274,7 +276,7 @@ class _DepositRow extends StatelessWidget {
                     depositMeta(deposit),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                    style: TextStyle(fontSize: 12, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -401,7 +403,7 @@ class _DepositFormState extends ConsumerState<DepositForm> {
       showCheckmark: false,
       labelStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: selected ? c : AppColors.ink),
       selectedColor: soft,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       side: BorderSide(color: selected ? c : AppColors.field, width: selected ? 1.5 : 1),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     );
@@ -429,7 +431,7 @@ class _DepositFormState extends ConsumerState<DepositForm> {
                     IconButton(
                       tooltip: 'Deposit মুছুন',
                       onPressed: _saving ? null : _delete,
-                      icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+                      icon: Icon(Icons.delete_outline, color: AppColors.danger),
                     ),
                 ],
               ),
@@ -451,7 +453,7 @@ class _DepositFormState extends ConsumerState<DepositForm> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.]')), const BnDigitsFormatter()],
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: '০',
                   prefixText: '৳ ',
                   prefixStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.muted),

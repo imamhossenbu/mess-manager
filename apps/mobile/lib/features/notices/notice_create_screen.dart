@@ -84,7 +84,7 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       builder: (c) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -107,8 +107,8 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
             ),
             if (_newImage != null || _keepImage != null)
               ListTile(
-                leading: const Icon(Icons.delete_outline, color: AppColors.danger),
-                title: const Text('ছবি সরান', style: TextStyle(color: AppColors.danger)),
+                leading: Icon(Icons.delete_outline, color: AppColors.danger),
+                title: Text('ছবি সরান', style: TextStyle(color: AppColors.danger)),
                 onTap: () {
                   Navigator.pop(c);
                   setState(() {
@@ -140,7 +140,7 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       builder: (c) => SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -151,7 +151,7 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
                   visualDensity: VisualDensity.compact,
                   title: Text(label),
                   subtitle: day == null ? null : Text(bnFullDate(day)),
-                  trailing: day == _lastDay ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+                  trailing: day == _lastDay ? Icon(Icons.check_rounded, color: AppColors.primary) : null,
                   onTap: () => Navigator.pop(c, day ?? 'forever'),
                 ),
               ListTile(
@@ -258,7 +258,7 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
                 subtitle: const Text('Notice board-এর সবার উপরে থাকবে'),
               ),
               if (!_editing) ...[
-                const Divider(height: 1, color: AppColors.line),
+                Divider(height: 1, color: AppColors.line),
                 SwitchListTile(
                   value: _push,
                   onChanged: (v) => setState(() => _push = v),
@@ -266,7 +266,7 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
                   subtitle: const Text('সবার phone-এ সাথে সাথে যাবে'),
                 ),
               ],
-              const Divider(height: 1, color: AppColors.line),
+              Divider(height: 1, color: AppColors.line),
               ListTile(
                 onTap: _chooseUntil,
                 title: const Text('কত দিন দেখাবে'),
@@ -276,9 +276,9 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
                   children: [
                     Text(
                       showUntil(_lastDay, today),
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.primary),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.primary),
                     ),
-                    const Icon(Icons.arrow_drop_down_rounded, color: AppColors.primary),
+                    Icon(Icons.arrow_drop_down_rounded, color: AppColors.primary),
                   ],
                 ),
               ),
@@ -307,8 +307,8 @@ class _KindOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final urgent = kind == NoticeKind.urgent;
     final border = selected ? (urgent ? AppColors.due : AppColors.primary) : AppColors.field;
-    final bg = selected ? (urgent ? AppColors.dueSoft : AppColors.primarySoft) : Colors.white;
-    final fg = selected ? (urgent ? const Color(0xFF8A2F08) : AppColors.primaryDark) : AppColors.ink;
+    final bg = selected ? (urgent ? AppColors.dueSoft : AppColors.primarySoft) : AppColors.surface;
+    final fg = selected ? (urgent ? AppColors.dueInk : AppColors.primaryDark) : AppColors.ink;
     return Material(
       color: bg,
       shape: RoundedRectangleBorder(
@@ -340,11 +340,11 @@ class _ImageBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final has = newImage != null || keepImage != null;
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.field),
+        side: BorderSide(color: AppColors.field),
       ),
       child: InkWell(
         onTap: onTap,
@@ -355,7 +355,7 @@ class _ImageBox extends StatelessWidget {
               ? Image.memory(newImage!, fit: BoxFit.cover)
               : keepImage != null
               ? ReceiptImage(path: keepImage!, bucket: 'notice-images')
-              : const Row(
+              : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary),
@@ -378,11 +378,11 @@ class _Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: AppColors.surface,
     clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
-      side: const BorderSide(color: AppColors.line),
+      side: BorderSide(color: AppColors.line),
     ),
     child: Column(children: children),
   );

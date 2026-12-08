@@ -172,7 +172,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
         Container(
           padding: const EdgeInsets.fromLTRB(4, 8, 14, 8),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.line),
           ),
@@ -189,7 +189,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
                   children: [
                     Text(
                       '${bnMonthYear(_month).split(' ').first} মাসে মোট বাজার',
-                      style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                      style: TextStyle(fontSize: 13, color: AppColors.muted),
                     ),
                     Text(
                       list == null ? '…' : bnMoney(bazarTotal(list)),
@@ -201,7 +201,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Text('বাজার হয়েছে', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                  Text('বাজার হয়েছে', style: TextStyle(fontSize: 13, color: AppColors.muted)),
                   Text(
                     list == null ? '…' : '${bnDigits(bazarDays(list))} দিন',
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
@@ -228,14 +228,14 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
             padding: const EdgeInsets.only(top: 40),
             child: Column(
               children: [
-                const Icon(Icons.shopping_bag_outlined, size: 40, color: AppColors.muted),
+                Icon(Icons.shopping_bag_outlined, size: 40, color: AppColors.muted),
                 const SizedBox(height: 10),
                 Text(
                   isManager
                       ? 'এই মাসে এখনো কোনো বাজার যোগ হয়নি।\nনিচের button থেকে প্রথম বাজার যোগ করুন।'
                       : 'এই মাসে এখনো কোনো বাজার যোগ হয়নি।',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 15, color: AppColors.muted),
+                  style: TextStyle(fontSize: 15, color: AppColors.muted),
                 ),
               ],
             ),
@@ -263,7 +263,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
       children: [
         Text(
           isManager ? 'পালা ঠিক করে রাখলে কার কবে বাজার, সবাই দেখতে পাবে।' : 'পালা বদলাতে manager-কে বলুন।',
-          style: const TextStyle(fontSize: 13, color: AppColors.muted),
+          style: TextStyle(fontSize: 13, color: AppColors.muted),
         ),
         const SizedBox(height: 10),
         if (turns == null)
@@ -277,7 +277,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
             child: Text(
               _duty == null ? 'বাজারের পালা এখনো সাজানো হয়নি।' : 'সামনের ১৪ দিনে কোনো পালা নেই।',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 15, color: AppColors.muted),
+              style: TextStyle(fontSize: 15, color: AppColors.muted),
             ),
           )
         else
@@ -292,7 +292,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
             label: Text(_duty == null ? 'পালা সাজান' : 'পালা সাজান / বদলান'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primary,
-              side: const BorderSide(color: AppColors.primary),
+              side: BorderSide(color: AppColors.primary),
             ),
           ),
       ],
@@ -312,10 +312,10 @@ class _EntryCard extends StatelessWidget {
     final rel = bnRelativeDay(entry.date, today);
     final dateLabel = rel == bnDayMonth(entry.date) ? rel : '$rel, ${bnDayMonth(entry.date)}';
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.line),
+        side: BorderSide(color: AppColors.line),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -332,7 +332,7 @@ class _EntryCard extends StatelessWidget {
                     backgroundColor: AppColors.primarySoft,
                     child: Text(
                       initialOf(name),
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -341,7 +341,7 @@ class _EntryCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                        Text(dateLabel, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                        Text(dateLabel, style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       ],
                     ),
                   ),
@@ -354,20 +354,20 @@ class _EntryCard extends StatelessWidget {
                   entry.items!,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13, color: AppColors.muted, height: 1.4),
+                  style: TextStyle(fontSize: 13, color: AppColors.muted, height: 1.4),
                 ),
               ],
               if (entry.receiptPath != null || entry.paidBySelf) ...[
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    if (entry.receiptPath != null) ...const [
+                    if (entry.receiptPath != null) ...[
                       Icon(Icons.receipt_long_outlined, size: 16, color: AppColors.muted),
                       SizedBox(width: 4),
                       Text('রশিদ আছে', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       SizedBox(width: 12),
                     ],
-                    if (entry.paidBySelf) ...const [
+                    if (entry.paidBySelf) ...[
                       Icon(Icons.account_balance_wallet_outlined, size: 16, color: AppColors.primary),
                       SizedBox(width: 4),
                       Text('নিজের টাকায় · deposit-এ জমা', style: TextStyle(fontSize: 12, color: AppColors.primary)),
@@ -403,7 +403,7 @@ class _TurnRow extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 44),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: isToday ? AppColors.primarySoft : Colors.white,
+        color: isToday ? AppColors.primarySoft : AppColors.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: isToday ? AppColors.primary : AppColors.line),
       ),
@@ -415,7 +415,7 @@ class _TurnRow extends StatelessWidget {
               children: [
                 Text(
                   isToday ? 'আজ' : bnWeekShort[menuDay(turn.date)],
-                  style: const TextStyle(fontSize: 11, color: AppColors.muted),
+                  style: TextStyle(fontSize: 11, color: AppColors.muted),
                 ),
                 Text(bnDigits(turn.date.day), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               ],
@@ -428,7 +428,7 @@ class _TurnRow extends StatelessWidget {
                 children: [
                   TextSpan(text: name),
                   if (mine)
-                    const TextSpan(
+                    TextSpan(
                       text: ' (আপনি)',
                       style: TextStyle(color: AppColors.primary),
                     ),

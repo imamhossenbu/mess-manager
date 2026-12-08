@@ -162,7 +162,7 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
                 const SizedBox(height: 10),
                 Text(
                   _step == 1 ? 'একজন একটানা কত দিন' : 'একজন একটানা কত বার',
-                  style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                  style: TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
                 const SizedBox(height: 6),
                 Wrap(
@@ -183,7 +183,7 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
               ],
               const SizedBox(height: 14),
               const FieldLabel('কারা পালাক্রমে করবে'),
-              const Text('যে ক্রমে বাছবেন সেই ক্রমে পালা আসবে', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+              Text('যে ক্রমে বাছবেন সেই ক্রমে পালা আসবে', style: TextStyle(fontSize: 13, color: AppColors.muted)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -208,7 +208,7 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
                 const SizedBox(height: 8),
                 Text(
                   'পালা: ${order.map((u) => _turn > 1 ? '${names[u] ?? ''} (${turnLabel(_turn, _step)})' : names[u] ?? '').join(' → ')}',
-                  style: const TextStyle(fontSize: 13, color: AppColors.ink),
+                  style: TextStyle(fontSize: 13, color: AppColors.ink),
                 ),
               ],
               const SizedBox(height: 10),
@@ -216,7 +216,7 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
                 _editing
                     ? 'সেভ করলে আজ থেকে পালা নতুন করে সাজানো হবে। হয়ে যাওয়া duty যেমন আছে থাকবে।'
                     : 'App নিজে থেকেই পালা সাজাবে। পরে যেকোনো দিন হাতে বদলানো যাবে।',
-                style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
+                style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
               ),
               if (_error != null) ...[const SizedBox(height: 12), MessageBox(_error!)],
               const SizedBox(height: 16),

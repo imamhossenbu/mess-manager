@@ -102,7 +102,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             onFieldSubmitted: (_) => _save(),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'নম্বর দিলে mess-এর অন্যরা Member list থেকে call করতে পারবে।',
             style: TextStyle(fontSize: 12.5, color: AppColors.muted),
           ),
@@ -111,7 +111,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             decoration: BoxDecoration(color: AppColors.ground, borderRadius: BorderRadius.circular(12)),
-            child: Text(widget.initial.email, style: const TextStyle(color: AppColors.muted)),
+            child: Text(widget.initial.email, style: TextStyle(color: AppColors.muted)),
           ),
           const SizedBox(height: 28),
           PrimaryButton(label: 'সেভ করুন', loading: _saving, onPressed: _save),
@@ -300,12 +300,12 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         decoration: BoxDecoration(
           color: AppColors.amberSoft,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFF1DDB5)),
+          border: Border.all(color: AppColors.amberLine),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
                 Icon(Icons.shield_outlined, color: AppColors.amber),
                 SizedBox(width: 8),
@@ -316,7 +316,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
               ],
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'আপনি এই mess-এর একমাত্র manager। আপনি চলে গেলে হিসাব রাখার কেউ থাকবে না। আগে অন্য কাউকে manager বানান, তারপর account মুছতে পারবেন।',
               style: TextStyle(height: 1.5, color: AppColors.ink),
             ),
@@ -335,14 +335,14 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
   Widget _form() => ListView(
     padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
     children: [
-      const _Facts(
+      _Facts(
         title: 'যা মুছে যাবে',
         color: AppColors.danger,
         icon: Icons.close_rounded,
         lines: ['আপনার নাম, email, মোবাইল নম্বর', 'Chat-এ আপনার message', 'এই app-এ আপনার login'],
       ),
       const SizedBox(height: 12),
-      const _Facts(
+      _Facts(
         title: 'যা থেকে যাবে',
         color: AppColors.primary,
         icon: Icons.check_rounded,
@@ -396,7 +396,7 @@ class _Facts extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: AppColors.line),
     ),

@@ -102,7 +102,7 @@ class _MenuEditScreenState extends ConsumerState<MenuEditScreen> {
     final to = await showModalBottomSheet<List<int>>(
       context: context,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       builder: (_) => _CopySheet(from: from),
     );
     if (to == null || to.isEmpty || !mounted) return;
@@ -141,7 +141,7 @@ class _MenuEditScreenState extends ConsumerState<MenuEditScreen> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
                   'এই সপ্তাহের menu · ${menuWeekLabel(_m.weekStart)}',
-                  style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                  style: TextStyle(fontSize: 14, color: AppColors.muted),
                 ),
               ),
             Row(
@@ -178,7 +178,7 @@ class _MenuEditScreenState extends ConsumerState<MenuEditScreen> {
               ),
             Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.line),
               ),
@@ -190,27 +190,27 @@ class _MenuEditScreenState extends ConsumerState<MenuEditScreen> {
                     title: const Text('প্রতি সপ্তাহে একই menu', style: TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: const Text('বন্ধ করলে প্রতি সপ্তাহে নতুন করে সাজাতে হবে'),
                   ),
-                  const Divider(height: 1, color: Color(0xFFEEF1EE)),
+                  Divider(height: 1, color: AppColors.lineSoft),
                   SwitchListTile(
                     value: _m.enabled,
                     onChanged: _saving ? null : (v) => _flags(enabled: v),
                     title: const Text('Member-দের দেখান', style: TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: const Text('বন্ধ করলে হোম বা Menu-তে কারও কাছে দেখাবে না'),
                   ),
-                  const Divider(height: 1, color: Color(0xFFEEF1EE)),
+                  Divider(height: 1, color: AppColors.lineSoft),
                   ListTile(
                     onTap: _saving ? null : _copy,
-                    leading: const Icon(Icons.copy_all_outlined, color: AppColors.primary),
+                    leading: Icon(Icons.copy_all_outlined, color: AppColors.primary),
                     title: Text(
                       '${menuDayShort[_day]}-এর menu অন্য দিনে copy করুন',
-                      style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary),
+                      style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary),
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 10),
-            const Text(
+            Text(
               'সব পরিবর্তন সাথে সাথে সেভ হয়, member-রা হোম আর Menu screen-এ দেখবে। একসাথে কয়েকটা item দিতে কমা দিয়ে লিখুন, যেমন "ডাল, ভাত"।',
               style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
             ),
@@ -232,7 +232,7 @@ class _DayPill extends StatelessWidget {
     button: true,
     selected: selected,
     child: Material(
-      color: selected ? AppColors.primary : Colors.white,
+      color: selected ? AppColors.primary : AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(color: selected || today ? AppColors.primary : AppColors.line),
@@ -280,7 +280,7 @@ class _MealBox extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: AppColors.line),
     ),
@@ -290,7 +290,7 @@ class _MealBox extends StatelessWidget {
         Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
         if (items.isEmpty)
-          const Text('এই বেলায় কিছু নেই', style: TextStyle(fontSize: 14, color: AppColors.muted))
+          Text('এই বেলায় কিছু নেই', style: TextStyle(fontSize: 14, color: AppColors.muted))
         else
           Wrap(
             spacing: 8,
@@ -303,7 +303,7 @@ class _MealBox extends StatelessWidget {
                   deleteButtonTooltipMessage: '$i সরান',
                   backgroundColor: AppColors.primarySoft,
                   side: BorderSide.none,
-                  labelStyle: const TextStyle(
+                  labelStyle: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primaryDark,
@@ -369,7 +369,7 @@ class _CopySheetState extends State<_CopySheet> {
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
-            const Text('ওই দিনগুলোর আগের menu মুছে এটা বসবে।', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+            Text('ওই দিনগুলোর আগের menu মুছে এটা বসবে।', style: TextStyle(fontSize: 13, color: AppColors.muted)),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,

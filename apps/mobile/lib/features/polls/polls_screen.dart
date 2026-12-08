@@ -55,7 +55,7 @@ class _PollsScreenState extends ConsumerState<PollsScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       builder: (_) => const PollCreateSheet(),
     );
     if (made == true) await _load();
@@ -91,7 +91,7 @@ class _PollsScreenState extends ConsumerState<PollsScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       builder: (c) => SafeArea(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * .75),
@@ -101,7 +101,7 @@ class _PollsScreenState extends ConsumerState<PollsScreen> {
             children: [
               const Text('কে কোথায় ভোট দিয়েছে', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
-              Text(p.question, style: const TextStyle(fontSize: 14, color: AppColors.muted)),
+              Text(p.question, style: TextStyle(fontSize: 14, color: AppColors.muted)),
               for (final o in p.options) ...[
                 const SizedBox(height: 14),
                 Text(
@@ -116,11 +116,11 @@ class _PollsScreenState extends ConsumerState<PollsScreen> {
               ],
               if (missing.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                const Divider(height: 1, color: AppColors.line),
+                Divider(height: 1, color: AppColors.line),
                 const SizedBox(height: 12),
                 Text(
                   'ভোট দেয়নি · ${bnDigits(missing.length)} জন',
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.muted),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.muted),
                 ),
                 const SizedBox(height: 4),
                 Text(missing.map((m) => m.name).join(', '), style: const TextStyle(fontSize: 14)),
@@ -179,7 +179,7 @@ class _PollsScreenState extends ConsumerState<PollsScreen> {
               )
             else ...[
               if (running.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.fromLTRB(8, 28, 8, 20),
                   child: Column(
                     children: [
@@ -199,7 +199,7 @@ class _PollsScreenState extends ConsumerState<PollsScreen> {
               _DashedButton(label: '+ নতুন Poll', onTap: _create),
               if (ended.isNotEmpty) ...[
                 const SizedBox(height: 22),
-                const Text(
+                Text(
                   'শেষ হওয়া poll',
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.muted),
                 ),
@@ -300,7 +300,7 @@ class _PollCardState extends State<PollCard> {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 6, 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.line),
       ),
@@ -315,7 +315,7 @@ class _PollCardState extends State<PollCard> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                     decoration: BoxDecoration(
-                      color: closed ? const Color(0xFFEEF1EE) : AppColors.primarySoft,
+                      color: closed ? AppColors.lineSoft : AppColors.primarySoft,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -332,20 +332,20 @@ class _PollCardState extends State<PollCard> {
               ),
               if (p.multiple) ...[
                 const SizedBox(width: 6),
-                const Text('একাধিক ভোট', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text('একাধিক ভোট', style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
-              Text(who(p.createdBy), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text(who(p.createdBy), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               if (widget.canManage)
                 SizedBox(
                   width: 36,
                   height: 32,
                   child: PopupMenuButton<String>(
                     padding: EdgeInsets.zero,
-                    icon: const Icon(Icons.more_vert_rounded, size: 20, color: AppColors.muted),
+                    icon: Icon(Icons.more_vert_rounded, size: 20, color: AppColors.muted),
                     onSelected: widget.onMenu,
                     itemBuilder: (_) => [
                       if (!closed) const PopupMenuItem(value: 'close', child: Text('এখনই শেষ করুন')),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'delete',
                         child: Text('মুছে ফেলুন', style: TextStyle(color: AppColors.danger)),
                       ),
@@ -412,7 +412,7 @@ class _PollCardState extends State<PollCard> {
           Row(
             children: [
               Expanded(
-                child: Text(footer, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                child: Text(footer, style: TextStyle(fontSize: 13, color: AppColors.muted)),
               ),
               if (total > 0)
                 TextButton(
@@ -425,7 +425,7 @@ class _PollCardState extends State<PollCard> {
                   onPressed: widget.onCollapse,
                   visualDensity: VisualDensity.compact,
                   tooltip: 'ছোট করুন',
-                  icon: const Icon(Icons.expand_less_rounded, color: AppColors.muted),
+                  icon: Icon(Icons.expand_less_rounded, color: AppColors.muted),
                 ),
             ],
           ),
@@ -461,7 +461,7 @@ class _OptionBar extends StatelessWidget {
       selected: mine,
       label: '$label, ${bnDigits(votes)} ভোট',
       child: Material(
-        color: Colors.white,
+        color: AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: strong ? AppColors.primary : AppColors.field, width: 1.5),
@@ -478,7 +478,7 @@ class _OptionBar extends StatelessWidget {
                     duration: const Duration(milliseconds: 250),
                     widthFactor: share.clamp(0, 1),
                     heightFactor: 1,
-                    child: ColoredBox(color: strong ? const Color(0xFFCDEBDD) : const Color(0xFFEEF1EE)),
+                    child: ColoredBox(color: strong ? AppColors.barStrong : AppColors.lineSoft),
                   ),
                 ),
               ),
@@ -489,7 +489,7 @@ class _OptionBar extends StatelessWidget {
                   child: Row(
                     children: [
                       if (mine) ...[
-                        const Icon(Icons.check_circle_rounded, size: 18, color: AppColors.primary),
+                        Icon(Icons.check_circle_rounded, size: 18, color: AppColors.primary),
                         const SizedBox(width: 8),
                       ],
                       Expanded(
@@ -498,7 +498,7 @@ class _OptionBar extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                            if (by != null) Text(by!, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                            if (by != null) Text(by!, style: TextStyle(fontSize: 11, color: AppColors.muted)),
                           ],
                         ),
                       ),
@@ -530,10 +530,10 @@ class _EndedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: AppColors.surface,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
-      side: const BorderSide(color: AppColors.line),
+      side: BorderSide(color: AppColors.line),
     ),
     child: InkWell(
       borderRadius: BorderRadius.circular(16),
@@ -546,7 +546,7 @@ class _EndedCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(pollStatus(poll, now), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  Text(pollStatus(poll, now), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                   const SizedBox(height: 2),
                   Text(poll.question, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
@@ -555,13 +555,13 @@ class _EndedCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: poll.leaders.isEmpty ? AppColors.muted : const Color(0xFF0F6B45),
+                      color: poll.leaders.isEmpty ? AppColors.muted : AppColors.ok,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.expand_more_rounded, color: AppColors.muted),
+            Icon(Icons.expand_more_rounded, color: AppColors.muted),
           ],
         ),
       ),
@@ -581,7 +581,7 @@ class _DashedButton extends StatelessWidget {
     style: OutlinedButton.styleFrom(
       minimumSize: Size.fromHeight(compact ? 46 : 50),
       foregroundColor: AppColors.primary,
-      side: BorderSide(color: compact ? const Color(0xFFA9B4AD) : AppColors.primary),
+      side: BorderSide(color: compact ? AppColors.outline : AppColors.primary),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(compact ? 12 : 14)),
       textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, fontFamily: kFontFamily),
     ),

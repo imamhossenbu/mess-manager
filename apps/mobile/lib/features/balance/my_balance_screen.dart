@@ -13,16 +13,16 @@ import '../shared/shared_data.dart';
 import '../summary/month_summary_screen.dart';
 import 'balance_data.dart';
 
-const _okGreen = Color(0xFF0F6B45);
-const _dueText = Color(0xFF8A2F08);
-const _rowLine = Color(0xFFEEF1EE);
+Color get _okGreen => AppColors.ok;
+Color get _dueText => AppColors.dueInk;
+Color get _rowLine => AppColors.lineSoft;
 
 /// Hero card colours and words for a balance: pay (orange), get back (green) or settled.
 ({Color bg, Color border, Color fg, Color ink, String caption}) balanceTone(num v) {
   if (v < 0) {
     return (
       bg: AppColors.dueSoft,
-      border: const Color(0xFFF1C3A6),
+      border: AppColors.dueLine,
       fg: AppColors.due,
       ink: _dueText,
       caption: 'আপনাকে দিতে হবে',
@@ -31,13 +31,13 @@ const _rowLine = Color(0xFFEEF1EE);
   if (v > 0) {
     return (
       bg: AppColors.primarySoft,
-      border: const Color(0xFFB9DCCB),
+      border: AppColors.okLine,
       fg: _okGreen,
       ink: _okGreen,
       caption: 'আপনি ফেরত পাবেন',
     );
   }
-  return (bg: Colors.white, border: AppColors.line, fg: AppColors.ink, ink: AppColors.muted, caption: 'হিসাব সমান');
+  return (bg: AppColors.surface, border: AppColors.line, fg: AppColors.ink, ink: AppColors.muted, caption: 'হিসাব সমান');
 }
 
 /// "৳১৫,০০০ ÷ ৫ জন" for an equal split, "৳২,০০০-এর Custom ভাগ" otherwise.
@@ -266,7 +266,7 @@ class _MyBalanceScreenState extends ConsumerState<MyBalanceScreen> {
       const SizedBox(height: 14),
       Text(
         isManager ? 'হিসাব হয় এই মাসের মিল, বাজার, জমা আর shared খরচ থেকে। কিছু বদলালে এখানে সাথে সাথে দেখাবে।' : 'টাকা manager-কে দিন। Manager deposit যোগ করলে এখানে সাথে সাথে দেখাবে। কোনো হিসাব ভুল মনে হলে manager-কে জানান।',
-        style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
+        style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
       ),
     ];
   }
@@ -331,14 +331,14 @@ class _Box extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         border: Border.all(color: AppColors.line),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: _rowLine),
+            if (i > 0) Divider(height: 1, color: _rowLine),
             children[i],
           ],
         ],
@@ -375,7 +375,7 @@ class _Item extends StatelessWidget {
                   sub,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                  style: TextStyle(fontSize: 12, color: AppColors.muted),
                 ),
               ],
             ),
@@ -405,11 +405,11 @@ class _Empty extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         border: Border.all(color: AppColors.line),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Text(text, style: const TextStyle(fontSize: 14, color: AppColors.muted)),
+      child: Text(text, style: TextStyle(fontSize: 14, color: AppColors.muted)),
     );
   }
 }

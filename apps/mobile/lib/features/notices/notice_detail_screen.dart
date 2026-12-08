@@ -151,7 +151,7 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       isScrollControlled: true,
       builder: (c) => SafeArea(
         child: ConstrainedBox(
@@ -193,7 +193,7 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
               itemBuilder: (_) => [
                 PopupMenuItem(value: _Menu.pin, child: Text(n.pinned ? 'Pin সরান' : 'উপরে pin করুন')),
                 const PopupMenuItem(value: _Menu.edit, child: Text('বদলান')),
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: _Menu.delete,
                   child: Text('মুছুন', style: TextStyle(color: AppColors.danger)),
                 ),
@@ -218,7 +218,7 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
                   const SizedBox(height: 6),
                   Text(
                     '${authorLine(n)} · ${noticeWhen(n.createdAt, today)}',
-                    style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                    style: TextStyle(fontSize: 13, color: AppColors.muted),
                   ),
                   if (until != null) ...[
                     const SizedBox(height: 2),
@@ -226,7 +226,7 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
                       n.expiredAt(DateTime.now())
                           ? '${bnDayMonth(until)} পর্যন্ত দেখানো হয়েছিল'
                           : '${showUntil(until, today)} board-এ থাকবে',
-                      style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                      style: TextStyle(fontSize: 13, color: AppColors.muted),
                     ),
                   ],
                   if (n.body != null) ...[
@@ -268,18 +268,18 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Row(
                         children: [
-                          const Icon(Icons.visibility_outlined, size: 18, color: AppColors.muted),
+                          Icon(Icons.visibility_outlined, size: 18, color: AppColors.muted),
                           const SizedBox(width: 6),
                           Text(
                             '${bnDigits(n.seenBy.length)} জন দেখেছে',
-                            style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                            style: TextStyle(fontSize: 14, color: AppColors.muted),
                           ),
-                          const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.muted),
+                          Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.muted),
                         ],
                       ),
                     ),
                   ),
-                  const Divider(height: 20, color: AppColors.line),
+                  Divider(height: 20, color: AppColors.line),
                   Text(
                     comments == null || comments.isEmpty ? 'Comment' : 'Comment (${bnDigits(comments.length)})',
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
@@ -291,7 +291,7 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
                       child: Center(child: CircularProgressIndicator()),
                     )
                   else if (comments.isEmpty)
-                    const Text(
+                    Text(
                       'এখনো কেউ comment করেনি। প্রশ্ন বা মতামত থাকলে নিচে লিখুন।',
                       style: TextStyle(fontSize: 14, color: AppColors.muted),
                     )
@@ -334,7 +334,7 @@ class _CommentTile extends StatelessWidget {
             backgroundColor: AppColors.primarySoft,
             child: Text(
               initialOf(name),
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary),
             ),
           ),
           const SizedBox(width: 10),
@@ -344,7 +344,7 @@ class _CommentTile extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
                 decoration: BoxDecoration(
-                  color: mine ? AppColors.primarySoft : Colors.white,
+                  color: mine ? AppColors.primarySoft : AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: mine ? AppColors.primarySoft : AppColors.line),
                 ),
@@ -361,7 +361,7 @@ class _CommentTile extends StatelessWidget {
                         ),
                         Text(
                           noticeWhen(comment.createdAt, today),
-                          style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                          style: TextStyle(fontSize: 12, color: AppColors.muted),
                         ),
                       ],
                     ),
@@ -386,8 +386,8 @@ class _CommentBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: const BoxDecoration(
-      color: Colors.white,
+    decoration: BoxDecoration(
+      color: AppColors.surface,
       border: Border(top: BorderSide(color: AppColors.line)),
     ),
     padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),

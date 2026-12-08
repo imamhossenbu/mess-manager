@@ -108,7 +108,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
   void _chooseReceipt() => showModalBottomSheet(
     context: context,
     showDragHandle: true,
-    backgroundColor: Colors.white,
+    backgroundColor: AppColors.surface,
     builder: (c) => SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -131,8 +131,8 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
           ),
           if (_newReceipt != null || _receiptPath != null)
             ListTile(
-              leading: const Icon(Icons.delete_outline, color: AppColors.danger),
-              title: const Text('ছবি সরান', style: TextStyle(color: AppColors.danger)),
+              leading: Icon(Icons.delete_outline, color: AppColors.danger),
+              title: Text('ছবি সরান', style: TextStyle(color: AppColors.danger)),
               onTap: () {
                 Navigator.pop(c);
                 setState(() {
@@ -250,14 +250,14 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
             IconButton(
               tooltip: 'বাজার মুছুন',
               onPressed: _saving ? null : _delete,
-              icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+              icon: Icon(Icons.delete_outline, color: AppColors.danger),
             ),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
         children: [
-          const Center(
+          Center(
             child: Text('মোট টাকা', style: TextStyle(fontSize: 14, color: AppColors.muted)),
           ),
           Row(
@@ -265,7 +265,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              const Text(
+              Text(
                 '৳',
                 style: TextStyle(fontSize: 30, fontWeight: FontWeight.w600, color: AppColors.muted),
               ),
@@ -315,7 +315,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
                     color: _shopper == m.userId ? Colors.white : AppColors.ink,
                   ),
                   selectedColor: AppColors.primary,
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppColors.surface,
                   side: BorderSide(color: _shopper == m.userId ? AppColors.primary : AppColors.field),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 ),
@@ -325,7 +325,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
             const SizedBox(height: 6),
             Text(
               'আজকের পালা অনুযায়ী ${firstName(turnName)} নিজে থেকেই বাছাই হয়ে আছে',
-              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
           ],
           const SizedBox(height: 12),
@@ -356,7 +356,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
             decoration: const InputDecoration(hintText: 'যেমন: চাল ৫ কেজি, ডিম ২ ডজন, পেঁয়াজ', counterText: ''),
           ),
           const SizedBox(height: 18),
-          const Text.rich(
+          Text.rich(
             TextSpan(
               children: [
                 TextSpan(
@@ -382,20 +382,20 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
             ],
           ),
           const SizedBox(height: 6),
-          const Text('চাইলে দিন, না দিলেও বাজার সেভ হবে', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text('চাইলে দিন, না দিলেও বাজার সেভ হবে', style: TextStyle(fontSize: 12, color: AppColors.muted)),
           const SizedBox(height: 18),
           if (preview != null)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(14)),
               child: preview.meals <= 0
-                  ? const Text(
+                  ? Text(
                       'এই মাসে মিল যোগ হলে meal rate হিসাব হবে',
                       style: TextStyle(fontSize: 14, color: AppColors.primaryDark),
                     )
                   : Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             'সেভ করলে নতুন meal rate',
                             style: TextStyle(fontSize: 14, color: AppColors.primaryDark),
@@ -403,7 +403,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
                         ),
                         Text(
                           '৳${bnNumber(preview.before)} → ৳${bnNumber(preview.after)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: AppColors.primaryDark,
@@ -418,7 +418,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(top: BorderSide(color: AppColors.line)),
           ),
           child: PrimaryButton(label: 'সেভ করুন', loading: _saving, onPressed: _save),
@@ -441,7 +441,7 @@ class _SelfPaidCard extends StatelessWidget {
     final who = shopperName == null ? 'যে বাজার করেছে তার' : '${firstName(shopperName!)}-এর';
     final money = amount > 0 ? bnMoney(amount) : 'এই টাকা';
     return Material(
-      color: value ? AppColors.primarySoft : Colors.white,
+      color: value ? AppColors.primarySoft : AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(color: value ? AppColors.primary : AppColors.line),
@@ -453,7 +453,7 @@ class _SelfPaidCard extends StatelessWidget {
         title: const Text('নিজের টাকায় বাজার করেছে', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
         subtitle: Text(
           value ? '$money $who Meal deposit-এ জমা হবে' : 'Mess-এর টাকায় বাজার হলে বন্ধ রাখুন',
-          style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+          style: TextStyle(fontSize: 12.5, color: AppColors.muted),
         ),
       ),
     );
@@ -475,7 +475,7 @@ class _ReceiptBox extends ConsumerWidget {
     } else if (path != null) {
       child = ReceiptImage(path: path!);
     } else {
-      child = const Column(
+      child = Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.add_a_photo_outlined, color: AppColors.muted),
@@ -495,9 +495,9 @@ class _ReceiptBox extends ConsumerWidget {
           height: 84,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFA9B4AD), width: 1.5),
+            border: Border.all(color: AppColors.outline, width: 1.5),
           ),
           child: child,
         ),
@@ -533,14 +533,14 @@ class _ReceiptImageState extends ConsumerState<ReceiptImage> {
   Widget build(BuildContext context) => FutureBuilder<String>(
     future: _url,
     builder: (context, snap) {
-      if (snap.hasError) return const Center(child: Icon(Icons.broken_image_outlined, color: AppColors.muted));
+      if (snap.hasError) return Center(child: Icon(Icons.broken_image_outlined, color: AppColors.muted));
       if (!snap.hasData) {
         return const Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)));
       }
       return Image.network(
         snap.data!,
         fit: widget.fit,
-        errorBuilder: (_, _, _) => const Center(child: Icon(Icons.broken_image_outlined, color: AppColors.muted)),
+        errorBuilder: (_, _, _) => Center(child: Icon(Icons.broken_image_outlined, color: AppColors.muted)),
       );
     },
   );

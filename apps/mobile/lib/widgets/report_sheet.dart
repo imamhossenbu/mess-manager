@@ -37,7 +37,7 @@ Future<void> showReportSheet(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    backgroundColor: Colors.white,
+    backgroundColor: AppColors.surface,
     builder: (_) => ReportSheet(
       target: label,
       initialReason: type == ReportTarget.message ? 0 : 1,
@@ -57,9 +57,9 @@ class EntryMoreButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PopupMenuButton<String>(
     tooltip: 'আরও',
-    icon: const Icon(Icons.more_horiz_rounded, color: AppColors.muted),
+    icon: Icon(Icons.more_horiz_rounded, color: AppColors.muted),
     onSelected: (_) => showReportSheet(context, type: type, id: id, label: label),
-    itemBuilder: (_) => const [
+    itemBuilder: (_) => [
       PopupMenuItem(
         value: 'report',
         child: Row(
@@ -118,7 +118,7 @@ class _ReportSheetState extends State<ReportSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Text('Report করুন', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-        Text(widget.target, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+        Text(widget.target, style: TextStyle(fontSize: 13, color: AppColors.muted)),
         const SizedBox(height: 12),
         for (var i = 0; i < reportReasons.length; i++)
           Padding(
@@ -130,7 +130,7 @@ class _ReportSheetState extends State<ReportSheet> {
                 constraints: const BoxConstraints(minHeight: 48),
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
-                  color: _reason == i ? AppColors.dueSoft : Colors.white,
+                  color: _reason == i ? AppColors.dueSoft : AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: _reason == i ? AppColors.due : AppColors.field, width: 1.5),
                 ),
@@ -157,7 +157,7 @@ class _ReportSheetState extends State<ReportSheet> {
           decoration: const InputDecoration(hintText: 'আর কিছু বলতে চাইলে লিখুন (ঐচ্ছিক)', counterText: ''),
         ),
         const SizedBox(height: 10),
-        const Text(
+        Text(
           'Report যাবে app-এর admin-এর কাছে। কে report করেছে, তা mess-এর কেউ জানবে না।',
           style: TextStyle(fontSize: 13, color: AppColors.muted),
         ),

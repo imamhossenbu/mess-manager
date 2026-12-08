@@ -50,7 +50,7 @@ class _Heading extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, height: 1.3)),
           const SizedBox(height: 6),
-          Text(subtitle, style: const TextStyle(fontSize: 16, color: AppColors.muted, height: 1.5)),
+          Text(subtitle, style: TextStyle(fontSize: 16, color: AppColors.muted, height: 1.5)),
         ]),
       );
 }
@@ -149,7 +149,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         PrimaryButton(label: 'Login', loading: _loading, onPressed: _submit),
         const SizedBox(height: 20),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Text('Account নেই?', style: TextStyle(color: AppColors.muted)),
+          Text('Account নেই?', style: TextStyle(color: AppColors.muted)),
           TextButton(onPressed: () => context.push('/signup'), child: const Text('নতুন account খুলুন')),
         ]),
       ]);
@@ -258,7 +258,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         PrimaryButton(label: 'কোড পাঠান', loading: _loading, onPressed: _submit),
         const SizedBox(height: 16),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Text('আগেই account আছে?', style: TextStyle(color: AppColors.muted)),
+          Text('আগেই account আছে?', style: TextStyle(color: AppColors.muted)),
           TextButton(onPressed: () => context.go('/login'), child: const Text('Login করুন')),
         ]),
       ]);
@@ -355,7 +355,7 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> with _ResendC
             width: 64,
             height: 64,
             decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(20)),
-            child: const Icon(Icons.mail_outline_rounded, size: 30, color: AppColors.primary),
+            child: Icon(Icons.mail_outline_rounded, size: 30, color: AppColors.primary),
           ),
         ),
         const SizedBox(height: 24),
@@ -363,10 +363,10 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> with _ResendC
         const SizedBox(height: 8),
         Text.rich(
           TextSpan(children: [
-            TextSpan(text: widget.email, style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w700)),
+            TextSpan(text: widget.email, style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w700)),
             const TextSpan(text: '-এ পাঠানো ৬ সংখ্যার code দিন'),
           ]),
-          style: const TextStyle(fontSize: 15, color: AppColors.muted, height: 1.5),
+          style: TextStyle(fontSize: 15, color: AppColors.muted, height: 1.5),
         ),
         const SizedBox(height: 24),
         OtpInput(controller: _code, onCompleted: _verify),
@@ -379,7 +379,7 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> with _ResendC
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            const Text('Code পাননি? Spam folder দেখুন, অথবা',
+            Text('Code পাননি? Spam folder দেখুন, অথবা',
                 style: TextStyle(fontSize: 14, color: AppColors.muted)),
             TextButton(
               onPressed: secondsLeft > 0 ? null : _resend,
@@ -395,7 +395,7 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> with _ResendC
         Center(
           child: TextButton(
             onPressed: () => context.pop(),
-            child: const Text('Email বদলান', style: TextStyle(color: AppColors.muted)),
+            child: Text('Email বদলান', style: TextStyle(color: AppColors.muted)),
           ),
         ),
       ]);
@@ -534,7 +534,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> with 
               ? Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text('আবার কোড পাঠানো যাবে ${bnDigits(secondsLeft)} সেকেন্ড পর',
-                      style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+                      style: TextStyle(color: AppColors.muted, fontSize: 13)),
                 )
               : TextButton(onPressed: _resend, child: const Text('আবার কোড পাঠান')),
         ),

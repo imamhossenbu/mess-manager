@@ -72,7 +72,7 @@ class _MessSetupScreenState extends ConsumerState<MessSetupScreen> {
     final name = (s.user?.userMetadata?['full_name'] as String?) ?? '';
     return Scaffold(
       appBar: AppBar(
-        actions: [TextButton(onPressed: s.signOut, child: const Text('Logout', style: TextStyle(color: AppColors.muted)))],
+        actions: [TextButton(onPressed: s.signOut, child: Text('Logout', style: TextStyle(color: AppColors.muted)))],
       ),
       body: SafeArea(
         child: Center(
@@ -84,7 +84,7 @@ class _MessSetupScreenState extends ConsumerState<MessSetupScreen> {
                 Text(name.isEmpty ? 'স্বাগতম!' : 'স্বাগতম, $name!',
                     style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
-                const Text('আপনার mess-এ যোগ দিন, অথবা নতুন mess খুলুন',
+                Text('আপনার mess-এ যোগ দিন, অথবা নতুন mess খুলুন',
                     style: TextStyle(fontSize: 16, color: AppColors.muted)),
                 const SizedBox(height: 22),
                 _Tabs(
@@ -113,7 +113,7 @@ class _MessSetupScreenState extends ConsumerState<MessSetupScreen> {
                         decoration: const InputDecoration(hintText: 'ABC123'),
                       ),
                       const SizedBox(height: 6),
-                      const Text('Code টা আপনার mess-এর manager-এর কাছে পাবেন',
+                      Text('Code টা আপনার mess-এর manager-এর কাছে পাবেন',
                           style: TextStyle(fontSize: 13, color: AppColors.muted)),
                       const SizedBox(height: 16),
                       const FieldLabel('আপনার রুম (ঐচ্ছিক)'),
@@ -165,7 +165,7 @@ class _Tabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(color: const Color(0xFFE6EAE6), borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: AppColors.track, borderRadius: BorderRadius.circular(12)),
         child: Row(
           children: List.generate(2, (i) {
             final on = i == index;
@@ -180,7 +180,7 @@ class _Tabs extends StatelessWidget {
                     height: 42,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: on ? Colors.white : Colors.transparent,
+                      color: on ? AppColors.surface : Colors.transparent,
                       borderRadius: BorderRadius.circular(9),
                     ),
                     child: Text(i == 0 ? 'Code দিয়ে যোগ দিন' : 'নতুন mess খুলুন',

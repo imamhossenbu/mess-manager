@@ -271,7 +271,7 @@ class _ChatComposerState extends State<ChatComposer> {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 1, offset: Offset(0, 1))],
                   ),
@@ -298,7 +298,7 @@ class _ChatComposerState extends State<ChatComposer> {
     margin: const EdgeInsets.fromLTRB(8, 0, 60, 4),
     constraints: const BoxConstraints(maxHeight: 220),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(12),
       boxShadow: const [BoxShadow(color: Color(0x24000000), blurRadius: 14, offset: Offset(0, 4))],
     ),
@@ -315,7 +315,7 @@ class _ChatComposerState extends State<ChatComposer> {
                 children: [
                   CircleAvatar(
                     radius: 16,
-                    backgroundColor: id.isEmpty ? const Color(0xFFEEF1EE) : nameColor(id).withValues(alpha: 0.15),
+                    backgroundColor: id.isEmpty ? AppColors.lineSoft : nameColor(id).withValues(alpha: 0.15),
                     child: Text(
                       id.isEmpty ? 'সব' : initialOf(name),
                       style: TextStyle(
@@ -337,7 +337,7 @@ class _ChatComposerState extends State<ChatComposer> {
 
   Widget _contextBar(ChatMsg? reply, ChatMsg? editing) => Container(
     margin: const EdgeInsets.fromLTRB(5, 5, 5, 0),
-    decoration: BoxDecoration(color: const Color(0x0F000000), borderRadius: BorderRadius.circular(10)),
+    decoration: BoxDecoration(color: AppColors.ink.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10)),
     child: IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -358,7 +358,7 @@ class _ChatComposerState extends State<ChatComposer> {
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Message edit করছেন',
                           style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.primary),
                         ),
@@ -366,7 +366,7 @@ class _ChatComposerState extends State<ChatComposer> {
                           editing.body ?? '',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13.5, color: Color(0xFF3D4A43)),
+                          style: TextStyle(fontSize: 13.5, color: AppColors.body),
                         ),
                       ],
                     )
@@ -375,7 +375,7 @@ class _ChatComposerState extends State<ChatComposer> {
           ),
           IconButton(
             tooltip: editing != null ? 'Edit বাতিল' : 'Reply বাতিল',
-            icon: const Icon(Icons.close_rounded, size: 20, color: AppColors.muted),
+            icon: Icon(Icons.close_rounded, size: 20, color: AppColors.muted),
             onPressed: () {
               if (editing != null) {
                 widget.text.clear();
@@ -423,13 +423,13 @@ class _ChatComposerState extends State<ChatComposer> {
       if (!editing) ...[
         IconButton(
           tooltip: 'ছবি পাঠান',
-          icon: Transform.rotate(angle: -0.6, child: const Icon(Icons.attach_file_rounded, color: AppColors.muted)),
+          icon: Transform.rotate(angle: -0.6, child: Icon(Icons.attach_file_rounded, color: AppColors.muted)),
           onPressed: _attach,
         ),
         if (!hasText)
           IconButton(
             tooltip: 'Camera',
-            icon: const Icon(Icons.photo_camera_outlined, color: AppColors.muted),
+            icon: Icon(Icons.photo_camera_outlined, color: AppColors.muted),
             onPressed: () => _attach(direct: ImageSource.camera),
           ),
       ],
@@ -450,7 +450,7 @@ class _ChatComposerState extends State<ChatComposer> {
           if (locked)
             TextButton(
               onPressed: () => _stopRec(send: false),
-              child: const Text(
+              child: Text(
                 'বাতিল',
                 style: TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600),
               ),
@@ -460,7 +460,7 @@ class _ChatComposerState extends State<ChatComposer> {
               opacity: (1 + _dragX / 140).clamp(0.2, 1.0),
               child: Transform.translate(
                 offset: Offset(_dragX.clamp(-120, 0), 0),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(Icons.chevron_left_rounded, color: AppColors.muted),
                     Text('বাতিল করতে বামে সরান', style: TextStyle(color: AppColors.muted)),
@@ -497,11 +497,11 @@ class _ChatComposerState extends State<ChatComposer> {
               width: 40,
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: const [BoxShadow(color: Color(0x24000000), blurRadius: 8)],
               ),
-              child: const Column(
+              child: Column(
                 children: [
                   Icon(Icons.lock_outline_rounded, size: 18, color: AppColors.muted),
                   Icon(Icons.keyboard_arrow_up_rounded, size: 18, color: AppColors.muted),
@@ -606,6 +606,6 @@ class _BlinkDotState extends State<_BlinkDot> with SingleTickerProviderStateMixi
   @override
   Widget build(BuildContext context) => FadeTransition(
     opacity: _a,
-    child: const Icon(Icons.mic_rounded, color: AppColors.danger, size: 22),
+    child: Icon(Icons.mic_rounded, color: AppColors.danger, size: 22),
   );
 }

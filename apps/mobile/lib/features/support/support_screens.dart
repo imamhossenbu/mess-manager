@@ -69,7 +69,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (list.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(8, 40, 8, 20),
                 child: Column(
                   children: [
@@ -109,7 +109,7 @@ class _TicketCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final (label, waiting) = ticketStatusLook(ticket.status);
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -125,13 +125,13 @@ class _TicketCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Text('#${bnDigits(ticket.number)}', style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                  Text('#${bnDigits(ticket.number)}', style: TextStyle(fontSize: 13, color: AppColors.muted)),
                   const SizedBox(width: 8),
                   _StatusChip(label: label, status: ticket.status),
                   const Spacer(),
                   Text(
                     chatDayLabel(ticket.updatedAt, today),
-                    style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                    style: TextStyle(fontSize: 12, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -143,7 +143,7 @@ class _TicketCard extends StatelessWidget {
                   ticket.lastBody!,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 14, color: AppColors.muted, height: 1.4),
+                  style: TextStyle(fontSize: 14, color: AppColors.muted, height: 1.4),
                 ),
               ],
             ],
@@ -242,7 +242,7 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: _category == c.$1 ? AppColors.primarySoft : Colors.white,
+                  color: _category == c.$1 ? AppColors.primarySoft : AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: _category == c.$1 ? AppColors.primary : AppColors.field, width: 1.5),
                 ),
@@ -259,7 +259,7 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(c.$2, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                          Text(c.$3, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                          Text(c.$3, style: TextStyle(fontSize: 13, color: AppColors.muted)),
                         ],
                       ),
                     ),
@@ -289,7 +289,7 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'আপনার নাম, email, mess, app version আর phone-এর ধরন টিমের কাছে যাবে, যাতে সমস্যা খুঁজে পেতে সুবিধা হয়।',
           style: TextStyle(fontSize: 13, color: AppColors.muted, height: 1.5),
         ),
@@ -377,7 +377,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
               Text(
                 '#${bnDigits(t['number'])} · ${ticketCategoryLabel(t['category'] as String)} · '
                 '${ticketStatusLook(t['status'] as String).$1}',
-                style: const TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w400),
+                style: TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w400),
               ),
           ],
         ),
@@ -414,7 +414,7 @@ class _ClosedBar extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       color: AppColors.ground,
-      child: const Text(
+      child: Text(
         'Ticket বন্ধ। আরও কিছু জানতে চাইলে নতুন প্রশ্ন করুন।',
         textAlign: TextAlign.center,
         style: TextStyle(color: AppColors.muted),
@@ -463,7 +463,7 @@ class _AdminChatScreenState extends ConsumerState<AdminChatScreen> {
     final thread = _thread;
     return Scaffold(
       appBar: AppBar(
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Admin টিম'),
@@ -536,12 +536,12 @@ class SupportThreadList extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.support_agent_rounded, size: 48, color: AppColors.muted),
+              Icon(Icons.support_agent_rounded, size: 48, color: AppColors.muted),
               const SizedBox(height: 10),
               Text(
                 empty ?? 'এখনো কোনো message নেই',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted),
+                style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted),
               ),
             ],
           ),
@@ -564,7 +564,7 @@ class SupportThreadList extends StatelessWidget {
             if (newDay)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Text(chatDayLabel(m.at, today), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                child: Text(chatDayLabel(m.at, today), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ),
             _Bubble(
               msg: m,
@@ -594,7 +594,7 @@ class _Bubble extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
         decoration: BoxDecoration(
-          color: mine ? AppColors.primary : Colors.white,
+          color: mine ? AppColors.primary : AppColors.surface,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
@@ -611,7 +611,7 @@ class _Bubble extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 2),
                 child: Text(
                   teamName,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.primary),
                 ),
               ),
             if (msg.body != null)
@@ -671,8 +671,8 @@ class _SupportComposerState extends State<SupportComposer> {
     top: false,
     child: Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.line)),
       ),
       child: Row(

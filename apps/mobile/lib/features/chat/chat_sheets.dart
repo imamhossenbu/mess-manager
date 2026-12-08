@@ -73,9 +73,9 @@ Future<void> showReactions(BuildContext context, ChatController c, ChatMsg m) {
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                 ),
               ),
-              const Divider(height: 1, color: Color(0xFFEEF1EE)),
+              Divider(height: 1, color: AppColors.lineSoft),
               if (rows.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.all(24),
                   child: Text('কোনো reaction নেই', style: TextStyle(color: AppColors.muted)),
                 ),
@@ -135,7 +135,7 @@ Future<void> showMessageInfo(BuildContext context, ChatController c, ChatMsg m) 
             ),
           ),
           title: Text(c.names[u] ?? '', style: const TextStyle(fontSize: 15)),
-          trailing: Text(when(t), style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
+          trailing: Text(when(t), style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
         );
         Widget head(String text, Tick tick) => Padding(
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 2),
@@ -171,14 +171,14 @@ Future<void> showMessageInfo(BuildContext context, ChatController c, ChatMsg m) 
                 ),
                 head('দেখেছে', Tick.seen),
                 if (r.seen.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.fromLTRB(18, 4, 18, 4),
                     child: Text('এখনো কেউ দেখেনি', style: TextStyle(color: AppColors.muted)),
                   ),
                 for (final (u, t) in r.seen) person(u, t),
                 head('পৌঁছেছে', Tick.delivered),
                 if (r.delivered.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.fromLTRB(18, 4, 18, 4),
                     child: Text('—', style: TextStyle(color: AppColors.muted)),
                   ),
@@ -188,7 +188,7 @@ Future<void> showMessageInfo(BuildContext context, ChatController c, ChatMsg m) 
                     padding: const EdgeInsets.fromLTRB(18, 12, 18, 8),
                     child: Text(
                       '${bnDigits(waiting)} জনের কাছে এখনো পৌঁছায়নি',
-                      style: const TextStyle(color: AppColors.muted),
+                      style: TextStyle(color: AppColors.muted),
                     ),
                   ),
                 const SizedBox(height: 12),

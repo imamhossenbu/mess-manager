@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/env.dart';
 import 'core/theme.dart';
+import 'core/theme_mode.dart';
 import 'features/gate/gate_screens.dart';
 import 'features/notifications/push_service.dart';
 import 'features/session/session_controller.dart';
@@ -21,6 +22,7 @@ Future<void> main() async {
     publishableKey: Env.supabaseKey,
   );
   await PushService.instance.init(Supabase.instance.client);
+  await loadThemeChoice();
   final session = SessionController(Supabase.instance.client);
   runApp(
     ProviderScope(
@@ -38,14 +40,50 @@ class MessManagerApp extends StatefulWidget {
   State<MessManagerApp> createState() => _MessManagerAppState();
 }
 
-class _MessManagerAppState extends State<MessManagerApp> {
+class _MessManagerAppState extends State<MessManagerApp> with WidgetsBindingObserver {
   late final _router = buildRouter(widget.session);
+  late Palette _palette = _pick();
+
+  /// Light / dark from the Settings choice, the phone, and the admin's dark_mode switch.
+  Palette _pick() => paletteFor(
+    themeChoice.value,
+    WidgetsBinding.instance.platformDispatcher.platformBrightness,
+    allowed: widget.session.config?.feature('dark_mode') ?? true,
+  );
+
+  void _refresh() {
+    final p = _pick();
+    if (identical(p, _palette)) return;
+    setState(() => _palette = p);
+    AppColors.current = p;
+    rebuildAllWidgets();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    AppColors.current = _palette;
+    WidgetsBinding.instance.addObserver(this);
+    themeChoice.addListener(_refresh);
+    widget.session.addListener(_refresh);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    themeChoice.removeListener(_refresh);
+    widget.session.removeListener(_refresh);
+    super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() => _refresh();
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
     title: 'মেস ম্যানেজার',
     debugShowCheckedModeBanner: false,
-    theme: buildTheme(),
+    theme: buildTheme(_palette),
     routerConfig: _router,
     locale: const Locale('bn'),
     supportedLocales: const [Locale('bn'), Locale('en')],

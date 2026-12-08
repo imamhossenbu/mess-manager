@@ -15,8 +15,8 @@ import '../session/session_controller.dart';
 import 'summary_data.dart';
 import 'summary_export.dart';
 
-const okGreen = Color(0xFF0F6B45);
-const rowLine = Color(0xFFEEF1EE);
+Color get okGreen => AppColors.ok;
+Color get rowLine => AppColors.lineSoft;
 
 String monthName(DateTime m) => bnMonthYear(m).split(' ').first;
 
@@ -242,7 +242,7 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
                         const Text('আগের মাস থেকে এসেছে', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                         Text(
                           d.carryManual ? 'Manager নিজে লিখে দিয়েছে' : '${monthName(prev)} মাসে mess-এর হাতে যা ছিল',
-                          style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                          style: TextStyle(fontSize: 12, color: AppColors.muted),
                         ),
                       ],
                     ),
@@ -250,7 +250,7 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
                   Text(bnMoney(d.carryIn(l)), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                   if (canEditCarry) ...[
                     const SizedBox(width: 6),
-                    const Icon(Icons.edit_outlined, size: 16, color: AppColors.muted, semanticLabel: 'বদলান'),
+                    Icon(Icons.edit_outlined, size: 16, color: AppColors.muted, semanticLabel: 'বদলান'),
                   ],
                 ],
               ),
@@ -273,7 +273,7 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
                       ),
                       Text(
                         '${monthName(next)} মাসে "আগের মাস থেকে এসেছে" ${d.closed ? 'হয়েছে' : 'হবে'}',
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF3D4A43)),
+                        style: TextStyle(fontSize: 12, color: AppColors.body),
                       ),
                     ],
                   ),
@@ -306,7 +306,7 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
         isManager
             ? 'শুধু mess-এর মোট টাকা পরের মাসে যায়, member-দের আলাদা balance না। প্রথম মাসে বা ভুল থাকলে "আগের মাস থেকে এসেছে"-তে ট্যাপ করে ঠিক করুন।'
             : 'শুধু mess-এর মোট টাকা পরের মাসে যায়, member-দের আলাদা balance না। কোনো সংখ্যা ভুল মনে হলে manager-কে জানান।',
-        style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
+        style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
       ),
     ];
   }
@@ -321,13 +321,13 @@ class _StatusChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: closed ? AppColors.primarySoft : const Color(0xFFFFF4DC),
+        color: closed ? AppColors.primarySoft : AppColors.cream,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (closed) ...[const Icon(Icons.lock_outline, size: 13, color: AppColors.primary), const SizedBox(width: 4)],
+          if (closed) ...[Icon(Icons.lock_outline, size: 13, color: AppColors.primary), const SizedBox(width: 4)],
           Text(
             closed ? 'শেষ' : 'চলছে',
             style: TextStyle(
@@ -352,12 +352,12 @@ class _NoMonth extends StatelessWidget {
       padding: const EdgeInsets.only(top: 50),
       child: Column(
         children: [
-          const Icon(Icons.event_note_outlined, size: 40, color: AppColors.muted),
+          Icon(Icons.event_note_outlined, size: 40, color: AppColors.muted),
           const SizedBox(height: 10),
           Text(
             '${bnMonthYear(month)}-এ এই mess-এর কোনো হিসাব নেই।',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 15, color: AppColors.muted),
+            style: TextStyle(fontSize: 15, color: AppColors.muted),
           ),
         ],
       ),
@@ -372,17 +372,17 @@ class _Box extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.line),
+        side: BorderSide(color: AppColors.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: rowLine),
+            if (i > 0) Divider(height: 1, color: rowLine),
             children[i],
           ],
         ],
@@ -422,14 +422,14 @@ class _Stat extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         border: Border.all(color: AppColors.line),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text(label, style: TextStyle(fontSize: 12, color: AppColors.muted)),
           Text(value, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
         ],
       ),
@@ -449,7 +449,7 @@ class MemberTable extends StatelessWidget {
     Widget row(List<Widget> cells, {Color? bg, bool top = true}) => Container(
       decoration: BoxDecoration(
         color: bg,
-        border: top ? const Border(top: BorderSide(color: rowLine)) : null,
+        border: top ? Border(top: BorderSide(color: rowLine)) : null,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
@@ -463,12 +463,12 @@ class MemberTable extends StatelessWidget {
         ],
       ),
     );
-    const head = TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted);
+    final head = TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted);
 
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         border: Border.all(color: AppColors.line),
         borderRadius: BorderRadius.circular(16),
       ),
@@ -476,16 +476,16 @@ class MemberTable extends StatelessWidget {
         children: [
           row(
             [
-              const Text('Member', style: head),
-              const Text('জমা', style: head),
-              const Text('খরচ', style: head),
-              const Text('পাবে/দেবে', style: head),
+              Text('Member', style: head),
+              Text('জমা', style: head),
+              Text('খরচ', style: head),
+              Text('পাবে/দেবে', style: head),
             ],
-            bg: const Color(0xFFF8FAF8),
+            bg: AppColors.surfaceAlt,
             top: false,
           ),
           if (members.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(16),
               child: Text('এই মাসে এখনো কোনো হিসাব নেই।', style: TextStyle(fontSize: 14, color: AppColors.muted)),
             ),
@@ -535,7 +535,7 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.ground,
         border: Border(top: BorderSide(color: AppColors.line)),
       ),
@@ -570,9 +570,9 @@ class _BottomBar extends StatelessWidget {
                 if (export) const SizedBox(height: 10),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
-                    backgroundColor: closed ? Colors.white : AppColors.ink,
-                    foregroundColor: closed ? AppColors.ink : Colors.white,
-                    side: closed ? const BorderSide(color: AppColors.field) : null,
+                    backgroundColor: closed ? AppColors.surface : AppColors.ink,
+                    foregroundColor: closed ? AppColors.ink : AppColors.surface,
+                    side: closed ? BorderSide(color: AppColors.field) : null,
                   ),
                   onPressed: busy ? null : onClose,
                   icon: Icon(closed ? Icons.lock_open_rounded : Icons.lock_outline_rounded, size: 20),
@@ -650,7 +650,7 @@ class _CarrySheetState extends ConsumerState<_CarrySheet> {
       showCheckmark: false,
       labelStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: selected ? c : AppColors.ink),
       selectedColor: ledgerSoft(l),
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       side: BorderSide(color: selected ? c : AppColors.field, width: selected ? 1.5 : 1),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     );
@@ -672,7 +672,7 @@ class _CarrySheetState extends ConsumerState<_CarrySheet> {
               Text(
                 '${monthName(prev)} শেষে mess-এর ${ledgerName(l)} খাতায় কত টাকা ছিল? '
                 'App শুরুর প্রথম মাসে বা হিসাবে ভুল থাকলে এখানে লিখে দিন।',
-                style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
+                style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
               ),
               const SizedBox(height: 14),
               Wrap(

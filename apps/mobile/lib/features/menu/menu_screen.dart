@@ -89,7 +89,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   Expanded(
                     child: Text(
                       menuWeekLabel(m.weekStart),
-                      style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                      style: TextStyle(fontSize: 14, color: AppColors.muted),
                     ),
                   ),
                   if (manager)
@@ -107,7 +107,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                     manager
                         ? 'এখনো কোনো item দেওয়া হয়নি। "Menu বদলান" চেপে সাজিয়ে নিন।'
                         : 'Manager এখনো এই সপ্তাহের menu দেননি।',
-                    style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                    style: TextStyle(fontSize: 14, color: AppColors.muted),
                   ),
                 ),
               for (var d = 0; d < 7; d++)
@@ -116,7 +116,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   child: _DayCard(day: d, today: d == today, menu: m),
                 ),
               if (!m.repeat)
-                const Text('এই menu শুধু এই সপ্তাহের জন্য।', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                Text('এই menu শুধু এই সপ্তাহের জন্য।', style: TextStyle(fontSize: 13, color: AppColors.muted)),
             ],
           ],
         ),
@@ -135,7 +135,7 @@ class _DayCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: today ? AppColors.primary : AppColors.line, width: today ? 1.5 : 1),
     ),
@@ -164,7 +164,7 @@ class _DayCard extends StatelessWidget {
                     children: [
                       TextSpan(
                         text: '$label: ',
-                        style: const TextStyle(color: AppColors.muted),
+                        style: TextStyle(color: AppColors.muted),
                       ),
                       TextSpan(text: menu.items(day, key).isEmpty ? '—' : menu.items(day, key).join(', ')),
                     ],
@@ -189,7 +189,7 @@ class _Off extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(8, 40, 8, 0),
     child: Column(
       children: [
-        const Icon(Icons.restaurant_menu_rounded, size: 44, color: AppColors.muted),
+        Icon(Icons.restaurant_menu_rounded, size: 44, color: AppColors.muted),
         const SizedBox(height: 10),
         Text(
           manager ? 'সাপ্তাহিক menu এখন বন্ধ' : 'সাপ্তাহিক menu চালু নেই',
@@ -201,7 +201,7 @@ class _Off extends StatelessWidget {
               ? 'চালু করলে সপ্তাহের কোন দিন কোন বেলায় কী রান্না হবে সাজাতে পারবেন। সবাই হোমে আজকের menu দেখবে।'
               : 'Manager চালু করলে এখানে সপ্তাহের menu দেখা যাবে।',
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted),
+          style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted),
         ),
         if (manager) ...[
           const SizedBox(height: 18),

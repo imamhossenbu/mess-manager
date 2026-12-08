@@ -190,7 +190,7 @@ class _PollCreateSheetState extends ConsumerState<PollCreateSheet> {
               const SizedBox(height: 16),
               PrimaryButton(label: 'Poll শুরু করুন', loading: _saving, onPressed: _save),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Poll শুরু হলে mess-এর সবাই notification পাবে।',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, color: AppColors.muted),

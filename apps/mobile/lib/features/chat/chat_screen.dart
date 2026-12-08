@@ -148,7 +148,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
           child: Material(
             elevation: 6,
             borderRadius: BorderRadius.circular(28),
-            color: Colors.white,
+            color: AppColors.surface,
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: screenW - 24),
               child: Padding(
@@ -166,7 +166,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: myEmoji == e ? const Color(0xFFE3E8E4) : null,
+                            color: myEmoji == e ? AppColors.line : null,
                           ),
                           child: Text(e, style: const TextStyle(fontSize: 26)),
                         ),
@@ -187,8 +187,8 @@ class _ChatTabState extends ConsumerState<ChatTab> {
                         width: 38,
                         height: 38,
                         alignment: Alignment.center,
-                        decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFEEF1EE)),
-                        child: const Icon(Icons.add_rounded, color: AppColors.muted),
+                        decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.lineSoft),
+                        child: Icon(Icons.add_rounded, color: AppColors.muted),
                       ),
                     ),
                   ],
@@ -364,7 +364,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
             if (_selected != null) _selectionBar(_selected!, s) else if (_searching) _searchBar() else _header(s, ctl),
             Expanded(
               child: !enabled
-                  ? const Center(
+                  ? Center(
                       child: Text('Chat এখন বন্ধ আছে', style: TextStyle(color: AppColors.muted)),
                     )
                   : ctl.loading
@@ -374,7 +374,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text('Chat load হয়নি', style: TextStyle(color: AppColors.muted)),
+                          Text('Chat load হয়নি', style: TextStyle(color: AppColors.muted)),
                           const SizedBox(height: 8),
                           OutlinedButton(onPressed: ctl.reload, child: const Text('আবার চেষ্টা করুন')),
                         ],
@@ -399,13 +399,13 @@ class _ChatTabState extends ConsumerState<ChatTab> {
                               label: Text(bnDigits(ctl.unread)),
                               backgroundColor: AppColors.primary,
                               child: Material(
-                                color: Colors.white,
+                                color: AppColors.surface,
                                 shape: const CircleBorder(),
                                 elevation: 3,
                                 child: InkWell(
                                   customBorder: const CircleBorder(),
                                   onTap: _toBottom,
-                                  child: const SizedBox(
+                                  child: SizedBox(
                                     width: 42,
                                     height: 42,
                                     child: Icon(Icons.keyboard_double_arrow_down_rounded, color: AppColors.muted),
@@ -437,7 +437,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
     );
   }
 
-  Widget _empty() => const Center(
+  Widget _empty() => Center(
     child: Padding(
       padding: EdgeInsets.all(32),
       child: Text(
@@ -453,7 +453,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
     final typing = ctl.typingNames;
     final others = ctl.activeMembers.where((u) => u != ctl.me).map((u) => firstName(ctl.names[u] ?? '')).toList();
     return Container(
-      color: AppColors.primary,
+      color: AppColors.hero,
       padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
       child: Row(
         children: [
@@ -503,7 +503,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
     final mine = m.senderId == c.me;
     final canDelete = !m.deleted && (mine || s.membership!.isManager);
     return Container(
-      color: AppColors.primaryDark,
+      color: AppColors.isDark ? AppColors.hero : AppColors.primaryDark,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
       child: IconTheme(
         data: const IconThemeData(color: Colors.white),
@@ -539,7 +539,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
   Widget _searchBar() {
     final hits = _hits;
     return Container(
-      color: Colors.white,
+      color: AppColors.surface,
       padding: const EdgeInsets.all(4),
       child: Row(
         children: [
@@ -568,7 +568,7 @@ class _ChatTabState extends ConsumerState<ChatTab> {
           if (_search.text.trim().isNotEmpty)
             Text(
               hits.isEmpty ? 'পাওয়া যায়নি' : '${bnDigits(_hit + 1)}/${bnDigits(hits.length)}',
-              style: const TextStyle(fontSize: 13, color: AppColors.muted),
+              style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
           IconButton(
             tooltip: 'আগেরটা',
@@ -684,11 +684,11 @@ class _DayChip extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(8),
         boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 1, offset: Offset(0, 1))],
       ),
-      child: Text(label, style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
+      child: Text(label, style: TextStyle(fontSize: 12.5, color: AppColors.muted)),
     ),
   );
 }
@@ -705,7 +705,7 @@ class _UnreadLine extends StatelessWidget {
     alignment: Alignment.center,
     child: Text(
       '${bnDigits(n)}টি না পড়া message',
-      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary),
+      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary),
     ),
   );
 }
@@ -719,11 +719,11 @@ class _SystemLine extends StatelessWidget {
     child: Container(
       margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 32),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(color: const Color(0xFFFFF4DC), borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(color: AppColors.cream, borderRadius: BorderRadius.circular(8)),
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 12.5, color: Color(0xFF6B4300)),
+        style: TextStyle(fontSize: 12.5, color: AppColors.creamInk),
       ),
     ),
   );

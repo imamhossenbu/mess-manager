@@ -163,7 +163,7 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
         context: context,
         isScrollControlled: true,
         showDragHandle: true,
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         builder: (_) => DepositForm(ledger: e.deposit!.ledger, existing: e.deposit),
       );
       if (msg != null && mounted) showSnack(context, msg);
@@ -273,7 +273,7 @@ class _EntryDetailScreenState extends ConsumerState<EntryDetailScreen> {
                               manager
                                   ? 'এখনো কেউ comment করেনি।'
                                   : 'হিসাবে প্রশ্ন থাকলে নিচে লিখুন। ভুল মনে হলে "আপত্তি হিসেবে পাঠান" দিন, manager জানতে পারবে।',
-                              style: const TextStyle(fontSize: 14, color: AppColors.muted, height: 1.45),
+                              style: TextStyle(fontSize: 14, color: AppColors.muted, height: 1.45),
                             )
                           else
                             for (final c in comments)
@@ -348,7 +348,7 @@ class _EntryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.line),
       ),
@@ -363,7 +363,7 @@ class _EntryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(who, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                    Text(sub, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                    Text(sub, style: TextStyle(fontSize: 13, color: AppColors.muted)),
                   ],
                 ),
               ),
@@ -382,7 +382,7 @@ class _EntryCard extends StatelessWidget {
                   edit.hasDiff ? 'Edit হয়েছে: ${edit.old ?? '—'} → ${edit.now ?? '—'}' : 'Edit হয়েছে',
                   '${edit.who}, ${activityTime(edit.at, today)}',
                 ].join(' · '),
-                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                style: TextStyle(fontSize: 12, color: AppColors.muted),
               ),
             ),
           ],
@@ -400,7 +400,7 @@ class _EntryCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '${firstName(names[b.shopperId] ?? '')} নিজের টাকায় বাজার করেছে, তাই এই টাকা তার Meal deposit-এ জমা হয়েছে।',
-            style: const TextStyle(fontSize: 13, color: AppColors.primary),
+            style: TextStyle(fontSize: 13, color: AppColors.primary),
           ),
         ],
         if ((b.items ?? '').isNotEmpty) ...[
@@ -437,7 +437,7 @@ class _EntryCard extends StatelessWidget {
       final s = e.shared!;
       return [
         const SizedBox(height: 10),
-        Text(splitSummary(s), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+        Text(splitSummary(s), style: TextStyle(fontSize: 13, color: AppColors.muted)),
         for (final share in s.shares.entries)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
@@ -485,7 +485,7 @@ class _EntryCard extends StatelessWidget {
                     ),
                     Text(
                       const ['সকাল', 'দুপুর', 'রাত', 'গেস্ট'][i],
-                      style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                      style: TextStyle(fontSize: 12, color: AppColors.muted),
                     ),
                   ],
                 ),
@@ -530,9 +530,9 @@ class CommentCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: open ? const Color(0xFFF1C3A6) : AppColors.line),
+            border: Border.all(color: open ? AppColors.dueLine : AppColors.line),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -545,7 +545,7 @@ class CommentCard extends StatelessWidget {
                         text: mine ? '$name (আপনি)' : name,
                         children: [
                           if (authorIsManager)
-                            const TextSpan(
+                            TextSpan(
                               text: ' · Manager',
                               style: TextStyle(fontSize: 12, color: AppColors.primary),
                             ),
@@ -557,7 +557,7 @@ class CommentCard extends StatelessWidget {
                   if (c.isObjection)
                     _Tag(
                       open ? 'আপত্তি' : 'সমাধান হয়েছে',
-                      fg: open ? AppColors.due : const Color(0xFF0F6B45),
+                      fg: open ? AppColors.due : AppColors.ok,
                       bg: open ? AppColors.dueSoft : AppColors.primarySoft,
                     ),
                 ],
@@ -574,7 +574,7 @@ class CommentCard extends StatelessWidget {
                         if (c.isObjection && !open && resolvedByName != null)
                           'সমাধান করেছে ${firstName(resolvedByName!)}',
                       ].join(' · '),
-                      style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                      style: TextStyle(fontSize: 12, color: AppColors.muted),
                     ),
                   ),
                   if (onResolve != null)
@@ -592,7 +592,7 @@ class CommentCard extends StatelessWidget {
                       tooltip: 'মুছুন',
                       visualDensity: VisualDensity.compact,
                       onPressed: onDelete,
-                      icon: const Icon(Icons.delete_outline, size: 20, color: AppColors.muted),
+                      icon: Icon(Icons.delete_outline, size: 20, color: AppColors.muted),
                     ),
                 ],
               ),
@@ -633,8 +633,8 @@ class _Composer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: const BoxDecoration(
-      color: Colors.white,
+    decoration: BoxDecoration(
+      color: AppColors.surface,
       border: Border(top: BorderSide(color: AppColors.line)),
     ),
     padding: const EdgeInsets.fromLTRB(12, 6, 8, 8),
@@ -657,7 +657,7 @@ class _Composer extends StatelessWidget {
                       visualDensity: VisualDensity.compact,
                       onChanged: (v) => onObjection!(v ?? false),
                     ),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'আপত্তি হিসেবে পাঠান (Manager notification পাবে)',
                         style: TextStyle(fontSize: 14, color: AppColors.ink),

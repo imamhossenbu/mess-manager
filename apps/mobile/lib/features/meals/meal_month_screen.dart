@@ -11,7 +11,7 @@ import '../mess/home_data.dart';
 import '../session/session_controller.dart';
 import 'meal_data.dart';
 
-const _cellFill = Color(0xFFF8FAF8);
+Color get _cellFill => AppColors.surfaceAlt;
 
 /// Month calendar of meals.
 /// Member tab: "আমার মিল", starts on own meals, tap a day for its breakdown.
@@ -80,7 +80,7 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       builder: (c) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -106,7 +106,7 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
                       Text(bnNumber(row[i], maxDecimals: 1),
                           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                       Text(const ['সকাল', 'দুপুর', 'রাত', 'গেস্ট'][i],
-                          style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                          style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ]),
                   ),
                 ),
@@ -177,7 +177,7 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: AppColors.line),
             ),
@@ -204,7 +204,7 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
                   Expanded(
                     child: Text(w,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted)),
                   ),
               ]),
               const SizedBox(height: 6),
@@ -223,7 +223,7 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
             widget.pickDay
                 ? 'যেকোনো দিনে ট্যাপ করলে সেই দিনের মিল খুলবে, সেখান থেকে edit করতে পারবেন।'
                 : 'মিল manager যোগ করে। কোনো দিনে ট্যাপ করলে সেই দিনের হিসাব দেখবেন।',
-            style: const TextStyle(fontSize: 13, color: AppColors.muted),
+            style: TextStyle(fontSize: 13, color: AppColors.muted),
           ),
         ],
       ),
@@ -261,7 +261,7 @@ class _Chip extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: selected ? AppColors.primary : Colors.white,
+                color: selected ? AppColors.primary : AppColors.surface,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: selected ? AppColors.primary : AppColors.field),
               ),
@@ -349,7 +349,7 @@ class _Stats extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: soft ? AppColors.primarySoft : Colors.white,
+              color: soft ? AppColors.primarySoft : AppColors.surface,
               borderRadius: BorderRadius.circular(14),
               border: soft ? null : Border.all(color: AppColors.line),
             ),

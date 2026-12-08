@@ -113,10 +113,10 @@ class _OtpInputState extends State<OtpInput> with WidgetsBindingObserver {
                   height: 58,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: active ? AppColors.primary : (filled ? const Color(0xFF9FD3BD) : AppColors.field),
+                      color: active ? AppColors.primary : (filled ? AppColors.barStrong : AppColors.field),
                       width: active ? 2 : 1.2,
                     ),
                   ),
@@ -156,18 +156,18 @@ class _OtpInputState extends State<OtpInput> with WidgetsBindingObserver {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 child: Row(
                   children: [
-                    const Icon(Icons.content_paste_rounded, color: AppColors.primary, size: 20),
+                    Icon(Icons.content_paste_rounded, color: AppColors.primary, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         _clipCode != null
                             ? 'Copy করা কোড পাওয়া গেছে: ${bnDigits(_clipCode!)}'
                             : 'Email থেকে কোড copy করেছেন?',
-                        style: const TextStyle(fontSize: 14, color: AppColors.primaryDark),
+                        style: TextStyle(fontSize: 14, color: AppColors.primaryDark),
                       ),
                     ),
                     Text(_clipCode != null ? 'বসান' : 'Paste করুন',
-                        style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+                        style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
                   ],
                 ),
               ),

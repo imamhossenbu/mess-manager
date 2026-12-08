@@ -31,10 +31,10 @@ import '../settings/settings_screen.dart';
 import '../support/support_screens.dart';
 import 'home_data.dart';
 
-const _okGreen = Color(0xFF0F6B45);
-const _dueText = Color(0xFF8A2F08);
-const _amberLine = Color(0xFFF3DFB5);
-const _lineSoft = Color(0xFFEEF1EE);
+Color get _okGreen => AppColors.ok;
+Color get _dueText => AppColors.dueInk;
+Color get _amberLine => AppColors.amberLine;
+Color get _lineSoft => AppColors.lineSoft;
 
 /// App shell after joining a mess: bottom nav (হোম · মিল · বাজার · চ্যাট · আরও).
 class HomeScreen extends ConsumerStatefulWidget {
@@ -141,8 +141,8 @@ class _BottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: const BoxDecoration(
-      color: Colors.white,
+    decoration: BoxDecoration(
+      color: AppColors.surface,
       border: Border(top: BorderSide(color: AppColors.line)),
     ),
     child: SafeArea(
@@ -343,8 +343,9 @@ class _HomeTab extends ConsumerWidget {
                       AddBazarScreen(turnUserId: bazarToday?.userId),
                 ),
               );
-              if (added == true && context.mounted)
+              if (added == true && context.mounted) {
                 showSnack(context, 'বাজার যোগ হয়েছে');
+              }
             },
           ),
           _QuickAction(
@@ -383,7 +384,7 @@ class _HomeTab extends ConsumerWidget {
       const SizedBox(height: 8),
       _WhiteBox(
         child: d.activity.isEmpty
-            ? const Padding(
+            ? Padding(
                 padding: EdgeInsets.all(14),
                 child: Text(
                   'এখনো কোনো হিসাব যোগ হয়নি',
@@ -401,7 +402,7 @@ class _HomeTab extends ConsumerWidget {
                       decoration: BoxDecoration(
                         border: i == d.activity.length - 1
                             ? null
-                            : const Border(
+                            : Border(
                                 bottom: BorderSide(color: _lineSoft),
                               ),
                       ),
@@ -465,7 +466,7 @@ class _HomeTab extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 12),
-            const Divider(height: 1, color: _lineSoft),
+            Divider(height: 1, color: _lineSoft),
             const SizedBox(height: 10),
             Row(
               children: [
@@ -491,7 +492,7 @@ class _HomeTab extends ConsumerWidget {
           children: [
             _MealCells(counts: d.myMeals, showTotal: false),
             const SizedBox(height: 10),
-            const Text(
+            Text(
               'মিল manager যোগ করে। ভুল মনে হলে মিলে ট্যাপ করে comment দিন।',
               style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
@@ -522,14 +523,14 @@ class _HomeTab extends ConsumerWidget {
                         children: [
                           TextSpan(
                             text: '$label: ',
-                            style: const TextStyle(color: AppColors.muted),
+                            style: TextStyle(color: AppColors.muted),
                           ),
                           TextSpan(text: d.menu![key]!.join(', ')),
                         ],
                       ),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
-                        color: Color(0xFF3D4A43),
+                        color: AppColors.body,
                       ),
                     ),
                   ),
@@ -612,7 +613,7 @@ class _Header extends StatelessWidget {
           children: [
             Text(
               subtitle,
-              style: const TextStyle(fontSize: 13, color: AppColors.muted),
+              style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
             Text(
               title,
@@ -640,14 +641,14 @@ class _Header extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surface,
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.line),
               ),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.notifications_none_rounded,
                     size: 22,
                     color: AppColors.ink,
@@ -664,7 +665,7 @@ class _Header extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: AppColors.due,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Colors.white, width: 1.5),
+                          border: Border.all(color: AppColors.surface, width: 1.5),
                         ),
                         child: Text(
                           unread > 99 ? '৯৯+' : bnDigits(unread),
@@ -718,7 +719,7 @@ class _RateCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        color: AppColors.hero,
         borderRadius: BorderRadius.circular(20),
       ),
       child: DefaultTextStyle.merge(
@@ -749,7 +750,7 @@ class _RateCard extends StatelessWidget {
                       Container(
                         width: 7,
                         height: 7,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.mint,
                           shape: BoxShape.circle,
                         ),
@@ -832,18 +833,20 @@ class _RateCard extends StatelessWidget {
 
 /// +৳ পাবে (green) / −৳ দেবে (orange) / ৳০ সমান
 ({Color fg, Color bg, String word}) _tone(num v, {bool member = false}) {
-  if (v > 0)
+  if (v > 0) {
     return (
       fg: _okGreen,
       bg: AppColors.primarySoft,
       word: member ? 'পাবেন' : 'পাবে',
     );
-  if (v < 0)
+  }
+  if (v < 0) {
     return (
       fg: AppColors.due,
       bg: AppColors.dueSoft,
       word: member ? 'দিতে হবে' : 'দেবে',
     );
+  }
   return (fg: AppColors.muted, bg: AppColors.ground, word: 'হিসাব সমান');
 }
 
@@ -869,7 +872,7 @@ class _LedgerTile extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                  style: TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
                 const SizedBox(height: 4),
                 FittedBox(
@@ -970,14 +973,14 @@ class _KeyValue extends StatelessWidget {
         TextSpan(text: k),
         TextSpan(
           text: v,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.ink,
             fontWeight: FontWeight.w700,
           ),
         ),
       ],
     ),
-    style: const TextStyle(fontSize: 14, color: AppColors.muted),
+    style: TextStyle(fontSize: 14, color: AppColors.muted),
   );
 }
 
@@ -991,7 +994,7 @@ class _WhiteBox extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: padding,
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: AppColors.line),
     ),
@@ -1021,7 +1024,7 @@ class _SectionTitle extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
             child: Text(
               action!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: AppColors.primary,
@@ -1178,7 +1181,7 @@ class _AmberCard extends StatelessWidget {
     color: AppColors.amberSoft,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
-      side: const BorderSide(color: _amberLine),
+      side: BorderSide(color: _amberLine),
     ),
     child: InkWell(
       borderRadius: BorderRadius.circular(16),
@@ -1189,18 +1192,18 @@ class _AmberCard extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 20,
-              backgroundColor: Colors.white,
+              backgroundColor: AppColors.surface,
               child: leading == null
-                  ? const Icon(
+                  ? Icon(
                       Icons.shopping_bag_outlined,
                       size: 20,
-                      color: Color(0xFF8A5300),
+                      color: AppColors.creamInk,
                     )
                   : Text(
                       leading!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF8A5300),
+                        color: AppColors.creamInk,
                       ),
                     ),
             ),
@@ -1211,7 +1214,7 @@ class _AmberCard extends StatelessWidget {
                 children: [
                   Text(
                     caption,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppColors.amber,
                     ),
@@ -1229,7 +1232,7 @@ class _AmberCard extends StatelessWidget {
             if (trailing != null)
               Text(
                 trailing!,
-                style: const TextStyle(fontSize: 12, color: AppColors.amber),
+                style: TextStyle(fontSize: 12, color: AppColors.amber),
               ),
           ],
         ),
@@ -1251,7 +1254,7 @@ class _InfoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: amber ? AppColors.amberSoft : Colors.white,
+    color: amber ? AppColors.amberSoft : AppColors.surface,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
       side: BorderSide(color: amber ? _amberLine : AppColors.line),
@@ -1300,7 +1303,7 @@ class _NoticeCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.due, width: 1.5),
       ),
@@ -1309,7 +1312,7 @@ class _NoticeCard extends StatelessWidget {
         children: [
           Text(
             n.urgent ? 'জরুরি Notice' : 'নতুন Notice',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: AppColors.due,
@@ -1323,7 +1326,7 @@ class _NoticeCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             meta,
-            style: const TextStyle(fontSize: 13, color: AppColors.muted),
+            style: TextStyle(fontSize: 13, color: AppColors.muted),
           ),
         ],
       ),
@@ -1362,7 +1365,7 @@ class _InviteCard extends StatelessWidget {
                   letterSpacing: 4,
                 ),
               ),
-              const Text(
+              Text(
                 'এই code দিয়ে অন্যরা mess-এ যোগ দেবে',
                 style: TextStyle(fontSize: 12, color: AppColors.muted),
               ),
@@ -1537,7 +1540,7 @@ class _MoreTab extends ConsumerWidget {
                           Text(
                             '${m.messName} · '
                             '${m.isManager ? 'Manager' : 'Member'}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               color: AppColors.muted,
                             ),
@@ -1545,7 +1548,7 @@ class _MoreTab extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right_rounded,
                       color: AppColors.muted,
                     ),
@@ -1593,19 +1596,19 @@ class _MoreTab extends ConsumerWidget {
             child: Column(
               children: [
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.logout_rounded,
                     color: AppColors.due,
                   ),
-                  title: const Text(
+                  title: Text(
                     'Mess ছেড়ে দিন',
                     style: TextStyle(color: AppColors.due),
                   ),
                   onTap: () => confirmLeaveMess(context, s),
                 ),
-                const Divider(height: 1, color: _lineSoft),
+                Divider(height: 1, color: _lineSoft),
                 ListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.power_settings_new_rounded,
                     color: AppColors.muted,
                   ),
@@ -1634,7 +1637,7 @@ class _MoreGroup extends StatelessWidget {
         padding: const EdgeInsets.only(left: 4, bottom: 8),
         child: Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
             color: AppColors.muted,
@@ -1648,7 +1651,7 @@ class _MoreGroup extends StatelessWidget {
             children: [
               for (final (i, it) in items.indexed) ...[
                 if (i > 0)
-                  const Divider(height: 1, indent: 64, color: _lineSoft),
+                  Divider(height: 1, indent: 64, color: _lineSoft),
                 ListTile(
                   leading: Container(
                     width: 36,
@@ -1665,12 +1668,12 @@ class _MoreGroup extends StatelessWidget {
                   ),
                   subtitle: Text(
                     it.hint,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
                       color: AppColors.muted,
                     ),
                   ),
-                  trailing: const Icon(
+                  trailing: Icon(
                     Icons.chevron_right_rounded,
                     color: AppColors.muted,
                   ),
@@ -1697,11 +1700,11 @@ class _FeatureOff extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.pause_circle_outline_rounded, size: 56, color: AppColors.muted),
+          Icon(Icons.pause_circle_outline_rounded, size: 56, color: AppColors.muted),
           const SizedBox(height: 12),
           Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'কিছু সময়ের জন্য বন্ধ রাখা হয়েছে। শীঘ্রই আবার চালু হবে।',
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.muted),

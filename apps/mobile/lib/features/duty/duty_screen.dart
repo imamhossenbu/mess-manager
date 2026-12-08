@@ -117,7 +117,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       builder: (_) => DutyTypeSheet(existing: t),
     );
     if (saved == true) {
@@ -148,7 +148,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
     final act = await showModalBottomSheet<_Act>(
       context: context,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       builder: (c) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
@@ -166,10 +166,10 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
               const SizedBox(height: 4),
               Text(
                 '${dutyWhen(e.date, today)} · ${mine ? '$who (আপনি)' : who}',
-                style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                style: TextStyle(fontSize: 14, color: AppColors.muted),
               ),
               if (e.done)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 4),
                   child: Text(
                     'হয়ে গেছে',
@@ -177,12 +177,12 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                   ),
                 ),
               if (pending)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 4),
                   child: Text('বদলের অনুরোধ পাঠানো আছে', style: TextStyle(fontSize: 14, color: AppColors.amber)),
                 ),
               const SizedBox(height: 8),
-              const Divider(height: 1, color: AppColors.line),
+              Divider(height: 1, color: AppColors.line),
               if (acts.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 14),
@@ -190,7 +190,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                     e.date.isAfter(today)
                         ? 'যার duty সে বা manager দিনের দিন টিক দিতে পারবে।'
                         : 'শুধু যার duty সে বা manager টিক দিতে পারে।',
-                    style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                    style: TextStyle(fontSize: 14, color: AppColors.muted),
                   ),
                 ),
               for (final (a, label, icon) in acts)
@@ -246,7 +246,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       builder: (_) => _SwapSheet(
         title: '${dutyWhen(e.date, todayBd())}-এর ${t.name}',
         people: people.values.where((m) => m.active && m.userId != s.user!.id).toList(),
@@ -263,7 +263,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
     final choice = await showModalBottomSheet<int>(
       context: context,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       builder: (c) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -312,7 +312,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
   Future<MemberLite?> _pickPerson(List<MemberLite> people, {required String title}) => showModalBottomSheet<MemberLite>(
     context: context,
     showDragHandle: true,
-    backgroundColor: Colors.white,
+    backgroundColor: AppColors.surface,
     builder: (c) => SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -380,7 +380,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.calendar_month_outlined, size: 18, color: AppColors.primary),
+                            Icon(Icons.calendar_month_outlined, size: 18, color: AppColors.primary),
                             const SizedBox(width: 6),
                             Text(
                               '${bnWeekFull[menuDay(_day)]}, ${bnDayMonth(_day)}',
@@ -421,11 +421,11 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                         padding: const EdgeInsets.only(left: 2),
                         child: ActionChip(
                           onPressed: () => _editType(null),
-                          avatar: const Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
+                          avatar: Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
                           label: const Text('নতুন ধরন'),
-                          labelStyle: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
-                          side: const BorderSide(color: AppColors.primary),
-                          backgroundColor: Colors.white,
+                          labelStyle: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
+                          side: BorderSide(color: AppColors.primary),
+                          backgroundColor: AppColors.surface,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                         ),
                       ),
@@ -439,7 +439,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                   Expanded(
                     child: Text(
                       '${stepLabel(picked.step)}${picked.turnDays > 1 ? ' · একজন ${turnLabel(picked.turnDays, picked.step)}' : ''} · ${picked.rotation.where((u) => people[u]?.active ?? false).map(nameOf).join(' → ')}',
-                      style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                      style: TextStyle(fontSize: 13, color: AppColors.muted),
                     ),
                   ),
                   if (manager)
@@ -531,7 +531,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                     ),
                   ),
               if (manager && b.types.isNotEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 4),
                   child: Text(
                     'কোনো ধরন বদলাতে বা বন্ধ করতে উপরের chip চেপে ধরুন। কোনো দিনের duty অন্য কাউকে (এক বা কয়েক দিনের জন্য) দিতে সেই সারিতে চাপুন।',
@@ -577,7 +577,7 @@ class _TypeChip extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(right: 8),
     child: Material(
-      color: selected ? AppColors.ink : Colors.white,
+      color: selected ? AppColors.ink : AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(color: selected ? AppColors.ink : AppColors.field),
@@ -590,14 +590,14 @@ class _TypeChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(
             children: [
-              _Dot(selected && label == 'সব' ? Colors.white : color, size: 8),
+              _Dot(selected && label == 'সব' ? AppColors.surface : color, size: 8),
               const SizedBox(width: 7),
               Text(
                 label,
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: selected ? Colors.white : AppColors.ink,
+                  color: selected ? AppColors.surface : AppColors.ink,
                 ),
               ),
             ],
@@ -624,11 +624,11 @@ class _NextCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('আপনার পরের duty', style: TextStyle(fontSize: 13, color: AppColors.primaryDark)),
+              Text('আপনার পরের duty', style: TextStyle(fontSize: 13, color: AppColors.primaryDark)),
               const SizedBox(height: 2),
               Text(
                 '$when · $typeName',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primaryDark),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.primaryDark),
               ),
             ],
           ),
@@ -665,23 +665,23 @@ class _SwapCard extends StatelessWidget {
     decoration: BoxDecoration(
       color: AppColors.amberSoft,
       borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFFF0DDB5)),
+      border: Border.all(color: AppColors.amberLine),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           incoming ? '$otherName duty বদলাতে চায়' : '$otherName-এর উত্তরের অপেক্ষায়',
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.amber),
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.amber),
         ),
         const SizedBox(height: 2),
         Text(
           incoming ? '$when-এর $typeName আপনাকে করতে বলছে' : '$when-এর $typeName করতে বলেছেন',
-          style: const TextStyle(fontSize: 14, color: AppColors.ink),
+          style: TextStyle(fontSize: 14, color: AppColors.ink),
         ),
         if (swap.message != null) ...[
           const SizedBox(height: 4),
-          Text('"${swap.message}"', style: const TextStyle(fontSize: 14, color: AppColors.muted)),
+          Text('"${swap.message}"', style: TextStyle(fontSize: 14, color: AppColors.muted)),
         ],
         const SizedBox(height: 6),
         Row(
@@ -715,7 +715,7 @@ class _DayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: AppColors.surface,
     clipBehavior: Clip.antiAlias,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
@@ -777,7 +777,7 @@ class _DutyRow extends StatelessWidget {
               ),
             ),
           ),
-          if (pending) const Icon(Icons.swap_horiz_rounded, size: 18, color: AppColors.amber),
+          if (pending) Icon(Icons.swap_horiz_rounded, size: 18, color: AppColors.amber),
           const SizedBox(width: 4),
           Text(
             who,
@@ -817,7 +817,7 @@ class _Empty extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 36),
     child: Column(
       children: [
-        const Icon(Icons.event_available_outlined, size: 40, color: AppColors.muted),
+        Icon(Icons.event_available_outlined, size: 40, color: AppColors.muted),
         const SizedBox(height: 10),
         Text(
           title,
@@ -829,7 +829,7 @@ class _Empty extends StatelessWidget {
           Text(
             sub!,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14, color: AppColors.muted),
+            style: TextStyle(fontSize: 14, color: AppColors.muted),
           ),
         ],
         if (action != null) ...[const SizedBox(height: 14), action!],
@@ -869,7 +869,7 @@ class _SwapSheetState extends State<_SwapSheet> {
           children: [
             const Text('বদলের অনুরোধ', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
-            Text(widget.title, style: const TextStyle(fontSize: 14, color: AppColors.muted)),
+            Text(widget.title, style: TextStyle(fontSize: 14, color: AppColors.muted)),
             const SizedBox(height: 14),
             const FieldLabel('কাকে করতে বলবেন'),
             Wrap(

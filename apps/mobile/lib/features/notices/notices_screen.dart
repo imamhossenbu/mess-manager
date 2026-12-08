@@ -13,9 +13,9 @@ import 'notices_data.dart';
 
 /// (background, text) for a notice kind's chip.
 (Color, Color) kindColors(NoticeKind k) => switch (k) {
-  NoticeKind.urgent => (AppColors.dueSoft, const Color(0xFF8A2F08)),
+  NoticeKind.urgent => (AppColors.dueSoft, AppColors.dueInk),
   NoticeKind.money => (AppColors.sharedSoft, AppColors.shared),
-  NoticeKind.food => (const Color(0xFFFFF4DC), const Color(0xFF6B4300)),
+  NoticeKind.food => (AppColors.cream, AppColors.creamInk),
   NoticeKind.general => (AppColors.primarySoft, AppColors.primaryDark),
 };
 
@@ -143,7 +143,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 48),
                   child: Column(
                     children: [
-                      const Icon(Icons.campaign_outlined, size: 44, color: AppColors.muted),
+                      Icon(Icons.campaign_outlined, size: 44, color: AppColors.muted),
                       const SizedBox(height: 10),
                       const Text('এখন কোনো notice নেই', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
@@ -152,7 +152,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
                             ? 'ভাড়া, বাজার, খাবার: সবাইকে জানাতে "নতুন Notice" দিন'
                             : 'Manager notice দিলে এখানে দেখা যাবে',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                        style: TextStyle(fontSize: 14, color: AppColors.muted),
                       ),
                     ],
                   ),
@@ -168,7 +168,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
                       children: [
                         Text(
                           'পুরনো notice (${bnDigits(old.length)})',
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.muted),
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.muted),
                         ),
                         const Spacer(),
                         Icon(_showOld ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: AppColors.muted),
@@ -200,7 +200,7 @@ class NoticeCard extends StatelessWidget {
     final urgent = n.kind == NoticeKind.urgent;
     final stats = noticeStats(n);
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
@@ -224,11 +224,11 @@ class NoticeCard extends StatelessWidget {
                     Container(
                       width: 8,
                       height: 8,
-                      decoration: const BoxDecoration(color: AppColors.due, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: AppColors.due, shape: BoxShape.circle),
                     ),
                     const SizedBox(width: 6),
                   ],
-                  Text(noticeWhen(n.createdAt, today), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  Text(noticeWhen(n.createdAt, today), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ],
               ),
               const SizedBox(height: 8),
@@ -242,20 +242,20 @@ class NoticeCard extends StatelessWidget {
                   n.body!,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 14, height: 1.5, color: Color(0xFF3A4540)),
+                  style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.body),
                 ),
               ],
               const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
-                    child: Text(authorLine(n), style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                    child: Text(authorLine(n), style: TextStyle(fontSize: 13, color: AppColors.muted)),
                   ),
                   if (n.imagePath != null) ...[
-                    const Icon(Icons.image_outlined, size: 16, color: AppColors.muted),
+                    Icon(Icons.image_outlined, size: 16, color: AppColors.muted),
                     const SizedBox(width: 8),
                   ],
-                  if (stats.isNotEmpty) Text(stats, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+                  if (stats.isNotEmpty) Text(stats, style: TextStyle(fontSize: 13, color: AppColors.muted)),
                 ],
               ),
             ],

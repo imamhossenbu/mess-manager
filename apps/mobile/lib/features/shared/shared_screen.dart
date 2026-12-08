@@ -90,7 +90,7 @@ class _SharedScreenState extends ConsumerState<SharedScreen> {
           children: [
             Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 6, 14),
-              decoration: BoxDecoration(color: AppColors.shared, borderRadius: BorderRadius.circular(18)),
+              decoration: BoxDecoration(color: AppColors.heroShared, borderRadius: BorderRadius.circular(18)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -149,14 +149,14 @@ class _SharedScreenState extends ConsumerState<SharedScreen> {
                 padding: const EdgeInsets.only(top: 30),
                 child: Column(
                   children: [
-                    const Icon(Icons.house_outlined, size: 40, color: AppColors.muted),
+                    Icon(Icons.house_outlined, size: 40, color: AppColors.muted),
                     const SizedBox(height: 10),
                     Text(
                       isManager
                           ? 'এই মাসে এখনো কোনো shared খরচ যোগ হয়নি।\nভাড়া, বিল, বুয়ার টাকা নিচের button থেকে যোগ করুন।'
                           : 'এই মাসে এখনো কোনো shared খরচ যোগ হয়নি।',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 15, color: AppColors.muted),
+                      style: TextStyle(fontSize: 15, color: AppColors.muted),
                     ),
                   ],
                 ),
@@ -200,10 +200,10 @@ class _ExpenseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: AppColors.surface,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
-      side: const BorderSide(color: AppColors.line),
+      side: BorderSide(color: AppColors.line),
     ),
     child: InkWell(
       borderRadius: BorderRadius.circular(16),
@@ -228,7 +228,7 @@ class _ExpenseCard extends StatelessWidget {
                     '${bnDayMonth(expense.date)} · ${splitSummary(expense)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                    style: TextStyle(fontSize: 12, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -240,7 +240,7 @@ class _ExpenseCard extends StatelessWidget {
                 Text(bnMoney(expense.amount), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 Text(
                   myShare == null ? 'আমার ভাগ নেই' : 'আমার ${bnMoney(myShare!)}',
-                  style: const TextStyle(fontSize: 12, color: AppColors.shared),
+                  style: TextStyle(fontSize: 12, color: AppColors.shared),
                 ),
               ],
             ),

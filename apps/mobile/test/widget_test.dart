@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_manager/widgets/report_sheet.dart';
+import 'package:mess_manager/core/theme.dart';
+import 'package:mess_manager/core/theme_mode.dart';
 import 'package:mess_manager/features/entry/entry_data.dart';
 import 'package:mess_manager/features/entry/entry_detail_screen.dart' show EntryDetailScreen, CommentCard;
 import 'package:mess_manager/features/support/support_screens.dart' show AdminChatScreen, SupportScreen, TicketScreen;
@@ -930,6 +932,67 @@ void main() {
       expect(find.textContaining('সমাধান করেছে রাকিব'), findsOneWidget);
       await tester.tap(find.text('আবার খুলুন'));
       expect(resolvedTo, isFalse);
+    });
+  });
+
+  group('dark mode', () {
+    double contrast(Color a, Color b) {
+      final la = a.computeLuminance(), lb = b.computeLuminance();
+      return (la > lb ? la + 0.05 : lb + 0.05) / (la > lb ? lb + 0.05 : la + 0.05);
+    }
+
+    test('palette follows the choice, the phone and the admin switch', () {
+      expect(paletteFor(ThemeChoice.system, Brightness.dark, allowed: true), same(darkPalette));
+      expect(paletteFor(ThemeChoice.system, Brightness.light, allowed: true), same(lightPalette));
+      expect(paletteFor(ThemeChoice.dark, Brightness.light, allowed: true), same(darkPalette));
+      expect(paletteFor(ThemeChoice.light, Brightness.dark, allowed: true), same(lightPalette));
+      expect(paletteFor(ThemeChoice.dark, Brightness.dark, allowed: false), same(lightPalette));
+    });
+
+    for (final p in [lightPalette, darkPalette]) {
+      final name = p.isDark ? 'dark' : 'light';
+      test('$name palette is readable', () {
+        for (final (fg, bg, min, what) in [
+          (p.ink, p.surface, 7.0, 'ink on card'),
+          (p.muted, p.surface, 4.5, 'muted on card'),
+          (p.muted, p.ground, 4.5, 'muted on page'),
+          (p.primary, p.surface, 4.5, 'green text'),
+          (p.shared, p.surface, 4.5, 'blue text'),
+          (p.due, p.surface, 4.5, 'orange text'),
+          (p.danger, p.surface, 4.5, 'red text'),
+          (p.ok, p.surface, 4.5, 'ok text'),
+          (p.primaryDark, p.primarySoft, 4.5, 'green on soft green'),
+          (p.dueInk, p.dueSoft, 4.5, 'orange on soft orange'),
+          (p.amber, p.amberSoft, 4.5, 'amber on soft amber'),
+          (p.creamInk, p.cream, 4.5, 'brown on cream'),
+          (p.ink, p.mineBubble, 4.5, 'my chat bubble'),
+          (const Color(0xFFFFFFFF), p.primary, 3.0, 'white on green button'),
+          (const Color(0xFFFFFFFF), p.shared, 3.0, 'white on blue button'),
+          (const Color(0xFFFFFFFF), p.due, 3.0, 'white on orange button'),
+          (const Color(0xFFFFFFFF), p.hero, 4.5, 'white on header card'),
+          (const Color(0xFFFFFFFF), p.heroShared, 4.5, 'white on blue header'),
+          (p.mint, p.hero, 4.0, 'mint on header card'),
+        ]) {
+          expect(contrast(fg, bg), greaterThanOrEqualTo(min), reason: '$name: $what');
+        }
+      });
+    }
+
+    test('buildTheme uses the palette it is given and leaves the current one alone', () {
+      AppColors.current = lightPalette;
+      final t = buildTheme(darkPalette);
+      expect(t.brightness, Brightness.dark);
+      expect(t.scaffoldBackgroundColor, darkPalette.ground);
+      expect(t.cardTheme.color, darkPalette.surface);
+      expect(AppColors.current, same(lightPalette));
+    });
+
+    test('exports run with the light palette, then the dark one comes back', () async {
+      AppColors.current = darkPalette;
+      final during = await withLightPalette(() async => AppColors.surface);
+      expect(during, lightPalette.surface);
+      expect(AppColors.current, same(darkPalette));
+      AppColors.current = lightPalette;
     });
   });
 }

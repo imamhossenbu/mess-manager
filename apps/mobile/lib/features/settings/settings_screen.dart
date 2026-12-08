@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/bn.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
+import '../../core/theme_mode.dart';
 import '../../widgets/common.dart';
 import '../members/members_screen.dart';
 import '../menu/menu_data.dart' show setMenuFlags;
@@ -15,7 +16,7 @@ import '../summary/month_summary_screen.dart';
 import 'account_screens.dart';
 import 'settings_data.dart';
 
-const _lineSoft = Color(0xFFEEF1EE);
+Color get _lineSoft => AppColors.lineSoft;
 
 /// Leaves the mess after a confirm. Old records stay with the mess.
 Future<void> confirmLeaveMess(BuildContext context, SessionController s) async {
@@ -128,7 +129,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           Text(d.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
                           Text(
                             d.email,
-                            style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                            style: TextStyle(fontSize: 13, color: AppColors.muted),
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 2),
@@ -193,14 +194,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           ],
                         ),
                       ),
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
                         child: Text(
                           'প্রতিটা shared খরচ যোগ করার সময়ও আলাদা করে বদলানো যাবে।',
                           style: TextStyle(fontSize: 12.5, color: AppColors.muted),
                         ),
                       ),
-                      const Divider(height: 1, color: _lineSoft),
+                      Divider(height: 1, color: _lineSoft),
                       SwitchListTile(
                         value: menu,
                         onChanged: _saving
@@ -212,26 +213,54 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         title: const Text('সাপ্তাহিক menu', style: TextStyle(fontWeight: FontWeight.w600)),
                         subtitle: const Text('হোম আর Menu screen-এ সবাই দেখবে'),
                       ),
-                      const Divider(height: 1, color: _lineSoft),
+                      Divider(height: 1, color: _lineSoft),
                       _Link(
                         icon: Icons.restaurant_menu_rounded,
                         label: 'সাপ্তাহিক menu সাজান',
                         onTap: () => _open(const MenuScreen()),
                       ),
-                      const Divider(height: 1, color: _lineSoft),
+                      Divider(height: 1, color: _lineSoft),
                       _Link(
                         icon: Icons.group_outlined,
                         label: 'Member ও Manager',
                         value: '${bnDigits('${d.members}')} জন · ${bnDigits('${d.managers}')} Manager',
                         onTap: () => _open(const MembersScreen()),
                       ),
-                      const Divider(height: 1, color: _lineSoft),
+                      Divider(height: 1, color: _lineSoft),
                       _Link(
                         icon: Icons.event_repeat_rounded,
                         label: 'মাস ও carry forward',
                         onTap: () => _open(const MonthSummaryScreen()),
                       ),
                     ],
+                  ),
+                ),
+              ],
+              if (s.config?.feature('dark_mode') ?? true) ...[
+                const _Head('চেহারা'),
+                _Box(
+                  padding: const EdgeInsets.all(12),
+                  child: ValueListenableBuilder(
+                    valueListenable: themeChoice,
+                    builder: (_, choice, _) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        PillTabs(
+                          labels: [for (final c in ThemeChoice.values) c.label],
+                          index: choice.index,
+                          onChanged: (i) => setThemeChoice(ThemeChoice.values[i]),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          switch (choice) {
+                            ThemeChoice.system => 'Phone-এর Dark mode চালু থাকলে app-ও অন্ধকার হবে',
+                            ThemeChoice.light => 'সবসময় সাদা',
+                            ThemeChoice.dark => 'সবসময় অন্ধকার, রাতে চোখে আরাম',
+                          },
+                          style: TextStyle(fontSize: 13, color: AppColors.muted),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -244,13 +273,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       label: 'Notification',
                       onTap: () => _open(const NotificationPrefsScreen()),
                     ),
-                    const Divider(height: 1, color: _lineSoft),
+                    Divider(height: 1, color: _lineSoft),
                     _Link(
                       icon: Icons.lock_outline_rounded,
                       label: 'Password বদলান',
                       onTap: () => _open(const ChangePasswordScreen()),
                     ),
-                    const Divider(height: 1, color: _lineSoft),
+                    Divider(height: 1, color: _lineSoft),
                     _Link(
                       icon: Icons.power_settings_new_rounded,
                       label: 'Logout',
@@ -266,7 +295,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         if (ok) await s.signOut();
                       },
                     ),
-                    const Divider(height: 1, color: _lineSoft),
+                    Divider(height: 1, color: _lineSoft),
                     _Link(
                       icon: Icons.logout_rounded,
                       label: 'Mess ছেড়ে দিন',
@@ -274,7 +303,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       chevron: false,
                       onTap: () => confirmLeaveMess(context, s),
                     ),
-                    const Divider(height: 1, color: _lineSoft),
+                    Divider(height: 1, color: _lineSoft),
                     _Link(
                       icon: Icons.delete_outline_rounded,
                       label: 'Account মুছে ফেলুন',
@@ -289,7 +318,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Center(
                 child: Text(
                   'মেস ম্যানেজার · version ${bnDigits(s.appVersion)}',
-                  style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.muted),
                 ),
               ),
             ],
@@ -310,7 +339,7 @@ class _Box extends StatelessWidget {
     padding: padding,
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: AppColors.line),
     ),
@@ -336,7 +365,7 @@ class _Head extends StatelessWidget {
             decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(20)),
             child: Text(
               note!,
-              style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.primary),
+              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.primary),
             ),
           ),
         ],
@@ -351,30 +380,30 @@ class _Link extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.value,
-    this.color = AppColors.primary,
+    this.color,
     this.chevron = true,
   });
   final IconData icon;
   final String label;
   final String? value;
   final VoidCallback onTap;
-  final Color color;
+  final Color? color; // default: primary
   final bool chevron;
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: Icon(icon, color: color),
+    leading: Icon(icon, color: color ?? AppColors.primary),
     title: Text(
       label,
       style: TextStyle(
         fontWeight: FontWeight.w600,
-        color: color == AppColors.primary || color == AppColors.muted ? AppColors.ink : color,
+        color: color == null || color == AppColors.muted ? AppColors.ink : color,
       ),
     ),
     trailing: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (value != null) Text(value!, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+        if (value != null) Text(value!, style: TextStyle(fontSize: 13, color: AppColors.muted)),
         if (chevron) const Icon(Icons.chevron_right_rounded),
       ],
     ),

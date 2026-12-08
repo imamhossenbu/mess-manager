@@ -100,7 +100,7 @@ class _BazarRotationScreenState extends ConsumerState<BazarRotationScreen> {
                         color: _step == n ? Colors.white : AppColors.ink,
                       ),
                       selectedColor: AppColors.primary,
-                      backgroundColor: Colors.white,
+                      backgroundColor: AppColors.surface,
                       side: BorderSide(color: _step == n ? AppColors.primary : AppColors.field),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                     ),
@@ -116,14 +116,14 @@ class _BazarRotationScreenState extends ConsumerState<BazarRotationScreen> {
               ),
               const SizedBox(height: 18),
               const Text('পালার ক্রম', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-              const Text(
+              Text(
                 'টেনে উপরে-নিচে সরান। টিক তুলে দিলে সেই জন পালায় থাকবে না।',
                 style: TextStyle(fontSize: 12, color: AppColors.muted),
               ),
               const SizedBox(height: 8),
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.line),
                 ),
@@ -137,7 +137,7 @@ class _BazarRotationScreenState extends ConsumerState<BazarRotationScreen> {
                     for (var i = 0; i < order.length; i++)
                       Material(
                         key: ValueKey(order[i]),
-                        color: Colors.white,
+                        color: AppColors.surface,
                         child: ListTile(
                           leading: Checkbox(
                             value: !_off.contains(order[i]),
@@ -180,7 +180,7 @@ class _BazarRotationScreenState extends ConsumerState<BazarRotationScreen> {
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(top: BorderSide(color: AppColors.line)),
           ),
           child: PrimaryButton(label: 'পালা সেভ করুন', loading: _saving, onPressed: _order == null ? null : _save),

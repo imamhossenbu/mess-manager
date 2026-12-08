@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/bn.dart';
+import '../../core/theme.dart';
 import '../meals/meal_data.dart' show firstName;
 
 /// Filter chips: (label, tables). The first one shows everything.
@@ -55,9 +56,9 @@ class ActivityLine {
   };
   String get kind => '$category · $actionLabel';
   Color get color => switch (action) {
-    'insert' => const Color(0xFF0F6B45),
-    'delete' => const Color(0xFFB4400F),
-    _ => const Color(0xFF1E40AF),
+    'insert' => AppColors.ok,
+    'delete' => AppColors.due,
+    _ => AppColors.shared,
   };
 }
 

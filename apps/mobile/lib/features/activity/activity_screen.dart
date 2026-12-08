@@ -121,7 +121,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                       child: Center(child: CircularProgressIndicator()),
                     )
                   else if (lines.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 60),
                       child: Column(
                         children: [
@@ -167,7 +167,7 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(14),
       border: Border.all(color: AppColors.line),
     ),
@@ -203,7 +203,7 @@ class _Row extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(activityTime(line.at, today), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                  Text(activityTime(line.at, today), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ],
               ),
               if (line.hasDiff) ...[
@@ -214,7 +214,7 @@ class _Row extends StatelessWidget {
                   runSpacing: 4,
                   children: [
                     if (line.old != null)
-                      _Tag(line.old!, bg: AppColors.dueSoft, fg: const Color(0xFF8A2F08), struck: true),
+                      _Tag(line.old!, bg: AppColors.dueSoft, fg: AppColors.dueInk, struck: true),
                     const Text('→', style: TextStyle(fontSize: 13)),
                     _Tag(line.now ?? '—', bg: AppColors.primarySoft, fg: AppColors.primaryDark),
                   ],
@@ -264,7 +264,7 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: selected ? AppColors.ink : Colors.white,
+    color: selected ? AppColors.ink : AppColors.surface,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(20),
       side: BorderSide(color: selected ? AppColors.ink : AppColors.field),
@@ -278,7 +278,7 @@ class _Chip extends StatelessWidget {
           widthFactor: 1,
           child: Text(
             label,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: selected ? Colors.white : AppColors.ink),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: selected ? AppColors.surface : AppColors.ink),
           ),
         ),
       ),

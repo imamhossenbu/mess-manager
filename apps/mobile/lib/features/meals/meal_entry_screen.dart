@@ -12,9 +12,10 @@ import 'meal_month_screen.dart';
 
 const _labels = ['সকাল', 'দুপুর', 'রাত', 'গেস্ট'];
 const _guestBorder = Color(0xFFD9A23B);
-const _guestBg = Color(0xFFFFF4DC);
-const _guestInk = Color(0xFF6B4300);
-const _barInk = Color(0xFF16211C);
+Color get _guestBg => AppColors.cream;
+Color get _guestInk => AppColors.creamInk;
+// the save bar stays dark in both themes; in dark mode it is lifted off the page
+Color get _barInk => AppColors.isDark ? const Color(0xFF22302A) : const Color(0xFF16211C);
 const _mintInk = Color(0xFF0A2E24);
 
 /// Manager: tap cells to set each member's meals for a day, then save.
@@ -174,8 +175,8 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
                   label: const Text('Calendar'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primary,
-                    backgroundColor: Colors.white,
-                    side: const BorderSide(color: AppColors.line),
+                    backgroundColor: AppColors.surface,
+                    side: BorderSide(color: AppColors.line),
                     minimumSize: const Size(0, 44),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, fontFamily: kFontFamily, fontFamilyFallback: kFontFallback),
@@ -212,7 +213,7 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(18, 4, 18, 110),
                     children: [
-                      const Text('ঘরে ট্যাপ করলে মিল ০.৫ করে বাড়বে (০ → ০.৫ → ১ → ১.৫ → ২ → ০)',
+                      Text('ঘরে ট্যাপ করলে মিল ০.৫ করে বাড়বে (০ → ০.৫ → ১ → ১.৫ → ২ → ০)',
                           style: TextStyle(fontSize: 13, color: AppColors.muted)),
                       if (_saved.isEmpty && !_dirty) ...[
                         const SizedBox(height: 8),
@@ -278,7 +279,7 @@ class _DayChip extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 56),
             padding: const EdgeInsets.symmetric(vertical: 6),
             decoration: BoxDecoration(
-              color: selected ? AppColors.primary : Colors.white,
+              color: selected ? AppColors.primary : AppColors.surface,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: selected ? AppColors.primary : AppColors.line),
             ),
@@ -305,7 +306,7 @@ class _MemberCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.line),
         ),
@@ -315,7 +316,7 @@ class _MemberCard extends StatelessWidget {
               radius: 16,
               backgroundColor: AppColors.primarySoft,
               child: Text(initialOf(member.name),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary)),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -323,7 +324,7 @@ class _MemberCard extends StatelessWidget {
                 TextSpan(children: [
                   TextSpan(text: member.name),
                   if (!member.active)
-                    const TextSpan(
+                    TextSpan(
                         text: ' (ছেড়ে গেছে)',
                         style: TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w400)),
                 ]),
@@ -332,7 +333,7 @@ class _MemberCard extends StatelessWidget {
               ),
             ),
             if (changed)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(right: 8),
                 child: Text('সেভ হয়নি', style: TextStyle(fontSize: 11, color: AppColors.due, fontWeight: FontWeight.w600)),
               ),
@@ -340,8 +341,8 @@ class _MemberCard extends StatelessWidget {
               const TextSpan(text: 'মোট '),
               TextSpan(
                   text: bnNumber(rowTotal(row), maxDecimals: 1),
-                  style: const TextStyle(color: AppColors.ink, fontSize: 16, fontWeight: FontWeight.w700)),
-            ]), style: const TextStyle(fontSize: 14, color: AppColors.muted)),
+                  style: TextStyle(color: AppColors.ink, fontSize: 16, fontWeight: FontWeight.w700)),
+            ]), style: TextStyle(fontSize: 14, color: AppColors.muted)),
           ]),
           const SizedBox(height: 10),
           Row(children: [
@@ -365,7 +366,7 @@ class _MealCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final on = value > 0;
     final bd = on ? (guest ? _guestBorder : AppColors.primary) : AppColors.field;
-    final bg = on ? (guest ? _guestBg : AppColors.primarySoft) : Colors.white;
+    final bg = on ? (guest ? _guestBg : AppColors.primarySoft) : AppColors.surface;
     final fg = on ? (guest ? _guestInk : AppColors.primaryDark) : AppColors.muted;
     return Semantics(
       button: true,
@@ -420,7 +421,7 @@ class _TotalsBar extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text.rich(TextSpan(children: [
                   TextSpan(text: 'Meal rate ৳${bnNumber(rate)} '),
-                  const TextSpan(
+                  TextSpan(
                       text: '● লাইভ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.mint)),
                 ]), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
               ),

@@ -13,7 +13,7 @@ import '../mess/home_data.dart';
 import '../session/session_controller.dart';
 import 'members_data.dart';
 
-const _rowLine = Color(0xFFEEF1EE);
+Color get _rowLine => AppColors.lineSoft;
 
 /// "রুম ২ · আপনি" / "রুম নেই" / "৩ নভেম্বর ছেড়েছে"
 String memberSub(MessMember m, {required bool me}) {
@@ -171,23 +171,23 @@ class _MembersScreenState extends ConsumerState<MembersScreen> {
               )
             else
               Material(
-                color: Colors.white,
+                color: AppColors.surface,
                 clipBehavior: Clip.antiAlias,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: const BorderSide(color: AppColors.line),
+                  side: BorderSide(color: AppColors.line),
                 ),
                 child: Column(
                   children: [
                     for (var i = 0; i < list.length; i++) ...[
-                      if (i > 0) const Divider(height: 1, color: _rowLine),
+                      if (i > 0) Divider(height: 1, color: _rowLine),
                       _MemberRow(member: list[i], me: list[i].userId == me, onTap: () => _open(list[i])),
                     ],
                   ],
                 ),
               ),
             const SizedBox(height: 14),
-            const Text(
+            Text(
               'একসাথে একাধিক manager থাকতে পারে। শেষ manager-কে সরানো যাবে না। '
               'কাউকে mess থেকে সরালে বা কেউ ছেড়ে গেলে তার পুরনো হিসাব থেকে যায়।',
               style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
@@ -214,7 +214,7 @@ class _InviteCard extends StatelessWidget {
     );
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
-      decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(color: AppColors.hero, borderRadius: BorderRadius.circular(18)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -259,7 +259,7 @@ class _InviteCard extends StatelessWidget {
               FilledButton.icon(
                 style: pill.copyWith(
                   backgroundColor: const WidgetStatePropertyAll(Colors.white),
-                  foregroundColor: const WidgetStatePropertyAll(AppColors.primary),
+                  foregroundColor: WidgetStatePropertyAll(AppColors.hero), // white pill: deep green reads in both themes
                 ),
                 onPressed: () => SharePlus.instance.share(
                   ShareParams(
@@ -325,7 +325,7 @@ class _MemberRow extends StatelessWidget {
                   ),
                   Text(
                     memberSub(m, me: me),
-                    style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                    style: TextStyle(fontSize: 12, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -381,7 +381,7 @@ class _MemberSheet extends StatelessWidget {
                   backgroundColor: AppColors.primarySoft,
                   child: Text(
                     initialOf(m.name),
-                    style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary),
+                    style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -392,7 +392,7 @@ class _MemberSheet extends StatelessWidget {
                       Text(m.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                       Text(
                         '${memberSub(m, me: me)} · ${bnDayMonth(m.joinedAt)} ${bnDigits(m.joinedAt.year)} থেকে',
-                        style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                        style: TextStyle(fontSize: 13, color: AppColors.muted),
                       ),
                     ],
                   ),
@@ -400,7 +400,7 @@ class _MemberSheet extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            const Divider(height: 1, color: _rowLine),
+            Divider(height: 1, color: _rowLine),
             if (actions.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -408,7 +408,7 @@ class _MemberSheet extends StatelessWidget {
                   m.active
                       ? 'শুধু manager member-দের তথ্য বদলাতে পারে।'
                       : 'এই member mess ছেড়ে গেছে। পুরনো হিসাব থেকে গেছে।',
-                  style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                  style: TextStyle(fontSize: 14, color: AppColors.muted),
                 ),
               ),
             for (final (a, label, icon, color) in actions)

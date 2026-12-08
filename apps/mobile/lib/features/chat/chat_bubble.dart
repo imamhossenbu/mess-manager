@@ -11,10 +11,10 @@ import '../../core/theme.dart';
 import '../meals/meal_data.dart' show firstName;
 import 'chat_data.dart';
 
-const chatBg = Color(0xFFE9EFE8);
-const mineBubble = Color(0xFFD7F2E4);
-const seenBlue = Color(0xFF1E7FD6);
-const _namePalette = [
+Color get chatBg => AppColors.chatBg;
+Color get mineBubble => AppColors.mineBubble;
+Color get seenBlue => AppColors.isDark ? const Color(0xFF5AA9F0) : const Color(0xFF1E7FD6);
+const _namesLight = [
   Color(0xFFB4400F),
   Color(0xFF7C3AED),
   Color(0xFF0F5E4A),
@@ -22,8 +22,20 @@ const _namePalette = [
   Color(0xFF7A5410),
   Color(0xFFBE185D),
 ];
+// same hues, light enough to read on dark bubbles
+const _namesDark = [
+  Color(0xFFF08A5D),
+  Color(0xFFB79BF7),
+  Color(0xFF5CC9A2),
+  Color(0xFF86A8F5),
+  Color(0xFFE2BC6E),
+  Color(0xFFF07AB0),
+];
 
-Color nameColor(String userId) => _namePalette[userId.codeUnits.fold(0, (a, b) => a + b) % _namePalette.length];
+Color nameColor(String userId) {
+  final p = AppColors.isDark ? _namesDark : _namesLight;
+  return p[userId.codeUnits.fold(0, (a, b) => a + b) % p.length];
+}
 
 final _urlRe = RegExp(r'https?://[^\s]+', caseSensitive: false);
 
@@ -83,7 +95,7 @@ class _MessageTextState extends State<MessageText> {
       out.add(
         TextSpan(
           text: text.substring(j, j + q.length),
-          style: (style ?? const TextStyle()).copyWith(backgroundColor: const Color(0xFFFFE08A)),
+          style: (style ?? const TextStyle()).copyWith(backgroundColor: AppColors.isDark ? const Color(0xFF6B5313) : const Color(0xFFFFE08A)),
         ),
       );
       i = j + q.length;
@@ -102,7 +114,7 @@ class _MessageTextState extends State<MessageText> {
     for (final p in splitMessageText(widget.text, widget.names)) {
       switch (p.kind) {
         case 'mention':
-          spans.addAll(_marked(p.text, const TextStyle(color: AppColors.shared, fontWeight: FontWeight.w600)));
+          spans.addAll(_marked(p.text, TextStyle(color: AppColors.shared, fontWeight: FontWeight.w600)));
         case 'link':
           final tap = TapGestureRecognizer()
             ..onTap = () => launchUrl(Uri.parse(p.text), mode: LaunchMode.externalApplication);
@@ -111,7 +123,7 @@ class _MessageTextState extends State<MessageText> {
             TextSpan(
               text: p.text,
               recognizer: tap,
-              style: const TextStyle(color: seenBlue, decoration: TextDecoration.underline),
+              style: TextStyle(color: seenBlue, decoration: TextDecoration.underline),
             ),
           );
         default:
@@ -123,7 +135,7 @@ class _MessageTextState extends State<MessageText> {
     }
     return Text.rich(
       TextSpan(children: spans),
-      style: const TextStyle(fontSize: 15.5, height: 1.4, color: AppColors.ink),
+      style: TextStyle(fontSize: 15.5, height: 1.4, color: AppColors.ink),
     );
   }
 }
@@ -266,7 +278,7 @@ class TickIcon extends StatelessWidget {
     final grey = light ? Colors.white : AppColors.muted;
     return switch (tick) {
       Tick.pending => Icon(Icons.schedule_rounded, size: 13, color: grey),
-      Tick.failed => const Icon(Icons.error_outline_rounded, size: 14, color: AppColors.danger),
+      Tick.failed => Icon(Icons.error_outline_rounded, size: 14, color: AppColors.danger),
       Tick.sent => Icon(Icons.check_rounded, size: 16, color: grey),
       Tick.delivered => Icon(Icons.done_all_rounded, size: 16, color: grey),
       Tick.seen => Icon(
@@ -315,7 +327,7 @@ class ChatBubble extends StatelessWidget {
     final myName = c.names[c.me];
     final mentioned =
         !mine && !msg.deleted && (msg.mentionAll || (myName != null && (msg.body?.contains('@$myName') ?? false)));
-    final color = mine ? mineBubble : (mentioned ? const Color(0xFFFFF4DC) : Colors.white);
+    final color = mine ? mineBubble : (mentioned ? AppColors.cream : AppColors.surface);
     final reacts = c.reactions[msg.id] ?? const {};
     final counts = <String, int>{};
     for (final e in reacts.values) {
@@ -336,12 +348,12 @@ class ChatBubble extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.block_rounded, size: 16, color: AppColors.muted),
+            Icon(Icons.block_rounded, size: 16, color: AppColors.muted),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 mine ? 'আপনি এই message মুছে ফেলেছেন' : 'এই message মুছে ফেলা হয়েছে',
-                style: const TextStyle(fontSize: 14.5, fontStyle: FontStyle.italic, color: AppColors.muted),
+                style: TextStyle(fontSize: 14.5, fontStyle: FontStyle.italic, color: AppColors.muted),
               ),
             ),
             SizedBox(width: metaSpace),
@@ -418,7 +430,7 @@ class ChatBubble extends StatelessWidget {
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 4),
                     decoration: BoxDecoration(
-                      color: mine ? const Color(0x1A0F5E4A) : const Color(0x0F000000),
+                      color: mine ? AppColors.primary.withValues(alpha: 0.12) : AppColors.ink.withValues(alpha: 0.06),
                       borderRadius: BorderRadius.circular(7),
                     ),
                     child: IntrinsicHeight(
@@ -478,7 +490,7 @@ class ChatBubble extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: chatBg, width: 1.5),
                   boxShadow: const [BoxShadow(color: Color(0x1F000000), blurRadius: 2, offset: Offset(0, 1))],
@@ -550,7 +562,7 @@ class QuotePreview extends StatelessWidget {
                 text,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13.5, color: Color(0xFF3D4A43)),
+                style: TextStyle(fontSize: 13.5, color: AppColors.body),
               ),
             ),
           ],
@@ -684,7 +696,7 @@ class _VoiceNoteState extends State<VoiceNote> {
                     ),
                   ),
                 ),
-                Text(voiceLength(shown), style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                Text(voiceLength(shown), style: TextStyle(fontSize: 11, color: AppColors.muted)),
               ],
             ),
           ),
@@ -715,7 +727,7 @@ class _WavePainter extends CustomPainter {
       s = (s * 1103515245 + 12345) & 0x7fffffff;
       final h = size.height * (0.25 + (s % 70) / 100);
       final x = i * (bar + gap);
-      final paint = Paint()..color = (i / n) <= progress ? done : const Color(0xFFB5C0BA);
+      final paint = Paint()..color = (i / n) <= progress ? done : AppColors.outline;
       canvas.drawRRect(
         RRect.fromRectAndRadius(Rect.fromLTWH(x, (size.height - h) / 2, bar, h), const Radius.circular(1.5)),
         paint,
@@ -739,8 +751,8 @@ class ChatImage extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
       child: SizedBox(width: 250, height: 250, child: child),
     );
-    const placeholder = ColoredBox(
-      color: Color(0xFFD6DDD8),
+    final placeholder = ColoredBox(
+      color: AppColors.field,
       child: Center(child: Icon(Icons.image_outlined, color: AppColors.muted, size: 32)),
     );
     if (local != null) {

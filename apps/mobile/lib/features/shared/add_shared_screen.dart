@@ -142,7 +142,7 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const c = AppColors.shared;
+    final c = AppColors.shared;
     final members = ref.watch(messMembersProvider).value ?? const <MemberLite>[];
     final old = widget.existing?.shares ?? const <String, num>{};
     final people = members.where((m) => m.active || old.containsKey(m.userId)).toList();
@@ -175,7 +175,7 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
       showCheckmark: false,
       labelStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: selected ? c : AppColors.ink),
       selectedColor: AppColors.sharedSoft,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       side: BorderSide(color: selected ? c : AppColors.field, width: selected ? 1.5 : 1),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
     );
@@ -193,7 +193,7 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
             IconButton(
               tooltip: 'খরচ মুছুন',
               onPressed: _saving ? null : _delete,
-              icon: const Icon(Icons.delete_outline, color: AppColors.danger),
+              icon: Icon(Icons.delete_outline, color: AppColors.danger),
             ),
         ],
       ),
@@ -232,7 +232,7 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
                         const BnDigitsFormatter(),
                       ],
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         hintText: '০',
                         prefixText: '৳ ',
                         prefixStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.muted),
@@ -278,12 +278,12 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
                 : amount == null
                 ? 'টিক দেওয়া member-রা সমান ভাগ দেবে।'
                 : 'টিক দেওয়া member-রা সমান ভাগ দেবে: ${bnMoney(total)} ÷ ${bnDigits(equalUsers.length)} = ${bnMoney(eq[equalUsers.last]!)}',
-            style: const TextStyle(fontSize: 13, color: AppColors.muted),
+            style: TextStyle(fontSize: 13, color: AppColors.muted),
           ),
           const SizedBox(height: 10),
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppColors.line),
             ),
@@ -293,8 +293,8 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
                   Container(
                     constraints: const BoxConstraints(minHeight: 56),
                     padding: const EdgeInsets.fromLTRB(4, 4, 14, 4),
-                    decoration: const BoxDecoration(
-                      border: Border(bottom: BorderSide(color: Color(0xFFEEF1EE))),
+                    decoration: BoxDecoration(
+                      border: Border(bottom: BorderSide(color: AppColors.lineSoft)),
                     ),
                     child: Row(
                       children: [
@@ -349,7 +349,7 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   child: Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text('ভাগের যোগফল', style: TextStyle(fontSize: 14, color: AppColors.muted)),
                       ),
                       Text(
@@ -357,7 +357,7 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: diff.abs() < 0.005 && total > 0 ? const Color(0xFF0F6B45) : AppColors.due,
+                          color: diff.abs() < 0.005 && total > 0 ? AppColors.ok : AppColors.due,
                         ),
                       ),
                     ],
@@ -376,13 +376,13 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
           ],
           if (_error != null) ...[const SizedBox(height: 12), MessageBox(_error!)],
           const SizedBox(height: 6),
-          Text(bnFullDate(_date), style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text(bnFullDate(_date), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ],
       ),
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(top: BorderSide(color: AppColors.line)),
           ),
           child: FilledButton(

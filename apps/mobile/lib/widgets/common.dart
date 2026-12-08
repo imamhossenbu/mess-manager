@@ -14,7 +14,7 @@ class AppLogo extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: AppColors.primary,
+          color: AppColors.hero,
           borderRadius: BorderRadius.circular(size * 0.3),
         ),
         alignment: Alignment.center,
@@ -111,7 +111,7 @@ class MessageBox extends StatelessWidget {
         ),
         child: Text(text,
             style: TextStyle(
-                fontSize: 14, color: error ? const Color(0xFF8A300B) : AppColors.primaryDark, height: 1.45)),
+                fontSize: 14, color: error ? AppColors.dueInk : AppColors.primaryDark, height: 1.45)),
       );
 }
 
@@ -138,18 +138,20 @@ class PillTabs extends StatelessWidget {
     required this.labels,
     required this.index,
     required this.onChanged,
-    this.color = AppColors.primary,
+    this.color,
   });
   final List<String> labels;
   final int index;
   final ValueChanged<int> onChanged;
-  final Color color;
+  final Color? color; // default: primary
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final color = this.color ?? AppColors.primary;
+    return Container(
     padding: const EdgeInsets.all(4),
     decoration: BoxDecoration(
-      color: const Color(0xFFE6EAE6),
+      color: AppColors.track,
       borderRadius: BorderRadius.circular(14),
     ),
     child: Row(
@@ -170,7 +172,7 @@ class PillTabs extends StatelessWidget {
                   ),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: i == index ? Colors.white : Colors.transparent,
+                    color: i == index ? AppColors.surface : Colors.transparent,
                     borderRadius: BorderRadius.circular(11),
                   ),
                   child: Text(
@@ -189,4 +191,5 @@ class PillTabs extends StatelessWidget {
       ],
     ),
   );
+  }
 }

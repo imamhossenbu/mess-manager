@@ -12,6 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/bn.dart';
 import '../../core/theme.dart';
+import '../../core/theme_mode.dart';
 import '../bazar/bazar_data.dart';
 import '../deposit/deposit_data.dart' show Ledger;
 import '../mess/home_data.dart';
@@ -73,7 +74,10 @@ Future<ReportData> loadReportData(SupabaseClient db, String mess, String messNam
 
 /// Paints [child] off-screen and returns a PNG. Going through Flutter keeps Bangla
 /// conjuncts shaped correctly, which PDF text drawing cannot do.
-Future<Uint8List> renderImage(BuildContext context, Widget child, {double width = reportWidth}) async {
+Future<Uint8List> renderImage(BuildContext context, Widget child, {double width = reportWidth}) =>
+    withLightPalette(() => _renderImage(context, child, width: width));
+
+Future<Uint8List> _renderImage(BuildContext context, Widget child, {required double width}) async {
   final key = GlobalKey();
   final entry = OverlayEntry(
     builder: (ctx) => Positioned(
@@ -84,7 +88,10 @@ Future<Uint8List> renderImage(BuildContext context, Widget child, {double width 
         data: MediaQuery.of(ctx).copyWith(textScaler: TextScaler.noScaling),
         child: RepaintBoundary(
           key: key,
-          child: Material(color: Colors.white, child: child),
+          child: Theme(
+            data: buildTheme(lightPalette),
+            child: Material(color: Colors.white, child: child),
+          ),
         ),
       ),
     ),
@@ -104,12 +111,15 @@ Future<Uint8List> renderImage(BuildContext context, Widget child, {double width 
 
 /// The whole report as one tall image, for WhatsApp / Messenger.
 Future<void> shareReportImage(BuildContext context, ReportData d, String file) async {
-  final png = await renderImage(
-    context,
-    Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: reportSections(d, paged: false).where((w) => w is! _PageBreak).toList(),
+  // sections are built inside: their colours must come from the light palette too
+  final png = await withLightPalette(
+    () => renderImage(
+      context,
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: reportSections(d, paged: false).where((w) => w is! _PageBreak).toList(),
+      ),
     ),
   );
   await SharePlus.instance.share(
@@ -125,10 +135,13 @@ Future<void> shareReportImage(BuildContext context, ReportData d, String file) a
 /// Opens the system print sheet, where "Save as PDF" downloads it.
 Future<void> saveReportPdf(BuildContext context, ReportData d, String file) async {
   final images = <pw.MemoryImage?>[]; // null = start a new page
-  for (final section in reportSections(d, paged: true)) {
-    if (!context.mounted) return;
-    images.add(section is _PageBreak ? null : pw.MemoryImage(await renderImage(context, section)));
-  }
+  await withLightPalette(() async {
+    for (final section in reportSections(d, paged: true)) {
+      if (!context.mounted) return;
+      images.add(section is _PageBreak ? null : pw.MemoryImage(await renderImage(context, section)));
+    }
+  });
+  if (!context.mounted) return;
   const format = PdfPageFormat(29.7 * PdfPageFormat.cm, 21.0 * PdfPageFormat.cm, marginAll: 20);
   final doc = pw.Document(title: file);
   doc.addPage(
@@ -178,7 +191,7 @@ List<Widget> reportSections(ReportData d, {required bool paged}) {
   final shared = chunks(d.shared);
   return [
     _Section(child: _Header(d)),
-    const _Section(child: _Part('Meal হিসাব', AppColors.primary, 'বাজার আর মিলের হিসাব')),
+    _Section(child: _Part('Meal হিসাব', AppColors.primary, 'বাজার আর মিলের হিসাব')),
     for (var i = 0; i < members.length; i++)
       _Section(
         child: _MealSheet(d, members[i], title: i == 0, totals: i == members.length - 1),
@@ -188,7 +201,7 @@ List<Widget> reportSections(ReportData d, {required bool paged}) {
         child: _BazarList(d, bazar[i], title: i == 0, totals: i == bazar.length - 1),
       ),
     const _PageBreak(),
-    const _Section(child: _Part('Shared হিসাব', AppColors.shared, 'ভাড়া, বিল, বুয়ার হিসাব')),
+    _Section(child: _Part('Shared হিসাব', AppColors.shared, 'ভাড়া, বিল, বুয়ার হিসাব')),
     for (var i = 0; i < members.length; i++)
       _Section(
         child: _SharedSheet(d, members[i], title: i == 0, totals: i == members.length - 1),
@@ -251,7 +264,7 @@ class _Header extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(k, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                      Text(k, style: TextStyle(fontSize: 11, color: AppColors.muted)),
                       Text(
                         v,
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c ?? AppColors.ink),
@@ -276,7 +289,7 @@ class _Header extends StatelessWidget {
             ),
             Text(
               '${bnMonthYear(s.month)}-এর হিসাব · ${s.closed ? 'মাস শেষ' : 'মাস চলছে'}',
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.muted),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.muted),
             ),
           ],
         ),
@@ -350,7 +363,7 @@ class _Table extends StatelessWidget {
 
     Widget line(List<Widget> cells, {bool top = true}) => Container(
       decoration: BoxDecoration(
-        border: top ? const Border(top: BorderSide(color: rowLine)) : null,
+        border: top ? Border(top: BorderSide(color: rowLine)) : null,
       ),
       child: IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: cells),
@@ -377,7 +390,7 @@ class _Table extends StatelessWidget {
                 i,
                 Text(
                   cols[i].label,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.muted),
                 ),
                 bg: const Color(0xFFF8FAF8),
               ),
@@ -396,16 +409,16 @@ class _Table extends StatelessWidget {
 }
 
 class _Title extends StatelessWidget {
-  const _Title(this.text, {this.color = AppColors.ink});
+  const _Title(this.text, {this.color});
   final String text;
-  final Color color;
+  final Color? color; // default: ink
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
     child: Text(
       text,
-      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: color),
+      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: color ?? AppColors.ink),
     ),
   );
 }
@@ -440,7 +453,7 @@ class _Part extends StatelessWidget {
         ),
         const SizedBox(width: 14),
         Expanded(
-          child: Text(note, style: const TextStyle(fontSize: 13, color: AppColors.muted)),
+          child: Text(note, style: TextStyle(fontSize: 13, color: AppColors.muted)),
         ),
       ],
     ),
@@ -479,7 +492,7 @@ class _MealSheet extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (title) const _Title('কে কয়টা মিল খেয়েছে, কত দিয়েছে', color: AppColors.primary),
+        if (title) _Title('কে কয়টা মিল খেয়েছে, কত দিয়েছে', color: AppColors.primary),
         _Table(
           cols: const [
             _Col('Member', 0, left: true),
@@ -535,7 +548,7 @@ class _SharedSheet extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (title) const _Title('কার ভাগে কত, কত দিয়েছে', color: AppColors.shared),
+        if (title) _Title('কার ভাগে কত, কত দিয়েছে', color: AppColors.shared),
         _Table(
           cols: const [_Col('Member', 0, left: true), _Col('ভাগ', 140), _Col('জমা', 140), _Col('পাবে / দেবে', 170)],
           rows: [
@@ -607,9 +620,9 @@ class _BazarList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (title) const _Title('বাজারের তালিকা', color: AppColors.primary),
+        if (title) _Title('বাজারের তালিকা', color: AppColors.primary),
         if (d.bazar.isEmpty)
-          const Text('এই মাসে কোনো বাজার নেই।', style: TextStyle(fontSize: 13, color: AppColors.muted))
+          Text('এই মাসে কোনো বাজার নেই।', style: TextStyle(fontSize: 13, color: AppColors.muted))
         else
           _Table(
             cols: const [
@@ -662,9 +675,9 @@ class _SharedList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (title) const _Title('Shared খরচের তালিকা', color: AppColors.shared),
+        if (title) _Title('Shared খরচের তালিকা', color: AppColors.shared),
         if (d.shared.isEmpty)
-          const Text('এই মাসে কোনো shared খরচ নেই।', style: TextStyle(fontSize: 13, color: AppColors.muted))
+          Text('এই মাসে কোনো shared খরচ নেই।', style: TextStyle(fontSize: 13, color: AppColors.muted))
         else
           _Table(
             cols: const [
@@ -709,7 +722,7 @@ class _Footnote extends StatelessWidget {
     return Text(
       'মিল খরচ = মিল × Meal rate। পাবে / দেবে = জমা − খরচ, শুধু এ মাসের হিসাব। '
       '"সব মিলিয়ে" = দুই খাতা যোগ করে যা দিতে বা পেতে হবে। তৈরি: ${bnDayMonth(today)} ${bnDigits(today.year)}',
-      style: const TextStyle(fontSize: 12, height: 1.5, color: AppColors.muted),
+      style: TextStyle(fontSize: 12, height: 1.5, color: AppColors.muted),
     );
   }
 }

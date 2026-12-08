@@ -3,10 +3,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/bn.dart';
 
+import '../../core/theme.dart';
 import '../mess/home_data.dart' show isoDate, todayBd;
 
 /// One colour per duty type, in the order the types were created.
-const dutyPalette = [
+/// The dark set is lighter so the dots stand out on a dark card.
+List<Color> get dutyPalette => AppColors.isDark ? _dutyDark : _dutyLight;
+const _dutyLight = [
   Color(0xFFD97706),
   Color(0xFF0F5E4A),
   Color(0xFF1E40AF),
@@ -15,6 +18,15 @@ const dutyPalette = [
   Color(0xFFBE185D),
   Color(0xFF4D7C0F),
 ];
+const _dutyDark = [
+  Color(0xFFF59E0B),
+  Color(0xFF34B58A),
+  Color(0xFF6B93F0),
+  Color(0xFF22B8D8),
+  Color(0xFFA98BF5),
+  Color(0xFFEC6AA6),
+  Color(0xFF84B83A),
+];
 
 class DutyType {
   const DutyType({
@@ -22,14 +34,17 @@ class DutyType {
     required this.name,
     required this.step,
     required this.rotation,
-    required this.color,
+    required this.colorIndex,
     this.turnDays = 1,
   });
   final String id, name;
   final int step; // days between turns
   final int turnDays; // duty-days one person keeps it before the next takes over
   final List<String> rotation;
-  final Color color;
+  final int colorIndex;
+
+  /// Read at build time so it follows light / dark.
+  Color get color => dutyPalette[colorIndex % dutyPalette.length];
 
   bool get isBazar => name.contains('বাজার');
 }
@@ -144,7 +159,7 @@ Future<DutyBoard> loadDutyBoard(SupabaseClient db, String mess, String me, DateT
         step: step,
         turnDays: (r['turn_days'] as int?) ?? 1,
         rotation: List<String>.from(r['rotation'] as List),
-        color: dutyPalette[types.length % dutyPalette.length],
+        colorIndex: types.length,
       ),
     );
   }
