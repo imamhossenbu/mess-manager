@@ -21,7 +21,8 @@ export function LoginForm({ notice }: { notice?: string }) {
           autoComplete="username"
           required
           defaultValue={state.email}
-          className="w-full rounded-xl border border-line bg-white px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"
+          placeholder="admin@example.com"
+          className="w-full rounded-xl border border-line bg-white px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft placeholder:text-muted/60"
         />
       </label>
       <label className="block">
@@ -31,7 +32,8 @@ export function LoginForm({ notice }: { notice?: string }) {
           type="password"
           autoComplete="current-password"
           required
-          className="w-full rounded-xl border border-line bg-white px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft"
+          placeholder="আপনার password"
+          className="w-full rounded-xl border border-line bg-white px-4 py-3 outline-none focus:border-primary focus:ring-2 focus:ring-primary-soft placeholder:text-muted/60"
         />
       </label>
       <button

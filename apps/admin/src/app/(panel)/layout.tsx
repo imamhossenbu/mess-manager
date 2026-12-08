@@ -3,6 +3,7 @@ import { Nav, type NavItem } from "@/components/nav";
 import { initial } from "@/components/ui";
 import { can, getAdmin, type Permission } from "@/lib/admin";
 import { signOut } from "../login/actions";
+import Image from "next/image";
 
 const items: (NavItem & { need?: Permission })[] = [
   { href: "/", label: "Dashboard", icon: "◧", need: "view_data" },
@@ -50,7 +51,7 @@ export default function PanelLayout({ children }: LayoutProps<"/">) {
     <div className="flex min-h-screen">
       <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col bg-primary-dark p-4 text-white">
         <div className="mb-6 flex items-center gap-3 px-2 pt-2">
-          <div className="grid size-9 place-items-center rounded-xl bg-mint font-bold text-primary-dark">ম</div>
+          <Image src="/logo.svg" alt="" width={36} height={36} unoptimized className="size-9 rounded-xl" />
           <div>
             <p className="font-bold leading-tight">মেস ম্যানেজার</p>
             <p className="text-xs text-white/60">Admin panel</p>

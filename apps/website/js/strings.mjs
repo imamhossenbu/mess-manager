@@ -77,6 +77,7 @@ export const en = {
 
   'faq.title': 'Questions',
   'q1.q': 'Does it cost anything?',
+  'q1.a': 'No — the whole app is free. No subscription, and no ads either.',
   'q2.q': 'Why isn’t it on the Play Store? Is it safe?',
   'q2.a': 'For now the app is distributed directly from here. Every version is signed with the same key, and all the code is open on GitHub.',
   'q3.q': 'How will I know about a new version?',

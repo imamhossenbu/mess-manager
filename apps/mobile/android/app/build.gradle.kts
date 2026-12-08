@@ -53,6 +53,14 @@ android {
         }
     }
 
+    // Compress native libraries inside the APK: roughly halves the download size.
+    // Android unpacks them once at install time.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")

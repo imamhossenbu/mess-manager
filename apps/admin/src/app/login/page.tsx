@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoginForm } from "./login-form";
+import Image from "next/image";
 
 export const metadata: Metadata = { title: "Login" };
 
@@ -14,7 +15,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
     <main className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm rounded-3xl border border-line bg-white p-8 shadow-sm">
         <div className="mb-6 flex items-center gap-3">
-          <div className="grid size-11 place-items-center rounded-2xl bg-primary text-lg font-bold text-white">ম</div>
+          <Image src="/logo.svg" alt="" width={44} height={44} unoptimized priority className="size-11 rounded-2xl" />
           <div>
             <h1 className="text-xl font-bold leading-tight">মেস ম্যানেজার</h1>
             <p className="text-sm text-muted">Admin panel</p>

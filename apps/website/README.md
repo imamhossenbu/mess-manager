@@ -20,12 +20,12 @@
 
 ## যেগুলো এখনো খালি (`data-todo`)
 
+নতুন release-এর পর hero আর শেষ অংশের version ও size হাতে বদলাতে হবে (`scripts/release-apk.sh` এগুলো দেখায়)।
+
 `grep -n data-todo *.html` চালালে সব পাবেন। প্রতিটা `[...]` লেখা বদলে আসল তথ্য দিন, তারপর ওই tag থেকে
 `data-todo="..."` attribute মুছে দিন:
 
-- hero আর শেষ অংশে version ও APK-এর size। নতুন release-এর পর `scripts/release-apk.sh` এগুলো দেখায়।
-- FAQ "টাকা লাগবে?"-র উত্তর
-- footer আর `privacy.html`-এ support email
+
 - `og:url`, `og:image` (উপরে দেখুন)
 
 ## কাজ করার সময়

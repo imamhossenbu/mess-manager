@@ -38,6 +38,7 @@ if [[ "$PUB_VERSION" != "$VERSION" ]]; then
 fi
 
 # 3. Build (phones only: arm + arm64; x86 emulators are left out to keep the APK small).
+#    Obfuscated; the symbols to decode crash stack traces go to build/symbols/<version>.
 ENV_FILE="env/prod.json"
 if [[ ! -f "$MOBILE/$ENV_FILE" ]]; then
   echo "warning: $ENV_FILE not found, building with env/dev.json" >&2
@@ -45,6 +46,7 @@ if [[ ! -f "$MOBILE/$ENV_FILE" ]]; then
 fi
 (cd "$MOBILE" && flutter build apk --release \
   --target-platform android-arm,android-arm64 \
+  --obfuscate --split-debug-info="$ROOT/build/symbols/$VERSION" \
   --dart-define-from-file="$ENV_FILE")
 
 mkdir -p "$OUT_DIR"

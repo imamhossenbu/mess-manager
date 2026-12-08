@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { bnNum } from "@/lib/format";
 import { broadcastAudience, pickMesses, sendBroadcast, type Audience } from "../actions";
+import Image from "next/image";
 
 type Mess = { id: string; name: string; members: number };
 
@@ -199,7 +200,7 @@ export function BroadcastComposer() {
             <p className="mb-3 text-center text-xs text-white/70">১০:৩০</p>
             <div className="rounded-2xl bg-white/95 p-3 text-ink">
               <p className="flex items-center gap-1.5 text-[11px] text-muted">
-                <span className="grid size-4 place-items-center rounded bg-primary text-[9px] font-bold text-white">ম</span>
+                <Image src="/logo.svg" alt="" width={16} height={16} unoptimized className="size-4 rounded" />
                 মেস ম্যানেজার · এখন
               </p>
               <p className="mt-1 text-sm font-semibold">{title || "শিরোনাম"}</p>
