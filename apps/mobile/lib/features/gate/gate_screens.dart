@@ -87,7 +87,7 @@ class ForceUpdateScreen extends ConsumerWidget {
       const SizedBox(height: 22),
       PrimaryButton(
         label: 'gate.update.button'.tr(),
-        onPressed: () => launchUrl(Uri.parse(Env.playStoreUrl), mode: LaunchMode.externalApplication),
+        onPressed: () => launchUrl(Uri.parse(Env.downloadUrl), mode: LaunchMode.externalApplication),
       ),
       const SizedBox(height: 10),
       Text('gate.update.safe'.tr(), style: TextStyle(fontSize: 13, color: AppColors.muted)),

@@ -15,7 +15,12 @@ class Env {
   static const firebaseAndroidAppId = String.fromEnvironment('FIREBASE_ANDROID_APP_ID');
   static const firebaseIosAppId = String.fromEnvironment('FIREBASE_IOS_APP_ID');
 
-  static const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.messmanager.mess_manager';
+  /// Where the update prompts send people: the download website once it is live.
+  /// Override with --dart-define=DOWNLOAD_URL=https://... at build time.
+  static const downloadUrl = String.fromEnvironment(
+    'DOWNLOAD_URL',
+    defaultValue: 'https://github.com/imamhossenbu/mess-manager/releases/latest',
+  );
 
   /// Debug only: --dart-define=DEBUG_START=/verify?email=a@b.c opens that screen once
   /// from the login page, so screens behind an email step can be checked without sending email.

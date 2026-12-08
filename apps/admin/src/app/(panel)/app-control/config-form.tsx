@@ -124,7 +124,7 @@ export function ConfigForm({ initial }: { initial: AppConfigInput }) {
         )}
       </Section>
 
-      <Section title="App version" sub="Play Store-এ নতুন version দেওয়ার পর এখানে লিখুন।">
+      <Section title="App version" sub="GitHub-এ নতুন release দেওয়ার পর এখানে লিখুন।">
         <div className="grid gap-4 md:grid-cols-2">
           <label className="block text-sm">
             <span className="mb-1 block font-medium">সর্বশেষ version</span>
@@ -160,7 +160,7 @@ export function ConfigForm({ initial }: { initial: AppConfigInput }) {
         </ul>
       </Section>
 
-      <Section title="Link ও যোগাযোগ" sub="Support email app-এর blocked screen-এ দেখায়। Privacy আর Terms link Play Store ও পরে app-এর Settings-এর জন্য।">
+      <Section title="Link ও যোগাযোগ" sub="Support email app-এর blocked screen-এ দেখায়। Privacy আর Terms link app-এর Settings-এর জন্য।">
         <div className="grid gap-4 md:grid-cols-3">
           <label className="block text-sm">
             <span className="mb-1 block font-medium">Privacy policy</span>

@@ -324,7 +324,7 @@
       "body": "হিসাব ঠিক রাখতে এই update দরকার। Update না করলে app চালানো যাবে না।",
       "yours": "আপনার version: {version}",
       "latest": "নতুন: {version}",
-      "button": "Play Store থেকে update করুন",
+      "button": "নতুন version নামান",
       "safe": "আপনার সব হিসাব নিরাপদ আছে"
     },
     "maintenance": {
@@ -349,7 +349,7 @@
       "chat": "চ্যাট",
       "more": "আরও"
     },
-    "updateAvailable": "App-এর নতুন version এসেছে। Play Store থেকে update করে নিন।",
+    "updateAvailable": "App-এর নতুন version এসেছে। চাপ দিয়ে নামিয়ে নিন।",
     "viewSummary": "মাসের Summary দেখুন",
     "myMealLedger": "আমার Meal খাতা",
     "mySharedLedger": "আমার Shared খাতা",

@@ -324,7 +324,7 @@
       "body": "This update is needed to keep your records right. The app cannot be used without it.",
       "yours": "Your version: {version}",
       "latest": "New: {version}",
-      "button": "Update on Play Store",
+      "button": "Download the new version",
       "safe": "All your records are safe"
     },
     "maintenance": {
@@ -349,7 +349,7 @@
       "chat": "Chat",
       "more": "More"
     },
-    "updateAvailable": "A new version of the app is out. Update it from the Play Store.",
+    "updateAvailable": "A new version of the app is out. Tap to download it.",
     "viewSummary": "View month summary",
     "myMealLedger": "My Meal ledger",
     "mySharedLedger": "My Shared ledger",

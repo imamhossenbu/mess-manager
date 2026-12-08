@@ -2,8 +2,10 @@ import 'package:easy_localization/easy_localization.dart' show StringTranslateEx
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/data_words.dart' show dutyNameText;
+import '../../core/env.dart';
 import '../../core/fmt.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
@@ -238,9 +240,13 @@ class _HomeTab extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           if (s.updateAvailable) ...[
-            MessageBox(
-              'home.updateAvailable'.tr(),
-              error: false,
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => launchUrl(Uri.parse(Env.downloadUrl), mode: LaunchMode.externalApplication),
+              child: MessageBox(
+                'home.updateAvailable'.tr(),
+                error: false,
+              ),
             ),
             const SizedBox(height: 14),
           ],
