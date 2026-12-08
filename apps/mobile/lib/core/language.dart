@@ -31,16 +31,31 @@ AppLanguage languageFromCode(String? code) =>
 Future<void> Function(Locale)? _applyLocale;
 bool Function()? _phoneHasChoice;
 
+// easy_localization reads its saved locale once at start-up and never refreshes it,
+// so a pick made in this run is remembered here.
+bool _pickedThisRun = false;
+
 /// Called from the widget just under [EasyLocalization].
 void bindLanguage(BuildContext context) {
   _applyLocale = context.setLocale;
   _phoneHasChoice = () => context.savedLocale != null;
   final current = languageFromCode(context.locale.languageCode);
-  if (appLanguage.value != current) appLanguage.value = current;
+  if (appLanguage.value == current) return;
+  // not while building: listeners (the Settings picker) would be marked dirty mid-build
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (appLanguage.value != current) appLanguage.value = current;
+  });
+}
+
+@visibleForTesting
+void resetLanguageBinding() {
+  _pickedThisRun = false;
+  _applyLocale = null;
+  _phoneHasChoice = null;
 }
 
 /// Whether a language was picked on this phone before.
-bool get phoneHasLanguageChoice => _phoneHasChoice?.call() ?? false;
+bool get phoneHasLanguageChoice => _pickedThisRun || (_phoneHasChoice?.call() ?? false);
 
 /// Saves the language on the signed-in user's profile.
 Future<void> saveLanguageToProfile(String locale) async {
@@ -66,6 +81,7 @@ Future<void> setLanguage(
   Future<void> Function(String locale)? saveToProfile,
 }) async {
   await context.setLocale(lang.locale);
+  _pickedThisRun = true;
   appLanguage.value = lang;
   _repaint();
   try {

@@ -5,6 +5,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mess_manager/core/language.dart';
+import 'package:mess_manager/core/theme_mode.dart' show rebuildAllWidgets;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/lang.dart';
@@ -215,6 +216,66 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(appLanguage.value, AppLanguage.en);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('phone choice is read from the real saved locale, and binding does not write during build', (tester) async {
+    await tester.runAsync(() async {
+      SharedPreferences.setMockInitialValues({});
+      await EasyLocalization.ensureInitialized();
+    });
+    resetLanguageBinding();
+    addTearDown(resetLanguageBinding);
+    await useLanguage(AppLanguage.bn);
+    var pickerBuilds = 0;
+    late BuildContext ctx;
+    await tester.pumpWidget(
+      EasyLocalization(
+        supportedLocales: [for (final l in AppLanguage.values) l.locale],
+        path: 'assets/translations',
+        startLocale: AppLanguage.bn.locale,
+        fallbackLocale: AppLanguage.bn.locale,
+        saveLocale: true,
+        useOnlyLangCode: true,
+        child: Builder(
+          builder: (c) {
+            ctx = c;
+            bindLanguage(c);
+            return MaterialApp(
+              locale: c.locale,
+              supportedLocales: c.supportedLocales,
+              localizationsDelegates: c.localizationDelegates,
+              home: ValueListenableBuilder(
+                valueListenable: appLanguage,
+                builder: (_, lang, _) {
+                  pickerBuilds++;
+                  return Text(lang.nativeLabel);
+                },
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(phoneHasLanguageChoice, isFalse, reason: 'fresh install: no pick yet');
+
+    await tester.runAsync(() => setLanguage(ctx, AppLanguage.en, saveToProfile: (_) async {}));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pumpAndSettle();
+    expect(phoneHasLanguageChoice, isTrue, reason: 'a pick is saved on the phone');
+    expect(find.text('English'), findsOneWidget);
+    expect(pickerBuilds, greaterThan(0));
+
+    // out of step with the locale, then a rebuild of the app: binding must repair it after the frame
+    appLanguage.value = AppLanguage.bn;
+    await tester.pump();
+    expect(find.text('বাংলা'), findsOneWidget);
+    rebuildAllWidgets();
+    await tester.pump();
+    await tester.pump();
+    expect(appLanguage.value, AppLanguage.en);
+    expect(find.text('English'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
