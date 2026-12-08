@@ -1,4 +1,5 @@
 import 'dart:io' show SocketException;
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException, PostgrestException;
 import 'package:mess_manager/core/errors.dart';
@@ -13,6 +14,7 @@ import 'package:mess_manager/features/entry/entry_data.dart';
 import 'package:mess_manager/features/entry/entry_detail_screen.dart' show EntryDetailScreen, CommentCard;
 import 'package:mess_manager/features/support/support_screens.dart' show AdminChatScreen, SupportScreen, TicketScreen;
 import 'package:mess_manager/core/fmt.dart';
+import 'package:mess_manager/features/gate/gate_screens.dart' show maintenanceTimeLabel, blockedMessage;
 import 'package:mess_manager/features/activity/activity_data.dart';
 import 'package:mess_manager/features/balance/balance_data.dart';
 import 'package:mess_manager/features/balance/my_balance_screen.dart' show balanceTone, shareBasis;
@@ -1101,6 +1103,38 @@ void main() {
       expect(during, lightPalette.surface);
       expect(AppColors.current, same(darkPalette));
       AppColors.current = lightPalette;
+    });
+  });
+
+  group('gate texts', () {
+    tearDown(() => useLanguage(AppLanguage.bn));
+
+    test('maintenance time follows the language', () async {
+      final t = DateTime(2026, 12, 6, 15, 5);
+      expect(maintenanceTimeLabel(t), '৬ ডিসেম্বর, ৩:০৫ PM');
+      await useLanguage(AppLanguage.en);
+      expect(maintenanceTimeLabel(t), '6 December, 3:05 PM');
+      expect(maintenanceTimeLabel(DateTime(2026, 12, 6, 0, 0)), '6 December, 12:00 AM');
+    });
+    test('blocked message names the mess, with a fallback', () async {
+      expect(
+        blockedMessage('রহিম মেস'),
+        '"রহিম মেস" admin সাময়িকভাবে block করেছে। এই সময় কোনো হিসাব দেখা বা লেখা যাবে না। আপনার হিসাব মুছে যায়নি।',
+      );
+      await useLanguage(AppLanguage.en);
+      expect(
+        blockedMessage('Rahim Mess'),
+        '"Rahim Mess" was blocked by the admin for now. You cannot view or write any records right now. Your records are not deleted.',
+      );
+      expect(blockedMessage(null), contains('"your mess"'));
+    });
+    test('fixed gate labels', () async {
+      expect('gate.update.title'.tr(), 'নতুন version এসেছে');
+      expect('gate.update.yours'.tr(namedArgs: {'version': bnDigits('1.2.0')}), 'আপনার version: ১.২.০');
+      await useLanguage(AppLanguage.en);
+      expect('gate.update.title'.tr(), 'A new version is out');
+      expect('gate.update.yours'.tr(namedArgs: {'version': '1.2.0'}), 'Your version: 1.2.0');
+      expect('auth.verify.resendIn'.tr(namedArgs: {'time': '0:42'}), 'Resend (0:42)');
     });
   });
 }

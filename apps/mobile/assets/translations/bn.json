@@ -148,5 +148,77 @@
       "send": "Report পাঠান"
     },
     "appTitle": "মেস ম্যানেজার"
+  },
+  "auth": {
+    "forgot": {
+      "title": "Password ভুলে গেছেন?",
+      "subtitle": "আপনার email দিন, password বদলানোর কোড পাঠাব"
+    },
+    "login": {
+      "title": "আবার স্বাগতম",
+      "subtitle": "Email আর password দিয়ে login করুন",
+      "passwordHint": "আপনার password",
+      "passwordRequired": "Password লিখুন",
+      "noAccount": "Account নেই?",
+      "signup": "নতুন account খুলুন"
+    },
+    "signup": {
+      "title": "নতুন account",
+      "subtitle": "আপনার email-এ একটা ৬ সংখ্যার কোড যাবে",
+      "nameLabel": "আপনার নাম",
+      "nameRequired": "নাম লিখুন",
+      "nameHint": "যেমন: সাকিব রহমান",
+      "haveAccount": "আগেই account আছে?",
+      "login": "Login করুন"
+    },
+    "confirmLabel": "আবার password",
+    "confirmHint": "একই password আবার লিখুন",
+    "mismatch": "দুটো password মিলছে না",
+    "sendCode": "কোড পাঠান",
+    "verify": {
+      "codeSent": "নতুন কোড পাঠানো হয়েছে।",
+      "title": "Email চেক করুন",
+      "sent": "{email}-এ পাঠানো ৬ সংখ্যার code দিন",
+      "button": "Verify করুন",
+      "didntGet": "Code পাননি? Spam folder দেখুন, অথবা",
+      "resend": "আবার পাঠান",
+      "resendIn": "আবার পাঠান ({time})",
+      "changeEmail": "Email বদলান"
+    },
+    "reset": {
+      "codeRequired": "Email-এ আসা ৬ সংখ্যার কোড দিন।",
+      "changed": "Password বদলানো হয়েছে",
+      "codeSent": "নতুন কোড পাঠানো হয়েছে",
+      "title": "নতুন password",
+      "subtitle": "{email}-এ আসা কোড আর নতুন password দিন",
+      "resendIn": "আবার কোড পাঠানো যাবে {seconds} সেকেন্ড পর",
+      "resend": "আবার কোড পাঠান",
+      "newPassword": "নতুন password",
+      "confirmNew": "আবার নতুন password",
+      "button": "Password বদলান"
+    }
+  },
+  "gate": {
+    "retry": "আবার চেষ্টা করুন",
+    "update": {
+      "title": "নতুন version এসেছে",
+      "body": "হিসাব ঠিক রাখতে এই update দরকার। Update না করলে app চালানো যাবে না।",
+      "yours": "আপনার version: {version}",
+      "latest": "নতুন: {version}",
+      "button": "Play Store থেকে update করুন",
+      "safe": "আপনার সব হিসাব নিরাপদ আছে"
+    },
+    "maintenance": {
+      "title": "একটু কাজ চলছে",
+      "defaultMessage": "App আরও ভালো করতে server-এ কাজ চলছে। আপনার কোনো হিসাব হারাবে না।",
+      "backAt": "আবার চালু হবে আনুমানিক"
+    },
+    "blocked": {
+      "title": "Mess-টা বন্ধ রাখা হয়েছে",
+      "body": "\"{mess}\" admin সাময়িকভাবে block করেছে। এই সময় কোনো হিসাব দেখা বা লেখা যাবে না। আপনার হিসাব মুছে যায়নি।",
+      "defaultMess": "আপনার mess",
+      "contactTeam": "App-এর টিমকে লিখুন",
+      "checkAgain": "আবার দেখুন"
+    }
   }
 }

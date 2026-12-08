@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -46,14 +47,14 @@ class SplashScreen extends ConsumerWidget {
     return _Centered(children: [
       const AppLogo(size: 72),
       const SizedBox(height: 20),
-      const Text('মেস ম্যানেজার', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+      Text('widgets.appTitle'.tr(), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
       const SizedBox(height: 24),
       if (error == null)
         const CircularProgressIndicator()
       else ...[
         MessageBox(error),
         const SizedBox(height: 12),
-        OutlinedButton(onPressed: s.refreshMembership, child: const Text('আবার চেষ্টা করুন')),
+        OutlinedButton(onPressed: s.refreshMembership, child: Text('gate.retry'.tr())),
       ],
     ]);
   }
@@ -68,31 +69,37 @@ class ForceUpdateScreen extends ConsumerWidget {
     return _Centered(children: [
       _iconTile(Icons.system_update_rounded, AppColors.primarySoft, AppColors.primary),
       const SizedBox(height: 22),
-      const Text('নতুন version এসেছে', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+      Text('gate.update.title'.tr(), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
       const SizedBox(height: 10),
-      Text('হিসাব ঠিক রাখতে এই update দরকার। Update না করলে app চালানো যাবে না।',
+      Text('gate.update.body'.tr(),
           textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: AppColors.body, height: 1.6)),
       const SizedBox(height: 18),
       Card(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(children: [
-            Expanded(child: Text('আপনার version: ${bnDigits(s.appVersion)}', style: TextStyle(color: AppColors.muted))),
-            Text('নতুন: ${bnDigits(s.config?.latestVersion ?? '')}',
+            Expanded(child: Text('gate.update.yours'.tr(namedArgs: {'version': bnDigits(s.appVersion)}), style: TextStyle(color: AppColors.muted))),
+            Text('gate.update.latest'.tr(namedArgs: {'version': bnDigits(s.config?.latestVersion ?? '')}),
                 style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
           ]),
         ),
       ),
       const SizedBox(height: 22),
       PrimaryButton(
-        label: 'Play Store থেকে update করুন',
+        label: 'gate.update.button'.tr(),
         onPressed: () => launchUrl(Uri.parse(Env.playStoreUrl), mode: LaunchMode.externalApplication),
       ),
       const SizedBox(height: 10),
-      Text('আপনার সব হিসাব নিরাপদ আছে', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+      Text('gate.update.safe'.tr(), style: TextStyle(fontSize: 13, color: AppColors.muted)),
     ]);
   }
 }
+
+/// "6 December, 3:05 PM" (day, month name, 12-hour time) in the current language.
+String maintenanceTimeLabel(DateTime until) =>
+    '${bnDigits(until.day)} ${bnMonthYear(until).split(' ').first}, '
+    '${bnDigits(until.hour % 12 == 0 ? 12 : until.hour % 12)}:${bnDigits(until.minute.toString().padLeft(2, '0'))} '
+    '${until.hour < 12 ? 'AM' : 'PM'}';
 
 class MaintenanceScreen extends ConsumerWidget {
   const MaintenanceScreen({super.key});
@@ -104,10 +111,10 @@ class MaintenanceScreen extends ConsumerWidget {
     return _Centered(children: [
       _iconTile(Icons.build_rounded, AppColors.amberSoft, AppColors.amber),
       const SizedBox(height: 22),
-      const Text('একটু কাজ চলছে', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+      Text('gate.maintenance.title'.tr(), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
       const SizedBox(height: 10),
       Text(
-        s.config?.maintenanceMessage ?? 'App আরও ভালো করতে server-এ কাজ চলছে। আপনার কোনো হিসাব হারাবে না।',
+        s.config?.maintenanceMessage ?? 'gate.maintenance.defaultMessage'.tr(),
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 16, color: AppColors.body, height: 1.6),
       ),
@@ -117,11 +124,9 @@ class MaintenanceScreen extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(children: [
-              Text('আবার চালু হবে আনুমানিক', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+              Text('gate.maintenance.backAt'.tr(), style: TextStyle(fontSize: 13, color: AppColors.muted)),
               Text(
-                '${bnDigits(until.day)} ${bnMonthYear(until).split(' ').first}, '
-                '${bnDigits(until.hour % 12 == 0 ? 12 : until.hour % 12)}:${bnDigits(until.minute.toString().padLeft(2, '0'))} '
-                '${until.hour < 12 ? 'AM' : 'PM'}',
+                maintenanceTimeLabel(until),
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.primary),
               ),
             ]),
@@ -129,10 +134,14 @@ class MaintenanceScreen extends ConsumerWidget {
         ),
       ],
       const SizedBox(height: 22),
-      OutlinedButton(onPressed: s.loadConfig, child: const Text('আবার চেষ্টা করুন')),
+      OutlinedButton(onPressed: s.loadConfig, child: Text('gate.retry'.tr())),
     ]);
   }
 }
+
+/// The fixed sentence around the mess name (the name itself is data, not translated).
+String blockedMessage(String? messName) =>
+    'gate.blocked.body'.tr(namedArgs: {'mess': messName ?? 'gate.blocked.defaultMess'.tr()});
 
 /// The user's mess was blocked by an admin: no data until it is unblocked.
 class MessBlockedScreen extends ConsumerWidget {
@@ -145,11 +154,10 @@ class MessBlockedScreen extends ConsumerWidget {
     return _Centered(children: [
       _iconTile(Icons.block_rounded, AppColors.dueSoft, AppColors.due),
       const SizedBox(height: 22),
-      const Text('Mess-টা বন্ধ রাখা হয়েছে', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+      Text('gate.blocked.title'.tr(), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
       const SizedBox(height: 10),
       Text(
-        '"${s.membership?.messName ?? 'আপনার mess'}" admin সাময়িকভাবে block করেছে। '
-        'এই সময় কোনো হিসাব দেখা বা লেখা যাবে না। আপনার হিসাব মুছে যায়নি।',
+        blockedMessage(s.membership?.messName),
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 16, color: AppColors.body, height: 1.6),
       ),
@@ -165,10 +173,10 @@ class MessBlockedScreen extends ConsumerWidget {
       TextButton.icon(
         onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SupportScreen())),
         icon: const Icon(Icons.support_agent_rounded),
-        label: const Text('App-এর টিমকে লিখুন'),
+        label: Text('gate.blocked.contactTeam'.tr()),
       ),
       const SizedBox(height: 10),
-      OutlinedButton(onPressed: s.refreshMembership, child: const Text('আবার দেখুন')),
+      OutlinedButton(onPressed: s.refreshMembership, child: Text('gate.blocked.checkAgain'.tr())),
       const SizedBox(height: 8),
       TextButton(onPressed: s.signOut, child: const Text('Logout')),
     ]);

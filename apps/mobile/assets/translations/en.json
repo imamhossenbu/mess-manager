@@ -148,5 +148,77 @@
       "send": "Send report"
     },
     "appTitle": "Mess Manager"
+  },
+  "auth": {
+    "forgot": {
+      "title": "Forgot password?",
+      "subtitle": "Enter your email and we will send a code to change your password"
+    },
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Log in with your email and password",
+      "passwordHint": "Your password",
+      "passwordRequired": "Enter your password",
+      "noAccount": "No account?",
+      "signup": "Create an account"
+    },
+    "signup": {
+      "title": "New account",
+      "subtitle": "A 6-digit code will be sent to your email",
+      "nameLabel": "Your name",
+      "nameRequired": "Enter your name",
+      "nameHint": "e.g. Sakib Rahman",
+      "haveAccount": "Already have an account?",
+      "login": "Log in"
+    },
+    "confirmLabel": "Password again",
+    "confirmHint": "Type the same password again",
+    "mismatch": "The two passwords do not match",
+    "sendCode": "Send code",
+    "verify": {
+      "codeSent": "A new code has been sent.",
+      "title": "Check your email",
+      "sent": "Enter the 6-digit code sent to {email}",
+      "button": "Verify",
+      "didntGet": "Did not get the code? Check your spam folder, or",
+      "resend": "Resend",
+      "resendIn": "Resend ({time})",
+      "changeEmail": "Change email"
+    },
+    "reset": {
+      "codeRequired": "Enter the 6-digit code from your email.",
+      "changed": "Password changed",
+      "codeSent": "A new code has been sent",
+      "title": "New password",
+      "subtitle": "Enter the code sent to {email} and your new password",
+      "resendIn": "You can resend the code in {seconds} seconds",
+      "resend": "Resend code",
+      "newPassword": "New password",
+      "confirmNew": "New password again",
+      "button": "Change password"
+    }
+  },
+  "gate": {
+    "retry": "Try again",
+    "update": {
+      "title": "A new version is out",
+      "body": "This update is needed to keep your records right. The app cannot be used without it.",
+      "yours": "Your version: {version}",
+      "latest": "New: {version}",
+      "button": "Update on Play Store",
+      "safe": "All your records are safe"
+    },
+    "maintenance": {
+      "title": "Work in progress",
+      "defaultMessage": "We are working on the server to make the app better. None of your records will be lost.",
+      "backAt": "Back online around"
+    },
+    "blocked": {
+      "title": "This mess is closed",
+      "body": "\"{mess}\" was blocked by the admin for now. You cannot view or write any records right now. Your records are not deleted.",
+      "defaultMess": "your mess",
+      "contactTeam": "Write to the app team",
+      "checkAgain": "Check again"
+    }
   }
 }
