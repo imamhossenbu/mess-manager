@@ -13,10 +13,6 @@ import 'support/lang.dart';
 /// Paths under lib/ that still hold Bangla text. Each later task removes its
 /// entries; the last one empties the list. lib/core/language.dart is always allowed.
 const pending = <String>[
-  'lib/features/activity',
-  'lib/features/duty',
-  'lib/features/notices',
-  'lib/features/polls',
   'lib/features/summary',
 ];
 
@@ -55,6 +51,8 @@ final _dataWordLines = <String, RegExp>{
     r"^(  const bn = '০১২৩৪৫৬৭৮৯';|\s+\.ilike\('name', '%বাজার%'\)|\s+\.insert\(\{\.\.\.values, 'mess_id': mess, 'name': 'বাজার', 'icon': 'shopping_bag'\}\))$",
   ),
   'lib/features/meals/meal_data.dart': RegExp(r"^  const bn = '০১২৩৪৫৬৭৮৯';$"),
+  // duty type names are typed by the admin ("বাজার" = bazar): matched, not shown
+  'lib/core/data_words.dart': RegExp(r"^  return name.contains\('বাজার'\) \|\| name.toLowerCase\(\).contains\('bazar'\);$"),
   // category ids stored in shared_expenses.category (data, not copy)
   'lib/features/shared/shared_data.dart': RegExp(r"^(  \('[^']+', 'shared\.cat\.\w+', Icons\.\w+\),|const _oldDefaultTitle = 'Shared খরচ';)$"),
 };

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -88,7 +89,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final lines = [for (final r in _rows ?? const <Map<String, dynamic>>[]) describeActivity(r, names, today)];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Activity Log')),
+      appBar: AppBar(title: Text('activity.title'.tr())),
       body: Column(
         children: [
           SizedBox(
@@ -114,7 +115,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                   if (_error != null) ...[
                     MessageBox(_error!),
                     const SizedBox(height: 12),
-                    OutlinedButton(onPressed: _load, child: const Text('আবার চেষ্টা করুন')),
+                    OutlinedButton(onPressed: _load, child: Text('gate.retry'.tr())),
                   ] else if (_rows == null)
                     const Padding(
                       padding: EdgeInsets.only(top: 80),
@@ -127,7 +128,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                         children: [
                           Icon(Icons.history_rounded, size: 44, color: AppColors.muted),
                           SizedBox(height: 10),
-                          Text('এখানে এখনো কিছু হয়নি', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                          Text('activity.empty'.tr(), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                         ],
                       ),
                     )
@@ -144,7 +145,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                           onPressed: _loadingMore ? null : _loadMore,
                           child: _loadingMore
                               ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Text('আরো আগের দেখুন'),
+                              : Text('activity.older'.tr()),
                         ),
                       ),
                   ],

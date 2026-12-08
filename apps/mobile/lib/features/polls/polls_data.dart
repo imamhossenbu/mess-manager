@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/fmt.dart';
@@ -123,48 +124,53 @@ Future<void> createPoll(
   },
 );
 
-const _weekdays = ['সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার', 'রবিবার'];
-
-/// 22:00 -> "রাত ১০টা", 13:30 -> "দুপুর ১:৩০"
+/// 22:00 -> "রাত ১০টা" ("10 PM" in English), 13:30 -> "দুপুর ১:৩০" ("1:30 PM")
 String bnClock(DateTime t) {
   final part = switch (t.hour) {
-    < 4 => 'রাত',
-    < 6 => 'ভোর',
-    < 12 => 'সকাল',
-    < 15 => 'দুপুর',
-    < 18 => 'বিকেল',
-    < 20 => 'সন্ধ্যা',
-    _ => 'রাত',
-  };
-  final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+    < 4 => 'polls.clock.part.lateNight',
+    < 6 => 'polls.clock.part.dawn',
+    < 12 => 'polls.clock.part.morning',
+    < 15 => 'polls.clock.part.noon',
+    < 18 => 'polls.clock.part.afternoon',
+    < 20 => 'polls.clock.part.evening',
+    _ => 'polls.clock.part.night',
+  }.tr();
+  final h = bnDigits(t.hour % 12 == 0 ? 12 : t.hour % 12);
   return t.minute == 0
-      ? '$part ${bnDigits(h)}টা'
-      : '$part ${bnDigits(h)}:${bnDigits(t.minute.toString().padLeft(2, '0'))}';
+      ? 'polls.clock.hour'.tr(namedArgs: {'part': part, 'h': h})
+      : 'polls.clock.hourMin'.tr(
+          namedArgs: {'part': part, 'h': h, 'm': bnDigits(t.minute.toString().padLeft(2, '0'))},
+        );
 }
 
 /// "আজ" / "কাল" / "শুক্রবার" (this week) / "১৫ ডিসেম্বর"
 String bnDayWord(DateTime d, DateTime now) {
   final diff = DateTime(d.year, d.month, d.day).difference(DateTime(now.year, now.month, now.day)).inDays;
-  if (diff == 0) return 'আজ';
-  if (diff == 1) return 'কাল';
-  if (diff == -1) return 'গতকাল';
-  if (diff > 1 && diff < 7) return _weekdays[d.weekday - 1];
+  if (diff == 0) return 'common.today'.tr();
+  if (diff == 1) return 'common.tomorrow'.tr();
+  if (diff == -1) return 'chat.yesterday'.tr();
+  // Saturday-first index, as weekdayFull expects
+  if (diff > 1 && diff < 7) return weekdayFull((d.weekday + 1) % 7);
   return bnDayMonth(d);
 }
 
 /// "চলছে" / "চলছে · কাল রাত ১০টায় শেষ" / "শেষ হয়েছে · ২৯ নভেম্বর"
 String pollStatus(Poll p, DateTime now) {
-  if (p.closedAt(now)) return 'শেষ হয়েছে · ${bnDayWord(p.closesAt!, now)}';
-  if (p.closesAt == null) return 'চলছে';
+  if (p.closedAt(now)) return 'polls.status.closed'.tr(namedArgs: {'day': bnDayWord(p.closesAt!, now)});
+  if (p.closesAt == null) return 'polls.status.running'.tr();
   final c = bnClock(p.closesAt!);
-  return 'চলছে · ${bnDayWord(p.closesAt!, now)} ${c.endsWith('টা') ? '$cয়' : '$c-এ'} শেষ';
+  // Bangla joins "-এ" / "য়" to the time; English has no ending
+  final at = (p.closesAt!.minute == 0 ? 'polls.clock.atHour' : 'polls.clock.at').tr(namedArgs: {'c': c});
+  return 'polls.status.runningUntil'.tr(namedArgs: {'day': bnDayWord(p.closesAt!, now), 'at': at});
 }
 
 /// "জয়ী: খিচুড়ি (৪ ভোট)" / "সমান: রুটি ও খিচুড়ি (২ ভোট করে)" / "কেউ ভোট দেয়নি"
 String pollResult(Poll p) {
   final top = p.leaders;
-  if (top.isEmpty) return 'কেউ ভোট দেয়নি';
-  final n = bnDigits(p.topVotes);
-  if (top.length == 1) return 'জয়ী: ${top.first.label} ($n ভোট)';
-  return 'সমান: ${top.map((o) => o.label).join(' ও ')} ($n ভোট করে)';
+  if (top.isEmpty) return 'polls.result.none'.tr();
+  final votes = countLabel('polls.votes', p.topVotes);
+  if (top.length == 1) return 'polls.result.win'.tr(namedArgs: {'label': top.first.label, 'votes': votes});
+  return 'polls.result.tie'.tr(
+    namedArgs: {'labels': top.map((o) => o.label).join('polls.result.and'.tr()), 'votes': votes},
+  );
 }

@@ -75,3 +75,24 @@ String weekdayFull(int index) => 'common.weekday.full.$index'.tr();
 /// "common.meals" with a count: "১২ মিল" / "1 meal" / "2 meals". The count is
 /// formatted here so neither language shows the other's digits.
 String countLabel(String key, num count) => key.plural(count, args: [bnNumber(count)]);
+
+const _vowelSigns = {0x09BE, 0x09BF, 0x09C0, 0x09C1, 0x09C2, 0x09C3, 0x09C7, 0x09C8, 0x09CB, 0x09CC};
+
+bool _bnLetter(int c) => c >= 0x0980 && c <= 0x09FF && !(c >= 0x09E6 && c <= 0x09EF);
+
+/// Adds the Bangla possessive: "সাকিব" -> "সাকিবের", "রাজু" -> "রাজুর", "২০২৬" / "Fahim" -> "-এর".
+/// In English: "Fahim's".
+String bnPossessive(String word) {
+  if (word.isEmpty) return word;
+  if (_english) return "$word's";
+  final last = word.runes.last;
+  if (_vowelSigns.contains(last) || (last >= 0x0985 && last <= 0x0994)) return '$wordর';
+  if (_bnLetter(last)) return '$wordের';
+  return '$word-এর';
+}
+
+/// "সাকিব" -> "সাকিবকে", "Fahim" -> "Fahim-কে"; unchanged in English.
+String bnObject(String word) {
+  if (_english) return word;
+  return word.isNotEmpty && _bnLetter(word.runes.last) ? '$wordকে' : '$word-কে';
+}

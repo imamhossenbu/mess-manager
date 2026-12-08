@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/fmt.dart';
@@ -7,13 +8,16 @@ import '../mess/home_data.dart' show isoDate;
 
 /// notice_category in the DB, in the order the create screen shows them.
 enum NoticeKind {
-  general('general', 'সাধারণ'),
-  urgent('urgent', 'জরুরি'),
-  money('money', 'টাকা-পয়সা'),
-  food('food', 'খাবার');
+  general('general'),
+  urgent('urgent'),
+  money('money'),
+  food('food');
 
-  const NoticeKind(this.db, this.label);
-  final String db, label;
+  const NoticeKind(this.db);
+  final String db;
+
+  /// Read when shown, so it follows a language switch.
+  String get label => 'notices.kind.$db'.tr();
 
   static NoticeKind of(String? v) => values.firstWhere((k) => k.db == v, orElse: () => general);
 }
@@ -223,8 +227,8 @@ String noticeWhen(DateTime at, DateTime today) {
   final diff = today.difference(d).inDays;
   final h = at.hour % 12 == 0 ? 12 : at.hour % 12;
   final time = '${bnDigits(h)}:${bnDigits(at.minute.toString().padLeft(2, '0'))}';
-  if (diff == 0) return 'আজ, $time';
-  if (diff == 1) return 'গতকাল, $time';
+  if (diff == 0) return '${'common.today'.tr()}, $time';
+  if (diff == 1) return '${'chat.yesterday'.tr()}, $time';
   if (d.year != today.year) return '${bnDayMonth(d)} ${bnDigits(d.year)}';
   return bnDayMonth(d);
 }

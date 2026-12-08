@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -93,9 +94,9 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
   Future<void> _deleteComment(NoticeComment c) async {
     final ok = await showConfirmDialog(
       context,
-      title: 'Comment মুছবেন?',
+      title: 'notices.deleteCommentTitle'.tr(),
       message: '"${c.body.length > 60 ? '${c.body.substring(0, 60)}…' : c.body}"',
-      confirmLabel: 'মুছুন',
+      confirmLabel: 'notices.delete'.tr(),
       danger: true,
     );
     if (!ok) return;
@@ -113,7 +114,7 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
       case _Menu.pin:
         try {
           await setNoticePinned(db, _n.id, !_n.pinned);
-          if (mounted) showSnack(context, _n.pinned ? 'Pin সরানো হয়েছে' : 'উপরে pin করা হয়েছে');
+          if (mounted) showSnack(context, _n.pinned ? 'notices.unpinned'.tr() : 'notices.pinned'.tr());
           await _reload();
         } catch (e) {
           if (mounted) showSnack(context, friendlyError(e), kind: ToastKind.error);
@@ -125,9 +126,9 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
       case _Menu.delete:
         final ok = await showConfirmDialog(
           context,
-          title: 'Notice মুছবেন?',
-          message: '"${_n.title}" আর এর সব comment মুছে যাবে।',
-          confirmLabel: 'মুছুন',
+          title: 'notices.deleteTitle'.tr(),
+          message: 'notices.deleteMessage'.tr(namedArgs: {'title': _n.title}),
+          confirmLabel: 'notices.delete'.tr(),
           danger: true,
         );
         if (!ok) return;
@@ -135,7 +136,7 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
           await deleteNotice(db, _n);
           ref.invalidate(homeDataProvider);
           if (mounted) {
-            showSnack(context, 'Notice মুছে ফেলা হয়েছে');
+            showSnack(context, 'notices.deleted'.tr());
             Navigator.of(context).pop();
           }
         } catch (e) {
@@ -160,10 +161,10 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
             children: [
-              _SeenGroup(title: 'দেখেছে (${bnDigits(seen.length)})', people: seen, seen: true),
+              _SeenGroup(title: 'notices.seenTitle'.tr(namedArgs: {'n': bnDigits(seen.length)}), people: seen, seen: true),
               if (notYet.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                _SeenGroup(title: 'এখনো দেখেনি (${bnDigits(notYet.length)})', people: notYet, seen: false),
+                _SeenGroup(title: 'notices.notSeenTitle'.tr(namedArgs: {'n': bnDigits(notYet.length)}), people: notYet, seen: false),
               ],
             ],
           ),
@@ -191,11 +192,11 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
             PopupMenuButton<_Menu>(
               onSelected: _menu,
               itemBuilder: (_) => [
-                PopupMenuItem(value: _Menu.pin, child: Text(n.pinned ? 'Pin সরান' : 'উপরে pin করুন')),
-                const PopupMenuItem(value: _Menu.edit, child: Text('বদলান')),
+                PopupMenuItem(value: _Menu.pin, child: Text(n.pinned ? 'notices.menuUnpin'.tr() : 'notices.menuPin'.tr())),
+                PopupMenuItem(value: _Menu.edit, child: Text('notices.menuEdit'.tr())),
                 PopupMenuItem(
                   value: _Menu.delete,
-                  child: Text('মুছুন', style: TextStyle(color: AppColors.danger)),
+                  child: Text('notices.delete'.tr(), style: TextStyle(color: AppColors.danger)),
                 ),
               ],
             ),
@@ -224,8 +225,8 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
                     const SizedBox(height: 2),
                     Text(
                       n.expiredAt(DateTime.now())
-                          ? '${bnDayMonth(until)} পর্যন্ত দেখানো হয়েছিল'
-                          : '${showUntil(until, today)} board-এ থাকবে',
+                          ? 'notices.wasShown'.tr(namedArgs: {'day': bnDayMonth(until)})
+                          : 'notices.staysOn'.tr(namedArgs: {'until': showUntil(until, today)}),
                       style: TextStyle(fontSize: 13, color: AppColors.muted),
                     ),
                   ],
@@ -271,7 +272,7 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
                           Icon(Icons.visibility_outlined, size: 18, color: AppColors.muted),
                           const SizedBox(width: 6),
                           Text(
-                            '${bnDigits(n.seenBy.length)} জন দেখেছে',
+                            countLabel('notices.seenCount', n.seenBy.length),
                             style: TextStyle(fontSize: 14, color: AppColors.muted),
                           ),
                           Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.muted),
@@ -292,7 +293,7 @@ class _NoticeDetailScreenState extends ConsumerState<NoticeDetailScreen> {
                     )
                   else if (comments.isEmpty)
                     Text(
-                      'এখনো কেউ comment করেনি। প্রশ্ন বা মতামত থাকলে নিচে লিখুন।',
+                      'notices.noComments'.tr(),
                       style: TextStyle(fontSize: 14, color: AppColors.muted),
                     )
                   else
@@ -323,7 +324,7 @@ class _CommentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = comment.authorName ?? 'আগের member';
+    final name = comment.authorName ?? 'entry.formerMember'.tr();
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -355,7 +356,7 @@ class _CommentTile extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            mine ? '$name (আপনি)' : name,
+                            mine ? 'notices.commentYou'.tr(namedArgs: {'name': name}) : name,
                             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                           ),
                         ),
@@ -402,7 +403,7 @@ class _CommentBar extends StatelessWidget {
               maxLines: 4,
               maxLength: 2000,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(hintText: 'Comment লিখুন…', counterText: '', isDense: true),
+              decoration: InputDecoration(hintText: 'notices.commentHint'.tr(), counterText: '', isDense: true),
             ),
           ),
           const SizedBox(width: 6),

@@ -993,5 +993,376 @@
       "pickDays": "Pick days",
       "copy": "Copy"
     }
+  },
+  "duty": {
+    "title": "Duty Roster",
+    "done": "Done",
+    "all": "All",
+    "step": {
+      "daily": "Every day",
+      "alternate": "Every other day",
+      "weekly": "Once a week",
+      "everyN": "Every {n} days"
+    },
+    "turn": {
+      "week": "1 week",
+      "times": {
+        "one": "{} time",
+        "other": "{} times"
+      }
+    },
+    "range": {
+      "week": "This week",
+      "pick": "Pick date"
+    },
+    "pickDayTitle": "Which day's duty",
+    "act": {
+      "undone": "Not done, remove tick",
+      "swap": "Ask to swap",
+      "reassign": "Give to someone else"
+    },
+    "whoYou": "{name} (you)",
+    "swapPending": "Swap request sent",
+    "tickLater": "The person on duty or the manager can tick it on the day.",
+    "tickWho": "Only the person on duty or the manager can tick it.",
+    "snack": {
+      "done": "{name}: done",
+      "undone": "Tick removed"
+    },
+    "reassign": {
+      "title": "Who will do {name}? ({when})",
+      "one": "{to} now has {name}",
+      "range": "{to} has {name} until {until}"
+    },
+    "swap": {
+      "sheetTitle": "{name}, {when}",
+      "sent": "Request sent to {name}",
+      "accepted": "Duty swapped",
+      "declined": "Request declined",
+      "cancelled": "Request cancelled",
+      "incoming": "{name} wants to swap duty",
+      "waiting": "Waiting for {name} to reply",
+      "askedYou": "Asks you to take {type} on {when}",
+      "askedThem": "You asked them to take {type} on {when}",
+      "no": "No",
+      "cancel": "Cancel request",
+      "accept": "Accept",
+      "title": "Swap request",
+      "who": "Who should do it?",
+      "msgLabel": "Anything to say? (optional)",
+      "msgHint": "e.g. I have an exam that day",
+      "send": "Send request"
+    },
+    "until": {
+      "title": "How long will {who} do {name}?",
+      "one": "Just this day",
+      "week": "One week",
+      "weekSub": "Until {day}",
+      "pick": "Pick the last day",
+      "pickTitle": "Until which day will {who} do it"
+    },
+    "newType": "New type",
+    "eachTurn": "{turn} each",
+    "edit": "Edit",
+    "mineOnly": "Show only my duty",
+    "empty": {
+      "title": "No duty set up yet",
+      "managerSub": "Cooking, cleaning, fetching water: add them with \"New type\" and the app arranges the turns.",
+      "memberSub": "Duties will show here once the manager sets them up.",
+      "noneDay": "No duty of this kind on this date"
+    },
+    "managerHint": "To edit or stop a type, press and hold its chip above. To give a day's duty to someone else (for one or more days), tap that row.",
+    "next": "Your next duty",
+    "tickTooltip": "Tick when done",
+    "word": "duty",
+    "type": {
+      "nameRequired": "Enter a name",
+      "rotationRequired": "Keep at least one person in the rotation",
+      "resaved": "Turns rearranged",
+      "added": "{name} added",
+      "stopTitle": "Stop {name}?",
+      "stopMessage": "From today no one will have {name} duty. The record of past duties stays.",
+      "stopConfirm": "Stop",
+      "stopped": "{name} stopped",
+      "editTitle": "Edit {name}",
+      "newTitle": "New duty type",
+      "name": "Name",
+      "nameHint": "e.g. Cooking, cleaning, fetching water",
+      "every": "How often",
+      "how": "How turns go",
+      "one": "One person at a time",
+      "groupDays": "Several days in a row",
+      "groupTimes": "Several turns in a row",
+      "keepDays": "Days in a row per person",
+      "keepTimes": "Turns in a row per person",
+      "who": "Who takes turns",
+      "order": "Turns come in the order you pick",
+      "summary": "Order: {order}",
+      "hintEdit": "On save, the turns are rearranged from today. Duties already done stay as they are.",
+      "hintNew": "The app arranges the turns by itself. You can change them by hand any day later.",
+      "save": "Save",
+      "add": "Add",
+      "stop": "Stop {name}"
+    }
+  },
+  "polls": {
+    "end": {
+      "manual": "Until I end it",
+      "tonight": "Tonight 10 PM",
+      "tomorrow": "Tomorrow 10 PM",
+      "in3": "In 3 days",
+      "dayTime": "{day} 10 PM",
+      "pick": "Pick a date",
+      "pickTitle": "Which day should it end at 10 PM"
+    },
+    "err": {
+      "question": "Write the question",
+      "options": "Give at least 2 different options",
+      "endPassed": "That end time has passed, pick another"
+    },
+    "started": "Poll started, everyone has been told",
+    "create": {
+      "title": "New Poll",
+      "question": "Question",
+      "questionHint": "e.g. What special for Friday lunch?",
+      "remove": "Remove",
+      "moreOption": "Add option",
+      "multiple": "One person can vote for more than one option",
+      "memberOptions": "Others can add new options too",
+      "when": "When it ends",
+      "start": "Start Poll",
+      "note": "When a poll starts, everyone in the mess gets a notification."
+    },
+    "closeTitle": "End the poll now?",
+    "closeMessage": "After this no one can vote or change their vote.",
+    "closeConfirm": "End poll",
+    "closed": "Poll ended",
+    "deleteTitle": "Delete the poll?",
+    "deleteMessage": "\"{question}\" and all its votes will be deleted.",
+    "deleteConfirm": "Delete",
+    "deleted": "Poll deleted",
+    "voters": {
+      "title": "Who voted for what",
+      "none": "No one",
+      "missing": "Not voted · {count}"
+    },
+    "people": {
+      "one": "{} person",
+      "other": "{} people"
+    },
+    "votes": {
+      "one": "{} vote",
+      "other": "{} votes"
+    },
+    "votedCount": {
+      "one": "{} person voted",
+      "other": "{} people voted"
+    },
+    "optionAdded": "Option added",
+    "noneRunning": "No poll is running",
+    "noneHint": "Start a poll to ask everyone: Friday's menu, a new rule, or whether to buy something.",
+    "newPoll": "+ New Poll",
+    "endedHeader": "Ended polls",
+    "hintMulti": "Tap one or more options to vote.",
+    "hintSingle": "Tap an option to vote. You can change your vote later.",
+    "mineVoted": "You have voted · {voted}",
+    "multipleTag": "Multiple votes",
+    "endNow": "End now",
+    "addedBy": "Added by {name}",
+    "newOptionHint": "New option",
+    "addOption": "+ Add a new option",
+    "whoWhat": "Who voted what",
+    "collapse": "Collapse",
+    "semantic": "{label}, {votes}",
+    "clock": {
+      "part": {
+        "lateNight": "AM",
+        "dawn": "AM",
+        "morning": "AM",
+        "noon": "PM",
+        "afternoon": "PM",
+        "evening": "PM",
+        "night": "PM"
+      },
+      "hour": "{h} {part}",
+      "hourMin": "{h}:{m} {part}",
+      "at": "{c}",
+      "atHour": "{c}"
+    },
+    "status": {
+      "running": "Open",
+      "runningUntil": "Open · ends {day} {at}",
+      "closed": "Ended · {day}"
+    },
+    "result": {
+      "none": "No one voted",
+      "win": "Winner: {label} ({votes})",
+      "tie": "Tied: {labels} ({votes} each)",
+      "and": " and "
+    }
+  },
+  "notices": {
+    "kind": {
+      "general": "General",
+      "urgent": "Urgent",
+      "money": "Money",
+      "food": "Food"
+    },
+    "until": {
+      "always": "Always shown",
+      "day": "Until {day}",
+      "monthEnd": "Until end of month",
+      "pickTitle": "Show until which day"
+    },
+    "photoTooBig": "The photo is bigger than 5 MB. Please use a smaller one.",
+    "photoFail": "Couldn't get the photo",
+    "removePhoto": "Remove photo",
+    "titleRequired": "Enter a title",
+    "edited": "Notice updated",
+    "posted": "Notice posted",
+    "editTitle": "Edit Notice",
+    "newNotice": "New Notice",
+    "type": "Type",
+    "titleLabel": "Title",
+    "titleHint": "e.g. No water on Friday",
+    "details": "Details (optional)",
+    "detailsHint": "What, when, who needs to do what",
+    "photoLabel": "Photo (optional)",
+    "pin": "Pin to the top",
+    "pinSub": "Stays at the top of the Notice board",
+    "push": "Notify everyone",
+    "pushSub": "Goes to everyone's phone right away",
+    "howLong": "How long to show",
+    "howLongSub": "After that it moves to old notices",
+    "submit": "Post Notice",
+    "save": "Save",
+    "addPhoto": "Add photo",
+    "deleteCommentTitle": "Delete the comment?",
+    "delete": "Delete",
+    "unpinned": "Unpinned",
+    "pinned": "Pinned to the top",
+    "deleteTitle": "Delete the notice?",
+    "deleteMessage": "\"{title}\" and all its comments will be deleted.",
+    "deleted": "Notice deleted",
+    "seenTitle": "Seen ({n})",
+    "notSeenTitle": "Not seen yet ({n})",
+    "menuUnpin": "Unpin",
+    "menuPin": "Pin to the top",
+    "menuEdit": "Edit",
+    "wasShown": "Was shown until {day}",
+    "staysOn": "On the board · {until}",
+    "seenCount": {
+      "one": "{} person saw it",
+      "other": "{} people saw it"
+    },
+    "commentCount": {
+      "one": "{} comment",
+      "other": "{} comments"
+    },
+    "noComments": "No one has commented yet. Write below if you have a question or opinion.",
+    "commentHint": "Write a comment…",
+    "commentYou": "{name} (you)",
+    "none": "No notices right now",
+    "noneManager": "Rent, bazar, food: tap \"New Notice\" to tell everyone",
+    "noneMember": "Notices from the manager will show here",
+    "old": "Old notices ({n})"
+  },
+  "activity": {
+    "cat": {
+      "all": "All",
+      "meals": "Meals",
+      "bazar": "Bazar",
+      "deposit": "Deposit",
+      "shared": "Shared",
+      "month": "Month",
+      "member": "Member",
+      "other": "Other",
+      "notice": "Notice",
+      "duty": "Duty",
+      "mess": "Mess"
+    },
+    "act": {
+      "insert": "Added",
+      "delete": "Deleted",
+      "update": "Changed"
+    },
+    "title": "Activity Log",
+    "empty": "Nothing has happened here yet",
+    "older": "Show older",
+    "dayOf": {
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "yesterday": "yesterday"
+    },
+    "self": "their own",
+    "meals": {
+      "insert": "added {whose} meal for {day}{parts}",
+      "delete": "deleted {whose} meal for {day}",
+      "one": "changed {whose} {meal} meals for {day}",
+      "many": "changed {whose} meals for {day}"
+    },
+    "bazar": {
+      "insert": "added bazar · {amount}{items}",
+      "insertFor": "added {whose} bazar · {amount}{items}",
+      "delete": "deleted {whose} bazar for {day}",
+      "edit": "edited {whose} bazar for {day}"
+    },
+    "deposit": {
+      "insert": "added {whose} {ledger} deposit · {amount}{method}",
+      "delete": "deleted {whose} {ledger} deposit",
+      "edit": "edited {whose} {ledger} deposit"
+    },
+    "shared": {
+      "insert": "added {title} · {amount}",
+      "delete": "deleted {title}",
+      "edit": "edited {title}"
+    },
+    "month": {
+      "start": "started {period}",
+      "delete": "deleted {period}",
+      "reopen": "reopened {period}",
+      "close": "closed {period}",
+      "carry": "changed {kind} carry for {period}",
+      "accounts": "changed the accounts for {period}"
+    },
+    "member": {
+      "joined": "joined the mess",
+      "added": "added {name} to the mess",
+      "removed": "removed {name}",
+      "left": "left the mess",
+      "kicked": "removed {name} from the mess",
+      "back": "brought {name} back to the mess",
+      "toManager": "made {name} a Manager",
+      "toMember": "made {name} a Member",
+      "room": "changed {whose} room",
+      "info": "changed {whose} details"
+    },
+    "notice": {
+      "insert": "posted a notice: {title}",
+      "delete": "deleted a notice: {title}",
+      "pin": "pinned a notice: {title}",
+      "unpin": "unpinned a notice: {title}",
+      "edit": "edited a notice: {title}"
+    },
+    "duty": {
+      "word": "duty",
+      "insert": "added a new duty: {name}",
+      "delete": "deleted the {name} duty",
+      "stop": "stopped the {name} duty",
+      "rename": "renamed a duty",
+      "reshuffle": "rearranged the turns for the {name} duty"
+    },
+    "mess": {
+      "insert": "opened the mess: {name}",
+      "rename": "renamed the mess",
+      "menuOn": "turned the weekly menu on",
+      "menuOff": "turned the weekly menu off",
+      "repeat": "set the menu to repeat every week",
+      "noRepeat": "set the menu to differ week by week",
+      "invite": "made a new invite code",
+      "split": "changed the shared expense split rule",
+      "info": "changed the mess details"
+    },
+    "other": "made a change"
   }
 }

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,8 +16,8 @@ import 'duty_type_sheet.dart';
 String dutyDayLabel(DateTime d, DateTime today) {
   final base = '${weekdayFull(menuDay(d))} ${bnDigits(d.day)}';
   final diff = d.difference(today).inDays;
-  if (diff == 0) return 'আজ · $base';
-  if (diff == 1) return 'কাল · $base';
+  if (diff == 0) return '${'common.today'.tr()} · $base';
+  if (diff == 1) return '${'common.tomorrow'.tr()} · $base';
   return base;
 }
 
@@ -24,8 +25,8 @@ String dutyDayLabel(DateTime d, DateTime today) {
 String dutyWhen(DateTime d, DateTime today) {
   final diff = d.difference(today).inDays;
   final day = '${weekdayFull(menuDay(d))}, ${bnDayMonth(d)}';
-  if (diff == 0) return 'আজ, $day';
-  if (diff == 1) return 'কাল, $day';
+  if (diff == 0) return '${'common.today'.tr()}, $day';
+  if (diff == 1) return '${'common.tomorrow'.tr()}, $day';
   return day;
 }
 
@@ -41,9 +42,11 @@ class DutyScreen extends ConsumerStatefulWidget {
 }
 
 class _DutyScreenState extends ConsumerState<DutyScreen> {
-  int _range = 1; // আজ / এই সপ্তাহ / তারিখ বাছুন
+  // 0 = today, 1 = this week, 2 = pick a date
+  int _range = 1;
   late DateTime _day = todayBd();
-  String? _filter; // duty type id, null = সব
+  // duty type id, null = all
+  String? _filter;
   bool _mine = false;
   DutyBoard? _board;
   String? _error;
@@ -103,7 +106,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
       initial: _day,
       first: today.subtract(const Duration(days: 60)),
       last: today.add(const Duration(days: 60)),
-      title: 'কোন দিনের duty',
+      title: 'duty.pickDayTitle'.tr(),
     );
     if (d != null && d != _day) {
       setState(() => _day = d);
@@ -138,12 +141,12 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
     final acts = <(_Act, String, IconData)>[
       if ((mine || manager) && !e.date.isAfter(today))
         e.done
-            ? (_Act.undone, 'হয়নি, টিক সরান', Icons.undo_rounded)
-            : (_Act.done, 'হয়ে গেছে', Icons.check_circle_outline_rounded),
-      if (mine && !e.done && !e.date.isBefore(today) && !pending) (_Act.swap, 'বদলের অনুরোধ', Icons.swap_horiz_rounded),
-      if (manager && !e.done && !e.date.isBefore(today)) (_Act.reassign, 'অন্য কাউকে দিন', Icons.person_outline),
+            ? (_Act.undone, 'duty.act.undone'.tr(), Icons.undo_rounded)
+            : (_Act.done, 'duty.done'.tr(), Icons.check_circle_outline_rounded),
+      if (mine && !e.done && !e.date.isBefore(today) && !pending) (_Act.swap, 'duty.act.swap'.tr(), Icons.swap_horiz_rounded),
+      if (manager && !e.done && !e.date.isBefore(today)) (_Act.reassign, 'duty.act.reassign'.tr(), Icons.person_outline),
     ];
-    final who = people[e.userId]?.name ?? 'আগের member';
+    final who = people[e.userId]?.name ?? 'entry.formerMember'.tr();
     final act = await showModalBottomSheet<_Act>(
       context: context,
       showDragHandle: true,
@@ -164,21 +167,21 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                '${dutyWhen(e.date, today)} · ${mine ? '$who (আপনি)' : who}',
+                '${dutyWhen(e.date, today)} · ${mine ? 'duty.whoYou'.tr(namedArgs: {'name': who}) : who}',
                 style: TextStyle(fontSize: 14, color: AppColors.muted),
               ),
               if (e.done)
                 Padding(
                   padding: EdgeInsets.only(top: 4),
                   child: Text(
-                    'হয়ে গেছে',
+                    'duty.done'.tr(),
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primary),
                   ),
                 ),
               if (pending)
                 Padding(
                   padding: EdgeInsets.only(top: 4),
-                  child: Text('বদলের অনুরোধ পাঠানো আছে', style: TextStyle(fontSize: 14, color: AppColors.amber)),
+                  child: Text('duty.swapPending'.tr(), style: TextStyle(fontSize: 14, color: AppColors.amber)),
                 ),
               const SizedBox(height: 8),
               Divider(height: 1, color: AppColors.line),
@@ -187,8 +190,8 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   child: Text(
                     e.date.isAfter(today)
-                        ? 'যার duty সে বা manager দিনের দিন টিক দিতে পারবে।'
-                        : 'শুধু যার duty সে বা manager টিক দিতে পারে।',
+                        ? 'duty.tickLater'.tr()
+                        : 'duty.tickWho'.tr(),
                     style: TextStyle(fontSize: 14, color: AppColors.muted),
                   ),
                 ),
@@ -214,25 +217,27 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
     final db = s.client;
     switch (act) {
       case _Act.done:
-        await _run(() => markDutyDone(db, e.id, true), '${t.name}: হয়ে গেছে');
+        await _run(() => markDutyDone(db, e.id, true), 'duty.snack.done'.tr(namedArgs: {'name': t.name}));
       case _Act.undone:
-        await _run(() => markDutyDone(db, e.id, false), 'টিক সরানো হয়েছে');
+        await _run(() => markDutyDone(db, e.id, false), 'duty.snack.undone'.tr());
       case _Act.swap:
         await _askSwap(e, people);
       case _Act.reassign:
         final to = await _pickPerson(
           people.values.where((m) => m.active && m.userId != e.userId).toList(),
-          title: '${dutyWhen(e.date, today)}-এর ${t.name} কে করবে?',
+          title: 'duty.reassign.title'.tr(namedArgs: {'when': dutyWhen(e.date, today), 'name': t.name}),
         );
         if (to == null || !mounted) return;
         final until = await _pickUntil(e.date, t, to.name);
         if (until == null) return;
         if (until == e.date) {
-          await _run(() => reassignDuty(db, e.id, to.userId), '${t.name} এখন ${to.name}-এর');
+          await _run(() => reassignDuty(db, e.id, to.userId), 'duty.reassign.one'.tr(namedArgs: {'name': t.name, 'to': to.name}));
         } else {
           await _run(
             () => assignDutyRange(db, t.id, e.date, until, to.userId),
-            '${dutyDayLabel(until, today)} পর্যন্ত ${t.name} ${to.name}-এর',
+            'duty.reassign.range'.tr(
+              namedArgs: {'until': dutyDayLabel(until, today), 'name': t.name, 'to': to.name},
+            ),
           );
         }
     }
@@ -247,13 +252,13 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
       showDragHandle: true,
       backgroundColor: AppColors.surface,
       builder: (_) => _SwapSheet(
-        title: '${dutyWhen(e.date, todayBd())}-এর ${t.name}',
+        title: 'duty.swap.sheetTitle'.tr(namedArgs: {'when': dutyWhen(e.date, todayBd()), 'name': t.name}),
         people: people.values.where((m) => m.active && m.userId != s.user!.id).toList(),
       ),
     );
     if (result == null) return;
     final (to, msg) = result;
-    await _run(() => requestDutySwap(s.client, e.id, to.userId, msg), '${to.name}-কে অনুরোধ পাঠানো হয়েছে');
+    await _run(() => requestDutySwap(s.client, e.id, to.userId, msg), 'duty.swap.sent'.tr(namedArgs: {'name': to.name}));
   }
 
   /// Just this day, a week, or up to a chosen date. Returns the last day, or null when cancelled.
@@ -271,24 +276,24 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 0, 18, 6),
               child: Text(
-                '$who কত দিন ${t.name} করবে?',
+                'duty.until.title'.tr(namedArgs: {'who': who, 'name': t.name}),
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
             ),
             ListTile(
               leading: const Icon(Icons.today_outlined),
-              title: const Text('শুধু এই দিন'),
+              title: Text('duty.until.one'.tr()),
               onTap: () => Navigator.pop(c, 0),
             ),
             ListTile(
               leading: const Icon(Icons.date_range_outlined),
-              title: const Text('এক সপ্তাহ'),
-              subtitle: Text('${dutyDayLabel(week, todayBd())} পর্যন্ত'),
+              title: Text('duty.until.week'.tr()),
+              subtitle: Text('duty.until.weekSub'.tr(namedArgs: {'day': dutyDayLabel(week, todayBd())})),
               onTap: () => Navigator.pop(c, 1),
             ),
             ListTile(
               leading: const Icon(Icons.edit_calendar_outlined),
-              title: const Text('শেষ তারিখ বাছুন'),
+              title: Text('duty.until.pick'.tr()),
               onTap: () => Navigator.pop(c, 2),
             ),
           ],
@@ -303,7 +308,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
       initial: week,
       first: from,
       last: from.add(const Duration(days: 60)),
-      title: '$who কোন দিন পর্যন্ত করবে',
+      title: 'duty.until.pickTitle'.tr(namedArgs: {'who': who}),
     );
     return d == null ? null : DateTime(d.year, d.month, d.day);
   }
@@ -339,7 +344,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
     final b = _board;
 
     String nameOf(String id, {bool full = false}) {
-      final n = people[id]?.name ?? 'আগের member';
+      final n = people[id]?.name ?? 'entry.formerMember'.tr();
       return full ? n : firstName(n);
     }
 
@@ -358,13 +363,15 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
     final picked = _filter == null ? null : b?.type(_filter!);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Duty Roster')),
+      appBar: AppBar(title: Text('duty.title'.tr())),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(18, 4, 18, 28),
           children: [
-            PillTabs(labels: const ['আজ', 'এই সপ্তাহ', 'তারিখ বাছুন'], index: _range, onChanged: _setRange),
+            PillTabs(
+              labels: ['common.today'.tr(), 'duty.range.week'.tr(), 'duty.range.pick'.tr()],
+              index: _range, onChanged: _setRange),
             if (_range == 2) ...[
               const SizedBox(height: 10),
               Row(
@@ -402,7 +409,8 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                   scrollDirection: Axis.horizontal,
                   children: [
                     _TypeChip(
-                      label: 'সব',
+                      label: 'duty.all'.tr(),
+                      isAll: true,
                       color: AppColors.ink,
                       selected: _filter == null,
                       onTap: () => setState(() => _filter = null),
@@ -421,7 +429,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                         child: ActionChip(
                           onPressed: () => _editType(null),
                           avatar: Icon(Icons.add_rounded, size: 18, color: AppColors.primary),
-                          label: const Text('নতুন ধরন'),
+                          label: Text('duty.newType'.tr()),
                           labelStyle: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
                           side: BorderSide(color: AppColors.primary),
                           backgroundColor: AppColors.surface,
@@ -437,7 +445,12 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      '${stepLabel(picked.step)}${picked.turnDays > 1 ? ' · একজন ${turnLabel(picked.turnDays, picked.step)}' : ''} · ${picked.rotation.where((u) => people[u]?.active ?? false).map(nameOf).join(' → ')}',
+                      [
+                        stepLabel(picked.step),
+                        if (picked.turnDays > 1)
+                          'duty.eachTurn'.tr(namedArgs: {'turn': turnLabel(picked.turnDays, picked.step)}),
+                        picked.rotation.where((u) => people[u]?.active ?? false).map(nameOf).join(' → '),
+                      ].join(' · '),
                       style: TextStyle(fontSize: 13, color: AppColors.muted),
                     ),
                   ),
@@ -445,7 +458,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                     TextButton.icon(
                       onPressed: () => _editType(picked),
                       icon: const Icon(Icons.edit_outlined, size: 16),
-                      label: const Text('বদলান'),
+                      label: Text('duty.edit'.tr()),
                     ),
                 ],
               ),
@@ -454,12 +467,12 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
               contentPadding: EdgeInsets.zero,
               value: _mine,
               onChanged: (v) => setState(() => _mine = v),
-              title: const Text('শুধু আমার duty দেখান', style: TextStyle(fontSize: 15)),
+              title: Text('duty.mineOnly'.tr(), style: const TextStyle(fontSize: 15)),
             ),
             if (_error != null) ...[
               MessageBox(_error!),
               const SizedBox(height: 12),
-              OutlinedButton(onPressed: _load, child: const Text('আবার চেষ্টা করুন')),
+              OutlinedButton(onPressed: _load, child: Text('gate.retry'.tr())),
             ] else if (b == null)
               const Padding(
                 padding: EdgeInsets.only(top: 60),
@@ -473,12 +486,12 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                     swap: w,
                     incoming: w.to == me,
                     otherName: nameOf(w.to == me ? w.from : w.to, full: true),
-                    typeName: b.type(w.typeId)?.name ?? 'duty',
+                    typeName: b.type(w.typeId)?.name ?? 'duty.word'.tr(),
                     when: dutyWhen(w.date, today),
-                    onAccept: () => _run(() => respondDutySwap(s.client, w.id, true), 'Duty বদল হয়েছে'),
+                    onAccept: () => _run(() => respondDutySwap(s.client, w.id, true), 'duty.swap.accepted'.tr()),
                     onReject: () => _run(
                       () => respondDutySwap(s.client, w.id, false),
-                      w.to == me ? 'অনুরোধ ফিরিয়ে দেওয়া হয়েছে' : 'অনুরোধ বাতিল হয়েছে',
+                      w.to == me ? 'duty.swap.declined'.tr() : 'duty.swap.cancelled'.tr(),
                     ),
                   ),
                 ),
@@ -494,16 +507,14 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                 ),
               if (b.types.isEmpty)
                 _Empty(
-                  title: 'এখনো কোনো duty ঠিক করা হয়নি',
-                  sub: manager
-                      ? 'রান্না, পরিষ্কার, পানি আনা: "নতুন ধরন" দিয়ে যোগ করুন, app নিজে পালা সাজাবে।'
-                      : 'Manager duty ঠিক করলে এখানে দেখা যাবে।',
+                  title: 'duty.empty.title'.tr(),
+                  sub: manager ? 'duty.empty.managerSub'.tr() : 'duty.empty.memberSub'.tr(),
                   action: manager
-                      ? FilledButton(onPressed: () => _editType(null), child: const Text('নতুন ধরন'))
+                      ? FilledButton(onPressed: () => _editType(null), child: Text('duty.newType'.tr()))
                       : null,
                 )
               else if (days.isEmpty)
-                const _Empty(title: 'এই তারিখে এই ধরনের কোনো duty নেই')
+                _Empty(title: 'duty.empty.noneDay'.tr())
               else
                 for (final MapEntry(key: d, value: list) in days.entries)
                   Padding(
@@ -515,14 +526,16 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                         for (final e in list)
                           _DutyRow(
                             type: b.type(e.typeId)!,
-                            who: e.userId == me ? '${nameOf(e.userId)} (আপনি)' : nameOf(e.userId),
+                            who: e.userId == me ? 'duty.whoYou'.tr(namedArgs: {'name': nameOf(e.userId)}) : nameOf(e.userId),
                             mine: e.userId == me,
                             done: e.done,
                             pending: b.swaps.any((w) => w.rosterId == e.id),
                             canTick: (e.userId == me || manager) && !d.isAfter(today),
                             onTick: () => _run(
                               () => markDutyDone(s.client, e.id, !e.done),
-                              e.done ? 'টিক সরানো হয়েছে' : '${b.type(e.typeId)!.name}: হয়ে গেছে',
+                              e.done
+                                  ? 'duty.snack.undone'.tr()
+                                  : 'duty.snack.done'.tr(namedArgs: {'name': b.type(e.typeId)!.name}),
                             ),
                             onTap: () => _openEntry(e, people),
                           ),
@@ -533,7 +546,7 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                 Padding(
                   padding: EdgeInsets.only(top: 4),
                   child: Text(
-                    'কোনো ধরন বদলাতে বা বন্ধ করতে উপরের chip চেপে ধরুন। কোনো দিনের duty অন্য কাউকে (এক বা কয়েক দিনের জন্য) দিতে সেই সারিতে চাপুন।',
+                    'duty.managerHint'.tr(),
                     style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
                   ),
                 ),
@@ -565,8 +578,10 @@ class _TypeChip extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.onLongPress,
+    this.isAll = false,
   });
   final String label;
+  final bool isAll;
   final Color color;
   final bool selected;
   final VoidCallback onTap;
@@ -589,7 +604,7 @@ class _TypeChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(
             children: [
-              _Dot(selected && label == 'সব' ? AppColors.surface : color, size: 8),
+              _Dot(selected && isAll ? AppColors.surface : color, size: 8),
               const SizedBox(width: 7),
               Text(
                 label,
@@ -623,7 +638,7 @@ class _NextCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('আপনার পরের duty', style: TextStyle(fontSize: 13, color: AppColors.primaryDark)),
+              Text('duty.next'.tr(), style: TextStyle(fontSize: 13, color: AppColors.primaryDark)),
               const SizedBox(height: 2),
               Text(
                 '$when · $typeName',
@@ -636,7 +651,7 @@ class _NextCard extends StatelessWidget {
           TextButton(
             onPressed: onSwap,
             style: TextButton.styleFrom(foregroundColor: AppColors.primary),
-            child: const Text('বদলের অনুরোধ'),
+            child: Text('duty.act.swap'.tr()),
           ),
       ],
     ),
@@ -670,12 +685,16 @@ class _SwapCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          incoming ? '$otherName duty বদলাতে চায়' : '$otherName-এর উত্তরের অপেক্ষায়',
+          incoming
+              ? 'duty.swap.incoming'.tr(namedArgs: {'name': otherName})
+              : 'duty.swap.waiting'.tr(namedArgs: {'name': otherName}),
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.amber),
         ),
         const SizedBox(height: 2),
         Text(
-          incoming ? '$when-এর $typeName আপনাকে করতে বলছে' : '$when-এর $typeName করতে বলেছেন',
+          incoming
+              ? 'duty.swap.askedYou'.tr(namedArgs: {'when': when, 'type': typeName})
+              : 'duty.swap.askedThem'.tr(namedArgs: {'when': when, 'type': typeName}),
           style: TextStyle(fontSize: 14, color: AppColors.ink),
         ),
         if (swap.message != null) ...[
@@ -689,14 +708,14 @@ class _SwapCard extends StatelessWidget {
             TextButton(
               onPressed: onReject,
               style: TextButton.styleFrom(foregroundColor: AppColors.muted),
-              child: Text(incoming ? 'না' : 'অনুরোধ বাতিল'),
+              child: Text(incoming ? 'duty.swap.no'.tr() : 'duty.swap.cancel'.tr()),
             ),
             if (incoming) ...[
               const SizedBox(width: 6),
               FilledButton(
                 onPressed: onAccept,
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 40)),
-                child: const Text('রাজি'),
+                child: Text('duty.swap.accept'.tr()),
               ),
             ],
           ],
@@ -789,7 +808,7 @@ class _DutyRow extends StatelessWidget {
           IconButton(
             visualDensity: VisualDensity.compact,
             onPressed: canTick ? onTick : null,
-            tooltip: done ? 'হয়ে গেছে' : 'হয়ে গেলে টিক দিন',
+            tooltip: done ? 'duty.done'.tr() : 'duty.tickTooltip'.tr(),
             icon: Icon(
               done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
               color: done
@@ -866,11 +885,11 @@ class _SwapSheetState extends State<_SwapSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('বদলের অনুরোধ', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text('duty.swap.title'.tr(), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
             Text(widget.title, style: TextStyle(fontSize: 14, color: AppColors.muted)),
             const SizedBox(height: 14),
-            const FieldLabel('কাকে করতে বলবেন'),
+            FieldLabel('duty.swap.who'.tr()),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -880,16 +899,16 @@ class _SwapSheetState extends State<_SwapSheet> {
               ],
             ),
             const SizedBox(height: 14),
-            const FieldLabel('কিছু বলবেন? (ঐচ্ছিক)'),
+            FieldLabel('duty.swap.msgLabel'.tr()),
             TextField(
               controller: _msg,
               maxLength: 200,
-              decoration: const InputDecoration(hintText: 'যেমন: সেদিন পরীক্ষা আছে', counterText: ''),
+              decoration: InputDecoration(hintText: 'duty.swap.msgHint'.tr(), counterText: ''),
             ),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _to == null ? null : () => Navigator.pop(context, (_to!, _msg.text)),
-              child: const Text('অনুরোধ পাঠান'),
+              child: Text('duty.swap.send'.tr()),
             ),
           ],
         ),

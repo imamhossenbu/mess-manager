@@ -14,6 +14,7 @@ import 'package:mess_manager/features/entry/entry_data.dart';
 import 'package:mess_manager/features/entry/entry_detail_screen.dart' show EntryDetailScreen, CommentCard;
 import 'package:mess_manager/features/support/support_screens.dart' show AdminChatScreen, SupportScreen, TicketScreen;
 import 'package:mess_manager/core/fmt.dart';
+import 'package:mess_manager/core/data_words.dart' show isBazarDutyName;
 import 'package:mess_manager/features/gate/gate_screens.dart' show maintenanceTimeLabel, blockedMessage;
 import 'package:mess_manager/features/activity/activity_data.dart';
 import 'package:mess_manager/features/balance/balance_data.dart';
@@ -25,7 +26,7 @@ import 'package:mess_manager/features/chat/chat_bubble.dart' show splitMessageTe
 import 'package:mess_manager/features/chat/chat_screen.dart' show messInitials, chatListItems, ChatDayItem, ChatUnreadItem;
 import 'package:mess_manager/features/deposit/deposit_data.dart';
 import 'package:mess_manager/features/deposit/deposit_screen.dart' show depositMeta, depositNoteText;
-import 'package:mess_manager/features/duty/duty_data.dart' show stepLabel, turnLabel;
+import 'package:mess_manager/features/duty/duty_data.dart' show DutyType, stepLabel, turnLabel;
 import 'package:mess_manager/features/duty/duty_screen.dart' show dutyDayLabel, dutyWhen;
 import 'package:mess_manager/features/meals/meal_data.dart';
 import 'package:mess_manager/features/members/members_data.dart';
@@ -523,6 +524,17 @@ void main() {
       expect(showUntil(DateTime(2026, 12, 20), today), '২০ ডিসেম্বর পর্যন্ত');
     });
 
+    test('show-until wording in English', () async {
+      await useLanguage(AppLanguage.en);
+      addTearDown(() => useLanguage(AppLanguage.bn));
+      final today = DateTime(2026, 12, 7);
+      expect(showUntil(null, today), 'Always shown');
+      expect(showUntil(today, today), 'Until today');
+      expect(showUntil(DateTime(2026, 12, 8), today), 'Until tomorrow');
+      expect(showUntil(DateTime(2026, 12, 11), today), 'Until Friday');
+      expect(showUntil(DateTime(2026, 12, 20), today), 'Until 20 December');
+    });
+
     test('when line', () {
       final today = DateTime(2026, 12, 7);
       expect(noticeWhen(DateTime(2026, 12, 7, 21, 5), today), 'আজ, ৯:০৫');
@@ -554,6 +566,35 @@ void main() {
       expect(turnLabel(7, 1), '১ সপ্তাহ');
       expect(turnLabel(3, 1), '৩ দিন');
       expect(turnLabel(2, 7), '২ বার');
+    });
+
+    test('labels in English', () async {
+      await useLanguage(AppLanguage.en);
+      addTearDown(() => useLanguage(AppLanguage.bn));
+      expect(dutyDayLabel(today, today), 'Today · Monday 7');
+      expect(dutyDayLabel(DateTime(2026, 12, 8), today), 'Tomorrow · Tuesday 8');
+      expect(dutyDayLabel(DateTime(2026, 12, 9), today), 'Wednesday 9');
+      expect(dutyWhen(today, today), 'Today, Monday, 7 December');
+      expect(stepLabel(1), 'Every day');
+      expect(stepLabel(2), 'Every other day');
+      expect(stepLabel(7), 'Once a week');
+      expect(stepLabel(3), 'Every 3 days');
+      expect(turnLabel(7, 1), '1 week');
+      expect(turnLabel(3, 1), '3 days');
+      expect(turnLabel(2, 7), '2 times');
+      expect('duty.done'.tr(), 'Done');
+      expect('duty.title'.tr(), 'Duty Roster');
+    });
+
+    test('bazar duty is matched by name in both forms', () {
+      expect(isBazarDutyName('বাজার'), isTrue);
+      expect(isBazarDutyName('সকালের বাজার'), isTrue);
+      expect(isBazarDutyName('Bazar'), isTrue);
+      expect(isBazarDutyName('রান্না'), isFalse);
+      expect(const DutyType(id: 'x', name: 'বাজার', step: 1, rotation: [], colorIndex: 0).isBazar, isTrue);
+      expect(DutySlot(date: today, userId: 'u', duty: 'Bazar').isBazar, isTrue);
+      expect(DutySlot(date: today, userId: 'u', duty: 'বাজার').isBazar, isTrue);
+      expect(DutySlot(date: today, userId: 'u', duty: 'রান্না').isBazar, isFalse);
     });
   });
 
@@ -623,6 +664,17 @@ void main() {
     test('ending choices drop tonight once it is late', () {
       expect(pollEndChoices(now).map((c) => c.$1), contains('আজ রাত ১০টা'));
       expect(pollEndChoices(DateTime(2026, 12, 7, 21, 45)).map((c) => c.$1), isNot(contains('আজ রাত ১০টা')));
+    });
+
+    test('ending choices in English', () async {
+      await useLanguage(AppLanguage.en);
+      addTearDown(() => useLanguage(AppLanguage.bn));
+      expect(pollEndChoices(now).map((c) => c.$1), [
+        'Until I end it',
+        'Tonight 10 PM',
+        'Tomorrow 10 PM',
+        'In 3 days',
+      ]);
     });
   });
 
@@ -738,6 +790,21 @@ void main() {
       expect(gone.text, '"ইন্টারনেট বিল" মুছে দিয়েছে');
       expect((gone.old, gone.now), ('৳১,২০০', '—'));
       expect(line('months', 'insert', now: {'period': '2026-12-01'}, actor: null).who, 'App');
+    });
+
+    test('a meal edit reads before and after in English', () async {
+      await useLanguage(AppLanguage.en);
+      addTearDown(() => useLanguage(AppLanguage.bn));
+      final l = line(
+        'meals',
+        'update',
+        old: {'user_id': 'a', 'date': '2026-12-06', 'dinner': 1, 'guest': 0},
+        now: {'user_id': 'a', 'date': '2026-12-06', 'dinner': 1, 'guest': 2},
+      );
+      expect(l.text, 'changed their own guest meals for yesterday');
+      expect((l.old, l.now), ('0', '2'));
+      expect(l.kind, 'Meals · Changed');
+      expect(activityFilters.map((f) => f.$1).first, 'All');
     });
 
     test('time on the right', () {

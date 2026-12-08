@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/data_words.dart' show isBazarDutyName;
 import '../session/session_controller.dart';
 import '../shared/shared_data.dart' show sharedTitleOf;
 
@@ -41,7 +42,7 @@ class DutySlot {
   String get name => _name ?? 'home.someone'.tr();
 
   /// Duty type names are written in the DB (Bangla by default), so match both words.
-  bool get isBazar => duty.contains('\u09AC\u09BE\u099C\u09BE\u09B0') || duty.toLowerCase().contains('bazar');
+  bool get isBazar => isBazarDutyName(duty);
 }
 
 class ActivityItem {

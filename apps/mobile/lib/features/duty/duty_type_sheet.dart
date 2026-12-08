@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,8 +38,8 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
 
   Future<void> _save(List<MemberLite> active) async {
     final rotation = _order ?? [];
-    if (_name.text.trim().isEmpty) return setState(() => _error = 'নাম লিখুন');
-    if (rotation.isEmpty) return setState(() => _error = 'অন্তত একজনকে পালায় রাখুন');
+    if (_name.text.trim().isEmpty) return setState(() => _error = 'duty.type.nameRequired'.tr());
+    if (rotation.isEmpty) return setState(() => _error = 'duty.type.rotationRequired'.tr());
     setState(() {
       _saving = true;
       _error = null;
@@ -55,7 +56,9 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
         rotation: rotation,
       );
       if (mounted) {
-        showSnack(context, _editing ? 'পালা নতুন করে সাজানো হয়েছে' : '${_name.text.trim()} যোগ হয়েছে');
+        showSnack(context, _editing
+              ? 'duty.type.resaved'.tr()
+              : 'duty.type.added'.tr(namedArgs: {'name': _name.text.trim()}));
         Navigator.pop(context, true);
       }
     } catch (e) {
@@ -69,9 +72,9 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
     final t = widget.existing!;
     final ok = await showConfirmDialog(
       context,
-      title: '${t.name} বন্ধ করবেন?',
-      message: 'আজ থেকে আর কারও ${t.name} duty থাকবে না। আগের হয়ে যাওয়া duty-র হিসাব থেকে যাবে।',
-      confirmLabel: 'বন্ধ করুন',
+      title: 'duty.type.stopTitle'.tr(namedArgs: {'name': t.name}),
+      message: 'duty.type.stopMessage'.tr(namedArgs: {'name': t.name}),
+      confirmLabel: 'duty.type.stopConfirm'.tr(),
       danger: true,
     );
     if (!ok) return;
@@ -79,7 +82,7 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
     try {
       await stopDutyType(ref.read(sessionProvider).client, t.id);
       if (mounted) {
-        showSnack(context, '${t.name} বন্ধ করা হয়েছে');
+        showSnack(context, 'duty.type.stopped'.tr(namedArgs: {'name': t.name}));
         Navigator.pop(context, true);
       }
     } catch (e) {
@@ -113,18 +116,20 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                _editing ? '${widget.existing!.name} বদলান' : 'নতুন duty-র ধরন',
+                _editing
+                    ? 'duty.type.editTitle'.tr(namedArgs: {'name': widget.existing!.name})
+                    : 'duty.type.newTitle'.tr(),
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 14),
-              const FieldLabel('নাম'),
+              FieldLabel('duty.type.name'.tr()),
               TextField(
                 controller: _name,
                 maxLength: 40,
-                decoration: const InputDecoration(hintText: 'যেমন: রান্না, পরিষ্কার, পানি আনা', counterText: ''),
+                decoration: InputDecoration(hintText: 'duty.type.nameHint'.tr(), counterText: ''),
               ),
               const SizedBox(height: 14),
-              const FieldLabel('কত দিন পর পর'),
+              FieldLabel('duty.type.every'.tr()),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -141,18 +146,18 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
                 ],
               ),
               const SizedBox(height: 14),
-              const FieldLabel('পালা কীভাবে'),
+              FieldLabel('duty.type.how'.tr()),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
                   ChoiceChip(
-                    label: const Text('একজন একজন করে'),
+                    label: Text('duty.type.one'.tr()),
                     selected: _turn == 1,
                     onSelected: (_) => setState(() => _turn = 1),
                   ),
                   ChoiceChip(
-                    label: Text(_step == 1 ? 'কয়েক দিন একসাথে' : 'কয়েক বার একসাথে'),
+                    label: Text(_step == 1 ? 'duty.type.groupDays'.tr() : 'duty.type.groupTimes'.tr()),
                     selected: _turn > 1,
                     onSelected: (_) => setState(() => _turn = _turn > 1 ? _turn : (_step == 1 ? 7 : 2)),
                   ),
@@ -161,7 +166,7 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
               if (_turn > 1) ...[
                 const SizedBox(height: 10),
                 Text(
-                  _step == 1 ? 'একজন একটানা কত দিন' : 'একজন একটানা কত বার',
+                  _step == 1 ? 'duty.type.keepDays'.tr() : 'duty.type.keepTimes'.tr(),
                   style: TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
                 const SizedBox(height: 6),
@@ -182,8 +187,8 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
                 ),
               ],
               const SizedBox(height: 14),
-              const FieldLabel('কারা পালাক্রমে করবে'),
-              Text('যে ক্রমে বাছবেন সেই ক্রমে পালা আসবে', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+              FieldLabel('duty.type.who'.tr()),
+              Text('duty.type.order'.tr(), style: TextStyle(fontSize: 13, color: AppColors.muted)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -207,21 +212,27 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
               if (order.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'পালা: ${order.map((u) => _turn > 1 ? '${names[u] ?? ''} (${turnLabel(_turn, _step)})' : names[u] ?? '').join(' → ')}',
+                  'duty.type.summary'.tr(
+                    namedArgs: {
+                      'order': order
+                          .map((u) => _turn > 1 ? '${names[u] ?? ''} (${turnLabel(_turn, _step)})' : names[u] ?? '')
+                          .join(' → '),
+                    },
+                  ),
                   style: TextStyle(fontSize: 13, color: AppColors.ink),
                 ),
               ],
               const SizedBox(height: 10),
               Text(
                 _editing
-                    ? 'সেভ করলে আজ থেকে পালা নতুন করে সাজানো হবে। হয়ে যাওয়া duty যেমন আছে থাকবে।'
-                    : 'App নিজে থেকেই পালা সাজাবে। পরে যেকোনো দিন হাতে বদলানো যাবে।',
+                    ? 'duty.type.hintEdit'.tr()
+                    : 'duty.type.hintNew'.tr(),
                 style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
               ),
               if (_error != null) ...[const SizedBox(height: 12), MessageBox(_error!)],
               const SizedBox(height: 16),
               PrimaryButton(
-                label: _editing ? 'সেভ করুন' : 'যোগ করুন',
+                label: _editing ? 'duty.type.save'.tr() : 'duty.type.add'.tr(),
                 loading: _saving,
                 onPressed: () => _save(active),
               ),
@@ -230,7 +241,7 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
                 TextButton(
                   onPressed: _saving ? null : _stop,
                   style: TextButton.styleFrom(foregroundColor: AppColors.danger),
-                  child: Text('${widget.existing!.name} বন্ধ করুন'),
+                  child: Text('duty.type.stop'.tr(namedArgs: {'name': widget.existing!.name})),
                 ),
               ],
             ],

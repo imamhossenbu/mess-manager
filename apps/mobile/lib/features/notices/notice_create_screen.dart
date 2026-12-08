@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -15,12 +16,16 @@ import 'notices_data.dart';
 
 /// "সবসময়" / "আজ পর্যন্ত" / "কাল পর্যন্ত" / "শুক্রবার পর্যন্ত" / "২০ ডিসেম্বর পর্যন্ত"
 String showUntil(DateTime? lastDay, DateTime today) {
-  if (lastDay == null) return 'সবসময় দেখাবে';
+  if (lastDay == null) return 'notices.until.always'.tr();
   final diff = lastDay.difference(today).inDays;
-  if (diff == 0) return 'আজ পর্যন্ত';
-  if (diff == 1) return 'কাল পর্যন্ত';
-  if (diff > 1 && diff < 7) return '${weekdayFull(menuDay(lastDay))} পর্যন্ত';
-  return '${bnDayMonth(lastDay)} পর্যন্ত';
+  // "Until today" / "Until Friday": the relative words are lower case mid-sentence in English
+  final day = switch (diff) {
+    0 => 'common.today'.tr().toLowerCase(),
+    1 => 'common.tomorrow'.tr().toLowerCase(),
+    > 1 && < 7 => weekdayFull(menuDay(lastDay)),
+    _ => bnDayMonth(lastDay),
+  };
+  return 'notices.until.day'.tr(namedArgs: {'day': day});
 }
 
 /// Manager writes or edits a notice: kind, title, details, optional photo, pin, push and
@@ -67,7 +72,7 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
       if (f == null) return;
       final bytes = await f.readAsBytes();
       if (bytes.length > 5 * 1024 * 1024) {
-        if (mounted) showSnack(context, 'ছবিটা ৫ MB-এর বেশি বড়। ছোট ছবি দিন।', kind: ToastKind.error);
+        if (mounted) showSnack(context, 'notices.photoTooBig'.tr(), kind: ToastKind.error);
         return;
       }
       setState(() {
@@ -75,7 +80,7 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
         _png = f.name.toLowerCase().endsWith('.png');
       });
     } catch (_) {
-      if (mounted) showSnack(context, 'ছবি নেওয়া যায়নি', kind: ToastKind.error);
+      if (mounted) showSnack(context, 'notices.photoFail'.tr(), kind: ToastKind.error);
     }
   }
 
@@ -91,7 +96,7 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('ছবি তুলুন'),
+              title: Text('bazar.add.takePhoto'.tr()),
               onTap: () {
                 Navigator.pop(c);
                 _pickImage(ImageSource.camera);
@@ -99,7 +104,7 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Gallery থেকে নিন'),
+              title: Text('bazar.add.fromGallery'.tr()),
               onTap: () {
                 Navigator.pop(c);
                 _pickImage(ImageSource.gallery);
@@ -108,7 +113,7 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
             if (_newImage != null || _keepImage != null)
               ListTile(
                 leading: Icon(Icons.delete_outline, color: AppColors.danger),
-                title: Text('ছবি সরান', style: TextStyle(color: AppColors.danger)),
+                title: Text('notices.removePhoto'.tr(), style: TextStyle(color: AppColors.danger)),
                 onTap: () {
                   Navigator.pop(c);
                   setState(() {
@@ -129,12 +134,13 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
     final daysToFriday = (DateTime.friday - today.weekday + 7) % 7;
     final monthEnd = DateTime(today.year, today.month + 1, 0);
     final presets = <(String, DateTime?)>[
-      ('সবসময় দেখাবে', null),
-      ('আজ পর্যন্ত', today),
-      ('কাল পর্যন্ত', today.add(const Duration(days: 1))),
-      if (daysToFriday > 1) ('শুক্রবার পর্যন্ত', today.add(Duration(days: daysToFriday))),
-      ('৭ দিন', today.add(const Duration(days: 6))),
-      ('মাস শেষ পর্যন্ত', monthEnd),
+      (showUntil(null, today), null),
+      (showUntil(today, today), today),
+      (showUntil(today.add(const Duration(days: 1)), today), today.add(const Duration(days: 1))),
+      if (daysToFriday > 1)
+        (showUntil(today.add(Duration(days: daysToFriday)), today), today.add(Duration(days: daysToFriday))),
+      (countLabel('common.days', 7), today.add(const Duration(days: 6))),
+      ('notices.until.monthEnd'.tr(), monthEnd),
     ];
     final picked = await showModalBottomSheet<Object>(
       context: context,
@@ -156,7 +162,7 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
                 ),
               ListTile(
                 leading: const Icon(Icons.calendar_month_outlined),
-                title: const Text('তারিখ বেছে নিন'),
+                title: Text('common.pickDate'.tr()),
                 onTap: () => Navigator.pop(c, 'pick'),
               ),
             ],
@@ -172,13 +178,13 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
       initial: _lastDay ?? today,
       first: today,
       last: DateTime(today.year + 1, today.month, today.day),
-      title: 'কোন দিন পর্যন্ত দেখাবে',
+      title: 'notices.until.pickTitle'.tr(),
     );
     if (d != null) setState(() => _lastDay = d);
   }
 
   Future<void> _save() async {
-    if (_title.text.trim().isEmpty) return setState(() => _error = 'শিরোনাম লিখুন');
+    if (_title.text.trim().isEmpty) return setState(() => _error = 'notices.titleRequired'.tr());
     setState(() {
       _saving = true;
       _error = null;
@@ -200,7 +206,7 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
         png: _png,
       );
       if (mounted) {
-        showSnack(context, _editing ? 'Notice বদলানো হয়েছে' : 'Notice দেওয়া হয়েছে');
+        showSnack(context, _editing ? 'notices.edited'.tr() : 'notices.posted'.tr());
         Navigator.of(context).pop(true);
       }
     } catch (e) {
@@ -214,11 +220,11 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
   Widget build(BuildContext context) {
     final today = todayBd();
     return Scaffold(
-      appBar: AppBar(title: Text(_editing ? 'Notice বদলান' : 'নতুন Notice')),
+      appBar: AppBar(title: Text(_editing ? 'notices.editTitle'.tr() : 'notices.newNotice'.tr())),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
         children: [
-          const FieldLabel('ধরন'),
+          FieldLabel('notices.type'.tr()),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -228,25 +234,25 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          const FieldLabel('শিরোনাম'),
+          FieldLabel('notices.titleLabel'.tr()),
           TextField(
             controller: _title,
             maxLength: 120,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'যেমন: শুক্রবার পানি থাকবে না', counterText: ''),
+            decoration: InputDecoration(hintText: 'notices.titleHint'.tr(), counterText: ''),
           ),
           const SizedBox(height: 16),
-          const FieldLabel('বিস্তারিত (ঐচ্ছিক)'),
+          FieldLabel('notices.details'.tr()),
           TextField(
             controller: _body,
             minLines: 4,
             maxLines: 10,
             maxLength: 4000,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'কী, কবে, কাকে কী করতে হবে', counterText: ''),
+            decoration: InputDecoration(hintText: 'notices.detailsHint'.tr(), counterText: ''),
           ),
           const SizedBox(height: 16),
-          const FieldLabel('ছবি (ঐচ্ছিক)'),
+          FieldLabel('notices.photoLabel'.tr()),
           _ImageBox(newImage: _newImage, keepImage: _keepImage, onTap: _chooseImage),
           const SizedBox(height: 16),
           _Box(
@@ -254,23 +260,23 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
               SwitchListTile(
                 value: _pin,
                 onChanged: (v) => setState(() => _pin = v),
-                title: const Text('উপরে pin করে রাখুন'),
-                subtitle: const Text('Notice board-এর সবার উপরে থাকবে'),
+                title: Text('notices.pin'.tr()),
+                subtitle: Text('notices.pinSub'.tr()),
               ),
               if (!_editing) ...[
                 Divider(height: 1, color: AppColors.line),
                 SwitchListTile(
                   value: _push,
                   onChanged: (v) => setState(() => _push = v),
-                  title: const Text('সবাইকে notification'),
-                  subtitle: const Text('সবার phone-এ সাথে সাথে যাবে'),
+                  title: Text('notices.push'.tr()),
+                  subtitle: Text('notices.pushSub'.tr()),
                 ),
               ],
               Divider(height: 1, color: AppColors.line),
               ListTile(
                 onTap: _chooseUntil,
-                title: const Text('কত দিন দেখাবে'),
-                subtitle: const Text('এরপর পুরনো notice-এ চলে যাবে'),
+                title: Text('notices.howLong'.tr()),
+                subtitle: Text('notices.howLongSub'.tr()),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -287,7 +293,7 @@ class _NoticeCreateScreenState extends ConsumerState<NoticeCreateScreen> {
           if (_error != null) ...[const SizedBox(height: 14), MessageBox(_error!)],
           const SizedBox(height: 20),
           PrimaryButton(
-            label: _editing ? 'সেভ করুন' : 'Notice দিন',
+            label: _editing ? 'notices.save'.tr() : 'notices.submit'.tr(),
             loading: _saving,
             onPressed: _saving ? null : _save,
           ),
@@ -361,7 +367,7 @@ class _ImageBox extends StatelessWidget {
                     Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary),
                     SizedBox(width: 8),
                     Text(
-                      'ছবি যোগ',
+                      'notices.addPhoto'.tr(),
                       style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.primary),
                     ),
                   ],

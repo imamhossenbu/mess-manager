@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,10 +14,10 @@ List<(String, DateTime?)> pollEndChoices(DateTime now) {
   DateTime at10(DateTime d) => DateTime(d.year, d.month, d.day, 22);
   final today = DateTime(now.year, now.month, now.day);
   return [
-    ('নিজে শেষ না করা পর্যন্ত', null),
-    if (now.isBefore(at10(today).subtract(const Duration(minutes: 30)))) ('আজ রাত ১০টা', at10(today)),
-    ('কাল রাত ১০টা', at10(today.add(const Duration(days: 1)))),
-    ('৩ দিন পর', at10(today.add(const Duration(days: 3)))),
+    ('polls.end.manual'.tr(), null),
+    if (now.isBefore(at10(today).subtract(const Duration(minutes: 30)))) ('polls.end.tonight'.tr(), at10(today)),
+    ('polls.end.tomorrow'.tr(), at10(today.add(const Duration(days: 1)))),
+    ('polls.end.in3'.tr(), at10(today.add(const Duration(days: 3)))),
   ];
 }
 
@@ -57,19 +58,19 @@ class _PollCreateSheetState extends ConsumerState<PollCreateSheet> {
       initial: _closes ?? today.add(const Duration(days: 1)),
       first: today,
       last: today.add(const Duration(days: 30)),
-      title: 'কোন দিন রাত ১০টায় শেষ হবে',
+      title: 'polls.end.pickTitle'.tr(),
     );
     if (d != null) setState(() => _closes = DateTime(d.year, d.month, d.day, 22));
   }
 
   Future<void> _save() async {
     final opts = [for (final c in _options) c.text.trim()].where((o) => o.isNotEmpty).toList();
-    if (_question.text.trim().isEmpty) return setState(() => _error = 'প্রশ্নটা লিখুন');
+    if (_question.text.trim().isEmpty) return setState(() => _error = 'polls.err.question'.tr());
     if ({for (final o in opts) o.toLowerCase()}.length < 2) {
-      return setState(() => _error = 'অন্তত ২টা আলাদা option দিন');
+      return setState(() => _error = 'polls.err.options'.tr());
     }
     if (_closes != null && !_closes!.isAfter(DateTime.now())) {
-      return setState(() => _error = 'শেষ হওয়ার সময় পার হয়ে গেছে, অন্যটা বাছুন');
+      return setState(() => _error = 'polls.err.endPassed'.tr());
     }
     setState(() {
       _saving = true;
@@ -87,7 +88,7 @@ class _PollCreateSheetState extends ConsumerState<PollCreateSheet> {
         closesAt: _closes,
       );
       if (mounted) {
-        showSnack(context, 'Poll শুরু হয়েছে, সবাইকে জানানো হয়েছে');
+        showSnack(context, 'polls.started'.tr());
         Navigator.pop(context, true);
       }
     } catch (e) {
@@ -112,16 +113,16 @@ class _PollCreateSheetState extends ConsumerState<PollCreateSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('নতুন Poll', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              Text('polls.create.title'.tr(), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 14),
-              const FieldLabel('প্রশ্ন'),
+              FieldLabel('polls.create.question'.tr()),
               TextField(
                 controller: _question,
                 maxLength: 200,
                 minLines: 1,
                 maxLines: 3,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(hintText: 'যেমন: শুক্রবার দুপুরে বিশেষ কী হবে?', counterText: ''),
+                decoration: InputDecoration(hintText: 'polls.create.questionHint'.tr(), counterText: ''),
               ),
               const SizedBox(height: 14),
               const FieldLabel('Option'),
@@ -137,7 +138,7 @@ class _PollCreateSheetState extends ConsumerState<PollCreateSheet> {
                       counterText: '',
                       suffixIcon: _options.length > 2
                           ? IconButton(
-                              tooltip: 'বাদ দিন',
+                              tooltip: 'polls.create.remove'.tr(),
                               icon: const Icon(Icons.close_rounded, size: 20),
                               onPressed: () => setState(() => _options.removeAt(i).dispose()),
                             )
@@ -151,7 +152,7 @@ class _PollCreateSheetState extends ConsumerState<PollCreateSheet> {
                   child: TextButton.icon(
                     onPressed: () => setState(() => _options.add(TextEditingController())),
                     icon: const Icon(Icons.add_rounded),
-                    label: const Text('আরো option'),
+                    label: Text('polls.create.moreOption'.tr()),
                   ),
                 ),
               const SizedBox(height: 4),
@@ -159,16 +160,16 @@ class _PollCreateSheetState extends ConsumerState<PollCreateSheet> {
                 contentPadding: EdgeInsets.zero,
                 value: _multiple,
                 onChanged: (v) => setState(() => _multiple = v),
-                title: const Text('একজন একাধিক option-এ ভোট দিতে পারবে'),
+                title: Text('polls.create.multiple'.tr()),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 value: _memberOptions,
                 onChanged: (v) => setState(() => _memberOptions = v),
-                title: const Text('অন্যরাও নতুন option যোগ করতে পারবে'),
+                title: Text('polls.create.memberOptions'.tr()),
               ),
               const SizedBox(height: 6),
-              const FieldLabel('কখন শেষ হবে'),
+              FieldLabel('polls.create.when'.tr()),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -180,7 +181,11 @@ class _PollCreateSheetState extends ConsumerState<PollCreateSheet> {
                       onSelected: (_) => setState(() => _closes = at),
                     ),
                   ChoiceChip(
-                    label: Text(custom ? '${bnDayWord(_closes!, now)} রাত ১০টা' : 'তারিখ বাছুন'),
+                    label: Text(
+                      custom
+                          ? 'polls.end.dayTime'.tr(namedArgs: {'day': bnDayWord(_closes!, now)})
+                          : 'polls.end.pick'.tr(),
+                    ),
                     selected: custom,
                     onSelected: (_) => _pickDay(),
                   ),
@@ -188,10 +193,10 @@ class _PollCreateSheetState extends ConsumerState<PollCreateSheet> {
               ),
               if (_error != null) ...[const SizedBox(height: 12), MessageBox(_error!)],
               const SizedBox(height: 16),
-              PrimaryButton(label: 'Poll শুরু করুন', loading: _saving, onPressed: _save),
+              PrimaryButton(label: 'polls.create.start'.tr(), loading: _saving, onPressed: _save),
               const SizedBox(height: 6),
               Text(
-                'Poll শুরু হলে mess-এর সবাই notification পাবে।',
+                'polls.create.note'.tr(),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, color: AppColors.muted),
               ),

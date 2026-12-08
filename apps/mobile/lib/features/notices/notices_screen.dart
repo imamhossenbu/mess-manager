@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -45,14 +46,14 @@ class KindChip extends StatelessWidget {
 }
 
 String authorLine(Notice n) {
-  final name = n.authorName ?? 'আগের member';
+  final name = n.authorName ?? 'entry.formerMember'.tr();
   return n.authorIsManager ? '$name (Manager)' : name;
 }
 
 /// "৪ জন দেখেছে · ৩ comment"
 String noticeStats(Notice n) => [
-  if (n.seenBy.isNotEmpty) '${bnDigits(n.seenBy.length)} জন দেখেছে',
-  if (n.comments > 0) '${bnDigits(n.comments)} comment',
+  if (n.seenBy.isNotEmpty) countLabel('notices.seenCount', n.seenBy.length),
+  if (n.comments > 0) countLabel('notices.commentCount', n.comments),
 ].join(' · ');
 
 class NoticesScreen extends ConsumerStatefulWidget {
@@ -120,7 +121,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
           ? FloatingActionButton.extended(
               onPressed: _create,
               icon: const Icon(Icons.add_rounded),
-              label: const Text('নতুন Notice'),
+              label: Text('notices.newNotice'.tr()),
             )
           : null,
       body: RefreshIndicator(
@@ -131,7 +132,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
             if (_error != null) ...[
               MessageBox(_error!),
               const SizedBox(height: 12),
-              OutlinedButton(onPressed: _load, child: const Text('আবার চেষ্টা করুন')),
+              OutlinedButton(onPressed: _load, child: Text('gate.retry'.tr())),
             ] else if (list == null)
               const Padding(
                 padding: EdgeInsets.only(top: 80),
@@ -145,12 +146,12 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
                     children: [
                       Icon(Icons.campaign_outlined, size: 44, color: AppColors.muted),
                       const SizedBox(height: 10),
-                      const Text('এখন কোনো notice নেই', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                      Text('notices.none'.tr(), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
                       Text(
                         manager
-                            ? 'ভাড়া, বাজার, খাবার: সবাইকে জানাতে "নতুন Notice" দিন'
-                            : 'Manager notice দিলে এখানে দেখা যাবে',
+                            ? 'notices.noneManager'.tr()
+                            : 'notices.noneMember'.tr(),
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 14, color: AppColors.muted),
                       ),
@@ -167,7 +168,7 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
                     child: Row(
                       children: [
                         Text(
-                          'পুরনো notice (${bnDigits(old.length)})',
+                          'notices.old'.tr(namedArgs: {'n': bnDigits(old.length)}),
                           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.muted),
                         ),
                         const Spacer(),

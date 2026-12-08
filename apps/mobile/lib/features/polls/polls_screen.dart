@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -66,27 +67,27 @@ class _PollsScreenState extends ConsumerState<PollsScreen> {
     if (action == 'close') {
       final ok = await showConfirmDialog(
         context,
-        title: 'Poll এখনই শেষ করবেন?',
-        message: 'এরপর আর কেউ ভোট দিতে বা বদলাতে পারবে না।',
-        confirmLabel: 'শেষ করুন',
+        title: 'polls.closeTitle'.tr(),
+        message: 'polls.closeMessage'.tr(),
+        confirmLabel: 'polls.closeConfirm'.tr(),
       );
-      if (ok) await _run(() => closePoll(db, p.id), 'Poll শেষ হয়েছে');
+      if (ok) await _run(() => closePoll(db, p.id), 'polls.closed'.tr());
     } else {
       final ok = await showConfirmDialog(
         context,
-        title: 'Poll মুছে ফেলবেন?',
-        message: '"${p.question}" আর এর সব ভোট মুছে যাবে।',
-        confirmLabel: 'মুছে ফেলুন',
+        title: 'polls.deleteTitle'.tr(),
+        message: 'polls.deleteMessage'.tr(namedArgs: {'question': p.question}),
+        confirmLabel: 'polls.deleteConfirm'.tr(),
         danger: true,
       );
-      if (ok) await _run(() => deletePoll(db, p.id), 'Poll মুছে ফেলা হয়েছে');
+      if (ok) await _run(() => deletePoll(db, p.id), 'polls.deleted'.tr());
     }
   }
 
   void _showVoters(Poll p, Map<String, MemberLite> people) {
     final voted = p.voters;
     final missing = people.values.where((m) => m.active && !voted.contains(m.userId)).toList();
-    String nameOf(String id) => people[id]?.name ?? 'আগের member';
+    String nameOf(String id) => people[id]?.name ?? 'entry.formerMember'.tr();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -99,18 +100,18 @@ class _PollsScreenState extends ConsumerState<PollsScreen> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
             children: [
-              const Text('কে কোথায় ভোট দিয়েছে', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              Text('polls.voters.title'.tr(), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               Text(p.question, style: TextStyle(fontSize: 14, color: AppColors.muted)),
               for (final o in p.options) ...[
                 const SizedBox(height: 14),
                 Text(
-                  '${o.label} · ${bnDigits(o.voters.length)} ভোট',
+                  '${o.label} · ${countLabel('polls.votes', o.voters.length)}',
                   style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  o.voters.isEmpty ? 'কেউ না' : o.voters.map(nameOf).join(', '),
+                  o.voters.isEmpty ? 'polls.voters.none'.tr() : o.voters.map(nameOf).join(', '),
                   style: TextStyle(fontSize: 14, color: o.voters.isEmpty ? AppColors.muted : AppColors.ink),
                 ),
               ],
@@ -119,7 +120,7 @@ class _PollsScreenState extends ConsumerState<PollsScreen> {
                 Divider(height: 1, color: AppColors.line),
                 const SizedBox(height: 12),
                 Text(
-                  'ভোট দেয়নি · ${bnDigits(missing.length)} জন',
+                  'polls.voters.missing'.tr(namedArgs: {'count': countLabel('polls.people', missing.length)}),
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.muted),
                 ),
                 const SizedBox(height: 4),
@@ -154,7 +155,7 @@ class _PollsScreenState extends ConsumerState<PollsScreen> {
         people: people,
         canManage: p.canManage(me, manager),
         onVote: (o) => _run(() => togglePollVote(db, p, o, me)),
-        onAddOption: (label) => _run(() => addPollOption(db, p.id, label, me), 'Option যোগ হয়েছে'),
+        onAddOption: (label) => _run(() => addPollOption(db, p.id, label, me), 'polls.optionAdded'.tr()),
         onMenu: (a) => _menu(p, a),
         onVoters: () => _showVoters(p, people),
         onCollapse: p.closedAt(now) ? () => setState(() => _open.remove(p.id)) : null,
@@ -171,7 +172,7 @@ class _PollsScreenState extends ConsumerState<PollsScreen> {
             if (_error != null) ...[
               MessageBox(_error!),
               const SizedBox(height: 12),
-              OutlinedButton(onPressed: _load, child: const Text('আবার চেষ্টা করুন')),
+              OutlinedButton(onPressed: _load, child: Text('gate.retry'.tr())),
             ] else if (list == null)
               const Padding(
                 padding: EdgeInsets.only(top: 80),
@@ -185,10 +186,10 @@ class _PollsScreenState extends ConsumerState<PollsScreen> {
                     children: [
                       Icon(Icons.how_to_vote_outlined, size: 44, color: AppColors.muted),
                       SizedBox(height: 10),
-                      Text('এখন কোনো poll চলছে না', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      Text('polls.noneRunning'.tr(), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                       SizedBox(height: 4),
                       Text(
-                        'শুক্রবারের menu, নতুন নিয়ম বা কিছু কিনবেন কিনা, সবার মত নিতে poll দিন।',
+                        'polls.noneHint'.tr(),
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted),
                       ),
@@ -196,11 +197,11 @@ class _PollsScreenState extends ConsumerState<PollsScreen> {
                   ),
                 ),
               for (final p in running) full(p),
-              _DashedButton(label: '+ নতুন Poll', onTap: _create),
+              _DashedButton(label: 'polls.newPoll'.tr(), onTap: _create),
               if (ended.isNotEmpty) ...[
                 const SizedBox(height: 22),
                 Text(
-                  'শেষ হওয়া poll',
+                  'polls.endedHeader'.tr(),
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.muted),
                 ),
                 const SizedBox(height: 10),
@@ -287,15 +288,14 @@ class _PollCardState extends State<PollCard> {
     final total = p.voters.length;
     final most = p.topVotes;
     final canAdd = !closed && p.options.length < 10 && (p.memberOptions || widget.canManage);
-    String who(String? id) => id == widget.me ? 'আপনি' : firstName(widget.people[id]?.name ?? 'আগের member');
+    String who(String? id) =>
+        id == widget.me ? 'members.you'.tr() : firstName(widget.people[id]?.name ?? 'entry.formerMember'.tr());
 
     final footer = closed
-        ? (total == 0 ? 'কেউ ভোট দেয়নি' : '${bnDigits(total)} জন ভোট দিয়েছে')
+        ? (total == 0 ? 'polls.result.none'.tr() : countLabel('polls.votedCount', total))
         : mine.isEmpty
-        ? (p.multiple
-              ? 'এক বা একাধিক option-এ ট্যাপ করে ভোট দিন।'
-              : 'একটা option-এ ট্যাপ করে ভোট দিন। ভোট পরে বদলানো যাবে।')
-        : 'আপনার ভোট দেওয়া হয়েছে · ${bnDigits(total)} জন ভোট দিয়েছে';
+        ? (p.multiple ? 'polls.hintMulti'.tr() : 'polls.hintSingle'.tr())
+        : 'polls.mineVoted'.tr(namedArgs: {'voted': countLabel('polls.votedCount', total)});
 
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 6, 8),
@@ -332,7 +332,7 @@ class _PollCardState extends State<PollCard> {
               ),
               if (p.multiple) ...[
                 const SizedBox(width: 6),
-                Text('একাধিক ভোট', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text('polls.multipleTag'.tr(), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ],
               Text(who(p.createdBy), style: TextStyle(fontSize: 12, color: AppColors.muted)),
               if (widget.canManage)
@@ -344,10 +344,10 @@ class _PollCardState extends State<PollCard> {
                     icon: Icon(Icons.more_vert_rounded, size: 20, color: AppColors.muted),
                     onSelected: widget.onMenu,
                     itemBuilder: (_) => [
-                      if (!closed) const PopupMenuItem(value: 'close', child: Text('এখনই শেষ করুন')),
+                      if (!closed) PopupMenuItem(value: 'close', child: Text('polls.endNow'.tr())),
                       PopupMenuItem(
                         value: 'delete',
-                        child: Text('মুছে ফেলুন', style: TextStyle(color: AppColors.danger)),
+                        child: Text('polls.deleteConfirm'.tr(), style: TextStyle(color: AppColors.danger)),
                       ),
                     ],
                   ),
@@ -367,7 +367,7 @@ class _PollCardState extends State<PollCard> {
               padding: const EdgeInsets.only(bottom: 8, right: 8),
               child: _OptionBar(
                 label: o.label,
-                by: o.createdBy != p.createdBy ? '${who(o.createdBy)} যোগ করেছে' : null,
+                by: o.createdBy != p.createdBy ? 'polls.addedBy'.tr(namedArgs: {'name': who(o.createdBy)}) : null,
                 votes: o.voters.length,
                 share: total == 0 ? 0 : o.voters.length / total,
                 mine: mine.contains(o.id),
@@ -388,14 +388,14 @@ class _PollCardState extends State<PollCard> {
                       maxLength: 100,
                       textInputAction: TextInputAction.done,
                       onSubmitted: (_) => _add(),
-                      decoration: const InputDecoration(hintText: 'নতুন option', counterText: ''),
+                      decoration: InputDecoration(hintText: 'polls.newOptionHint'.tr(), counterText: ''),
                     ),
                   ),
                   const SizedBox(width: 8),
                   FilledButton(
                     onPressed: _add,
                     style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
-                    child: const Text('যোগ'),
+                    child: Text('menu.edit.add'.tr()),
                   ),
                 ],
               ),
@@ -404,7 +404,7 @@ class _PollCardState extends State<PollCard> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8, right: 8),
               child: _DashedButton(
-                label: '+ নতুন option যোগ করুন',
+                label: 'polls.addOption'.tr(),
                 onTap: () => setState(() => _adding = true),
                 compact: true,
               ),
@@ -418,13 +418,13 @@ class _PollCardState extends State<PollCard> {
                 TextButton(
                   onPressed: widget.onVoters,
                   style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-                  child: const Text('কে কী দিল'),
+                  child: Text('polls.whoWhat'.tr()),
                 ),
               if (widget.onCollapse != null)
                 IconButton(
                   onPressed: widget.onCollapse,
                   visualDensity: VisualDensity.compact,
-                  tooltip: 'ছোট করুন',
+                  tooltip: 'polls.collapse'.tr(),
                   icon: Icon(Icons.expand_less_rounded, color: AppColors.muted),
                 ),
             ],
@@ -459,7 +459,7 @@ class _OptionBar extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       selected: mine,
-      label: '$label, ${bnDigits(votes)} ভোট',
+      label: 'polls.semantic'.tr(namedArgs: {'label': label, 'votes': countLabel('polls.votes', votes)}),
       child: Material(
         color: AppColors.surface,
         shape: RoundedRectangleBorder(
@@ -506,7 +506,7 @@ class _OptionBar extends StatelessWidget {
                       busy
                           ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                           : Text(
-                              '${bnDigits(votes)} ভোট',
+                              countLabel('polls.votes', votes),
                               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                             ),
                     ],
