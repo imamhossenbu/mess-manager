@@ -14,7 +14,7 @@ export function PageHeader({ title, sub, children }: { title: string; sub?: stri
 }
 
 export function Card({ className = "", children }: { className?: string; children: React.ReactNode }) {
-  return <div className={`rounded-2xl border border-line bg-white ${className}`}>{children}</div>;
+  return <div className={`fade-in rounded-2xl border border-line bg-white ${className}`}>{children}</div>;
 }
 
 const tones = {
@@ -71,23 +71,7 @@ export function SearchBox({ q, placeholder, hidden = {} }: { q?: string; placeho
 }
 
 /** Pill tabs that are links (filters live in the URL). */
-export function Tabs({ items, active }: { items: { key: string; label: string; href: string }[]; active: string }) {
-  return (
-    <nav className="flex flex-wrap gap-1 rounded-xl bg-white p-1 ring-1 ring-line">
-      {items.map((t) => (
-        <Link
-          key={t.key}
-          href={t.href}
-          className={`rounded-lg px-3.5 py-1.5 text-sm font-medium ${
-            t.key === active ? "bg-primary text-white" : "text-muted hover:bg-ground"
-          }`}
-        >
-          {t.label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
+export { Tabs } from "./tabs";
 
 export function Pagination({ page, pages, href }: { page: number; pages: number; href: (p: number) => string }) {
   if (pages <= 1) return null;
@@ -114,9 +98,9 @@ export function Pagination({ page, pages, href }: { page: number; pages: number;
 
 export function Skeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <div className="animate-pulse space-y-3">
+    <div className="space-y-3" aria-busy="true">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="h-16 rounded-2xl bg-white ring-1 ring-line" />
+        <div key={i} className="shimmer h-16 rounded-2xl ring-1 ring-line" style={{ animationDelay: `${i * 80}ms` }} />
       ))}
     </div>
   );
