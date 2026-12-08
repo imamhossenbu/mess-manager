@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,10 +82,10 @@ class _MessSetupScreenState extends ConsumerState<MessSetupScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text(name.isEmpty ? 'স্বাগতম!' : 'স্বাগতম, $name!',
+                Text(name.isEmpty ? 'setup.welcome'.tr() : 'setup.welcomeName'.tr(namedArgs: {'name': name}),
                     style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
-                Text('আপনার mess-এ যোগ দিন, অথবা নতুন mess খুলুন',
+                Text('setup.subtitle'.tr(),
                     style: TextStyle(fontSize: 16, color: AppColors.muted)),
                 const SizedBox(height: 22),
                 _Tabs(
@@ -108,43 +109,43 @@ class _MessSetupScreenState extends ConsumerState<MessSetupScreen> {
                           LengthLimitingTextInputFormatter(6),
                           _UpperCase(),
                         ],
-                        validator: (v) => (v ?? '').trim().length != 6 ? '৬ অক্ষরের code দিন' : null,
+                        validator: (v) => (v ?? '').trim().length != 6 ? 'setup.codeInvalid'.tr() : null,
                         style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: 6),
                         decoration: const InputDecoration(hintText: 'ABC123'),
                       ),
                       const SizedBox(height: 6),
-                      Text('Code টা আপনার mess-এর manager-এর কাছে পাবেন',
+                      Text('setup.codeHint'.tr(),
                           style: TextStyle(fontSize: 13, color: AppColors.muted)),
                       const SizedBox(height: 16),
-                      const FieldLabel('আপনার রুম (ঐচ্ছিক)'),
-                      TextFormField(controller: _room, decoration: const InputDecoration(hintText: 'যেমন: ২')),
+                      FieldLabel('setup.roomLabel'.tr()),
+                      TextFormField(controller: _room, decoration: InputDecoration(hintText: 'setup.roomHintJoin'.tr())),
                     ]),
                   )
                 else
                   Form(
                     key: _createForm,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      const FieldLabel('Mess-এর নাম'),
+                      FieldLabel('setup.messName'.tr()),
                       TextFormField(
                         controller: _name,
-                        validator: (v) => (v ?? '').trim().isEmpty ? 'নাম লিখুন' : null,
-                        decoration: const InputDecoration(hintText: 'যেমন: বন্ধু মেস'),
+                        validator: (v) => (v ?? '').trim().isEmpty ? 'setup.nameRequired'.tr() : null,
+                        decoration: InputDecoration(hintText: 'setup.nameHint'.tr()),
                       ),
                       const SizedBox(height: 16),
-                      const FieldLabel('ঠিকানা (ঐচ্ছিক)'),
-                      TextFormField(controller: _address, decoration: const InputDecoration(hintText: 'যেমন: মিরপুর ১০')),
+                      FieldLabel('setup.address'.tr()),
+                      TextFormField(controller: _address, decoration: InputDecoration(hintText: 'setup.addressHint'.tr())),
                       const SizedBox(height: 16),
-                      const FieldLabel('আপনার রুম (ঐচ্ছিক)'),
-                      TextFormField(controller: _room, decoration: const InputDecoration(hintText: 'যেমন: ১')),
+                      FieldLabel('setup.roomLabel'.tr()),
+                      TextFormField(controller: _room, decoration: InputDecoration(hintText: 'setup.roomHintCreate'.tr())),
                       const SizedBox(height: 12),
-                      const MessageBox('আপনি এই mess-এর manager হবেন। পরে অন্যদেরও manager বানাতে পারবেন।',
+                      MessageBox('setup.managerNote'.tr(),
                           error: false),
                     ]),
                   ),
                 const SizedBox(height: 22),
                 if (_error != null) ...[MessageBox(_error!), const SizedBox(height: 12)],
                 PrimaryButton(
-                  label: _tab == 0 ? 'যোগ দিন' : 'Mess খুলুন',
+                  label: (_tab == 0 ? 'setup.join' : 'setup.create').tr(),
                   loading: _loading,
                   onPressed: _tab == 0 ? _join : _create,
                 ),
@@ -183,7 +184,7 @@ class _Tabs extends StatelessWidget {
                       color: on ? AppColors.surface : Colors.transparent,
                       borderRadius: BorderRadius.circular(9),
                     ),
-                    child: Text(i == 0 ? 'Code দিয়ে যোগ দিন' : 'নতুন mess খুলুন',
+                    child: Text((i == 0 ? 'setup.tabJoin' : 'setup.tabCreate').tr(),
                         style: TextStyle(
                             fontWeight: FontWeight.w600,
                             color: on ? AppColors.primary : AppColors.muted)),

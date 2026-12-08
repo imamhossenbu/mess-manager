@@ -41,6 +41,7 @@ import 'package:mess_manager/features/shared/shared_screen.dart' show SharedScre
 import 'package:mess_manager/features/menu/menu_data.dart';
 import 'package:mess_manager/features/menu/menu_edit_screen.dart' show splitMenuItems;
 import 'package:mess_manager/features/mess/home_data.dart';
+import 'package:mess_manager/features/mess/home_screen.dart' show ledgerTone;
 import 'package:mess_manager/features/polls/poll_create_sheet.dart' show pollEndChoices;
 import 'package:mess_manager/features/polls/polls_data.dart';
 import 'package:mess_manager/features/session/session_controller.dart';
@@ -369,6 +370,37 @@ void main() {
       );
       expect(shareBasis(e(false)), '৳১৫,০০০ ÷ ৫ জন');
       expect(shareBasis(e(true)), '৳১৫,০০০-এর Custom ভাগ');
+    });
+
+    test('tone words and share basis in English', () async {
+      await useLanguage(AppLanguage.en);
+      addTearDown(() => useLanguage(AppLanguage.bn));
+      expect(balanceTone(-695).caption, 'you owe');
+      expect(balanceTone(120).caption, 'you get back');
+      expect(balanceTone(0).caption, 'you are all settled');
+      SharedExpense e(bool custom) => SharedExpense(
+        id: 'x',
+        date: DateTime(2026, 12, 1),
+        title: 'Rent',
+        amount: 15000,
+        custom: custom,
+        shares: const {'a': 3000, 'b': 3000, 'c': 3000, 'd': 3000, 'e': 3000},
+      );
+      expect(shareBasis(e(false)), '৳15,000 ÷ 5 people');
+      expect(shareBasis(e(true)), 'Custom split of ৳15,000');
+    });
+
+    test('home tone word', () async {
+      expect(ledgerTone(10).word, 'পাবে');
+      expect(ledgerTone(10, member: true).word, 'পাবেন');
+      expect(ledgerTone(-10).word, 'দেবে');
+      await useLanguage(AppLanguage.en);
+      addTearDown(() => useLanguage(AppLanguage.bn));
+      expect(ledgerTone(10).word, 'will get');
+      expect(ledgerTone(10, member: true).word, 'you will get');
+      expect(ledgerTone(-10).word, 'owes');
+      expect(ledgerTone(-10, member: true).word, 'you owe');
+      expect(ledgerTone(0).word, 'even');
     });
   });
 

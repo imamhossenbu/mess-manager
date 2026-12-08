@@ -14,7 +14,6 @@ import 'support/lang.dart';
 /// entries; the last one empties the list. lib/core/language.dart is always allowed.
 const pending = <String>[
   'lib/features/activity',
-  'lib/features/balance',
   'lib/features/bazar',
   'lib/features/chat',
   'lib/features/deposit',
@@ -23,7 +22,6 @@ const pending = <String>[
   'lib/features/meals',
   'lib/features/members',
   'lib/features/menu',
-  'lib/features/mess',
   'lib/features/notices',
   'lib/features/notifications',
   'lib/features/polls',

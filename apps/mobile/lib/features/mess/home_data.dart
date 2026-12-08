@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../session/session_controller.dart';
@@ -28,18 +29,27 @@ class MealCounts {
 }
 
 class DutySlot {
-  const DutySlot({required this.date, required this.userId, required this.name, required this.duty});
+  // ignore: prefer_initializing_formals
+  const DutySlot({required this.date, required this.userId, String? name, required this.duty}) : _name = name;
   final DateTime date;
   final String userId;
-  final String name;
+  final String? _name;
   final String duty;
-  bool get isBazar => duty.contains('বাজার');
+
+  /// Falls back to "Someone" in the current language when the profile has no name.
+  String get name => _name ?? 'home.someone'.tr();
+
+  /// Duty type names are written in the DB (Bangla by default), so match both words.
+  bool get isBazar => duty.contains('\u09AC\u09BE\u099C\u09BE\u09B0') || duty.toLowerCase().contains('bazar');
 }
 
 class ActivityItem {
-  const ActivityItem(this.text, this.amount);
-  final String text;
+  const ActivityItem(this._text, this.amount);
+  final String Function() _text;
   final num? amount;
+
+  /// Built when read, so it follows a language switch.
+  String get text => _text();
 }
 
 class NoticeItem {
@@ -144,7 +154,7 @@ final homeDataProvider = FutureProvider.autoDispose<HomeData>((ref) async {
 
   final totals = Map<String, dynamic>.from((results[0] as List).first as Map);
   final balances = (results[1] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
-  final names = {for (final b in balances) b['user_id'] as String: (b['full_name'] as String?) ?? 'কেউ'};
+  final names = <String, String?>{for (final b in balances) b['user_id'] as String: b['full_name'] as String?};
 
   var messMeals = const MealCounts(), myMeals = const MealCounts();
   for (final r in (results[2] as List?) ?? const []) {
@@ -157,7 +167,7 @@ final homeDataProvider = FutureProvider.autoDispose<HomeData>((ref) async {
       DutySlot(
         date: DateTime.parse(r['date'] as String),
         userId: r['user_id'] as String,
-        name: (r['profiles']?['full_name'] as String?) ?? names[r['user_id']] ?? 'কেউ',
+        name: (r['profiles']?['full_name'] as String?) ?? names[r['user_id']],
         duty: (r['duty_types']?['name'] as String?) ?? '',
       ),
   ];
@@ -205,26 +215,42 @@ final homeDataProvider = FutureProvider.autoDispose<HomeData>((ref) async {
   );
 });
 
-ActivityItem _describe(Map r, Map<String, String> names) {
+ActivityItem _describe(Map r, Map<String, String?> names) {
   final action = r['action'] as String;
   final row = Map<String, dynamic>.from((r['new_data'] ?? r['old_data'] ?? const {}) as Map);
-  String who(String key) => names[row[key]] ?? 'কেউ';
+  String who(String key) => names[row[key]] ?? 'home.someone'.tr();
   final amount = row['amount'] as num?;
-  final edited = action == 'update' ? ' (এডিট)' : action == 'delete' ? ' (মুছে ফেলা)' : '';
+  String edited() => action == 'update'
+      ? 'home.act.edited'.tr()
+      : action == 'delete'
+          ? 'home.act.deleted'.tr()
+          : '';
   switch (r['table_name']) {
     case 'bazar_entries':
-      return ActivityItem('${who('shopper_id')} বাজার যোগ করেছে$edited', amount);
+      return ActivityItem(
+          () => 'home.act.bazar'.tr(namedArgs: {'name': who('shopper_id'), 'edit': edited()}), amount);
     case 'deposits':
-      final ledger = row['ledger'] == 'shared' ? 'Shared' : 'Meal';
-      return ActivityItem('${who('user_id')} $ledger deposit দিয়েছে$edited', amount);
+      return ActivityItem(
+          () => 'home.act.deposit'.tr(namedArgs: {
+                'name': who('user_id'),
+                'ledger': row['ledger'] == 'shared' ? 'Shared' : 'Meal',
+                'edit': edited(),
+              }),
+          amount);
     case 'shared_expenses':
-      return ActivityItem('${row['title'] ?? 'Shared খরচ'} যোগ হয়েছে$edited', amount);
+      return ActivityItem(
+          () => 'home.act.shared'.tr(namedArgs: {
+                'title': (row['title'] as String?) ?? 'home.act.sharedTitle'.tr(),
+                'edit': edited(),
+              }),
+          amount);
     case 'mess_members':
-      if (action == 'insert') return ActivityItem('${who('user_id')} mess-এ যোগ দিয়েছে', null);
-      if (row['left_at'] != null) return ActivityItem('${who('user_id')} mess ছেড়ে দিয়েছে', null);
-      return ActivityItem('${who('user_id')}-এর তথ্য বদলেছে', null);
+      if (action == 'insert') return ActivityItem(() => 'home.act.joined'.tr(namedArgs: {'name': who('user_id')}), null);
+      if (row['left_at'] != null) return ActivityItem(() => 'home.act.left'.tr(namedArgs: {'name': who('user_id')}), null);
+      return ActivityItem(() => 'home.act.memberChanged'.tr(namedArgs: {'name': who('user_id')}), null);
     case 'notices':
-      return ActivityItem('নতুন notice: ${row['title'] ?? ''}$edited', null);
+      return ActivityItem(
+          () => 'home.act.notice'.tr(namedArgs: {'title': (row['title'] as String?) ?? '', 'edit': edited()}), null);
   }
-  return const ActivityItem('পরিবর্তন হয়েছে', null);
+  return ActivityItem(() => 'home.act.changed'.tr(), null);
 }

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,7 +7,7 @@ import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
 import '../deposit/deposit_data.dart';
-import '../deposit/deposit_screen.dart' show depositMeta, ledgerColor, ledgerName;
+import '../deposit/deposit_screen.dart' show depositMeta, depositNoteText, ledgerColor, ledgerName;
 import '../mess/home_data.dart';
 import '../session/session_controller.dart';
 import '../shared/shared_data.dart';
@@ -25,7 +26,7 @@ Color get _rowLine => AppColors.lineSoft;
       border: AppColors.dueLine,
       fg: AppColors.due,
       ink: _dueText,
-      caption: 'আপনাকে দিতে হবে',
+      caption: 'balance.caption.owe'.tr(),
     );
   }
   if (v > 0) {
@@ -34,15 +35,17 @@ Color get _rowLine => AppColors.lineSoft;
       border: AppColors.okLine,
       fg: _okGreen,
       ink: _okGreen,
-      caption: 'আপনি ফেরত পাবেন',
+      caption: 'balance.caption.get'.tr(),
     );
   }
-  return (bg: AppColors.surface, border: AppColors.line, fg: AppColors.ink, ink: AppColors.muted, caption: 'হিসাব সমান');
+  return (bg: AppColors.surface, border: AppColors.line, fg: AppColors.ink, ink: AppColors.muted, caption: 'balance.caption.even'.tr());
 }
 
 /// "৳১৫,০০০ ÷ ৫ জন" for an equal split, "৳২,০০০-এর Custom ভাগ" otherwise.
 String shareBasis(SharedExpense e) =>
-    e.custom ? '${bnMoney(e.amount)}-এর Custom ভাগ' : '${bnMoney(e.amount)} ÷ ${bnDigits(e.shares.length)} জন';
+    e.custom
+        ? 'balance.shareCustom'.tr(namedArgs: {'amount': bnMoney(e.amount)})
+        : 'balance.shareEqual'.tr(namedArgs: {'amount': bnMoney(e.amount), 'count': bnDigits(e.shares.length)});
 
 /// The signed-in person's own account: what they owe or get back in each khata, and why.
 class MyBalanceScreen extends ConsumerStatefulWidget {
@@ -96,14 +99,14 @@ class _MyBalanceScreenState extends ConsumerState<MyBalanceScreen> {
     final monthName = bnMonthYear(_month).split(' ').first;
 
     return Scaffold(
-      appBar: AppBar(title: Text('আমার হিসাব · $monthName')),
+      appBar: AppBar(title: Text('balance.title'.tr(namedArgs: {'month': monthName}))),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
             child: PillTabs(
-              labels: const ['Meal খাতা', 'Shared খাতা'],
+              labels: ['balance.tabMeal'.tr(), 'balance.tabShared'.tr()],
               index: _ledger.index,
               color: ledgerColor(_ledger),
               onChanged: (i) => setState(() => _ledger = Ledger.values[i]),
@@ -118,7 +121,7 @@ class _MyBalanceScreenState extends ConsumerState<MyBalanceScreen> {
                   if (_error != null) ...[
                     MessageBox(_error!),
                     const SizedBox(height: 12),
-                    OutlinedButton(onPressed: _load, child: const Text('আবার চেষ্টা করুন')),
+                    OutlinedButton(onPressed: _load, child: Text('gate.retry'.tr())),
                   ] else if (_data == null)
                     const Padding(
                       padding: EdgeInsets.only(top: 80),
@@ -139,32 +142,32 @@ class _MyBalanceScreenState extends ConsumerState<MyBalanceScreen> {
     final meal = _ledger == Ledger.meal;
     final balance = meal ? b.mealBalance : b.sharedBalance;
     final t = balanceTone(balance);
-    final when = isCurrent ? 'এ মাসে' : '${bnMonthYear(_month)}-এ';
+    final when = isCurrent ? 'balance.whenNow'.tr() : 'balance.whenMonth'.tr(namedArgs: {'month': bnMonthYear(_month)});
 
     final lines = meal
         ? [
-            _Line('আমার মোট মিল', bnNumber(b.meals, maxDecimals: 1)),
-            _Line('Meal rate', '৳${bnNumber(b.mealRate)}'),
+            _Line('balance.line.totalMeals'.tr(), bnNumber(b.meals, maxDecimals: 1)),
+            _Line('balance.line.mealRate'.tr(), bnMoney(b.mealRate)),
             _Line(
-              'আমার মিল খরচ (${bnNumber(b.meals, maxDecimals: 1)} × ৳${bnNumber(b.mealRate)})',
+              'balance.line.mealCost'.tr(namedArgs: {'meals': bnNumber(b.meals, maxDecimals: 1), 'rate': bnNumber(b.mealRate)}),
               bnMoney(-b.mealCost),
               tone: b.mealCost > 0 ? _Tone.neg : _Tone.plain,
             ),
             _Line(
-              'আমার জমা',
+              'balance.line.deposit'.tr(),
               bnMoney(b.mealDeposit, withPlus: true),
               tone: b.mealDeposit > 0 ? _Tone.pos : _Tone.plain,
             ),
-            _Line('পাবো / দেবো', bnMoney(balance, withPlus: true), tone: _Tone.total, value: balance),
+            _Line('balance.line.net'.tr(), bnMoney(balance, withPlus: true), tone: _Tone.total, value: balance),
           ]
         : [
-            _Line('আমার shared ভাগ', bnMoney(-b.sharedCost), tone: b.sharedCost > 0 ? _Tone.neg : _Tone.plain),
+            _Line('balance.line.sharedCost'.tr(), bnMoney(-b.sharedCost), tone: b.sharedCost > 0 ? _Tone.neg : _Tone.plain),
             _Line(
-              'আমার জমা',
+              'balance.line.deposit'.tr(),
               bnMoney(b.sharedDeposit, withPlus: true),
               tone: b.sharedDeposit > 0 ? _Tone.pos : _Tone.plain,
             ),
-            _Line('পাবো / দেবো', bnMoney(balance, withPlus: true), tone: _Tone.total, value: balance),
+            _Line('balance.line.net'.tr(), bnMoney(balance, withPlus: true), tone: _Tone.total, value: balance),
           ];
 
     final deposits = b.deposits.where((d) => d.ledger == _ledger).toList();
@@ -184,16 +187,16 @@ class _MyBalanceScreenState extends ConsumerState<MyBalanceScreen> {
             Row(
               children: [
                 Expanded(
-                  child: Text('$when ${t.caption}', style: TextStyle(fontSize: 14, color: t.ink)),
+                  child: Text('balance.hero'.tr(namedArgs: {'when': when, 'caption': t.caption}), style: TextStyle(fontSize: 14, color: t.ink)),
                 ),
                 IconButton(
-                  tooltip: 'আগের মাস',
+                  tooltip: 'balance.prevMonth'.tr(),
                   color: t.ink,
                   onPressed: () => _shiftMonth(-1),
                   icon: const Icon(Icons.chevron_left_rounded),
                 ),
                 IconButton(
-                  tooltip: 'পরের মাস',
+                  tooltip: 'balance.nextMonth'.tr(),
                   color: t.ink,
                   disabledColor: t.ink.withValues(alpha: .3),
                   onPressed: isCurrent ? null : () => _shiftMonth(1),
@@ -207,7 +210,7 @@ class _MyBalanceScreenState extends ConsumerState<MyBalanceScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              meal ? 'Meal খাতা · বাজার আর মিলের হিসাব' : 'Shared খাতা · ভাড়া, বিল, বুয়ার হিসাব',
+              (meal ? 'balance.sub.meal' : 'balance.sub.shared').tr(),
               style: TextStyle(fontSize: 13, color: t.ink),
             ),
           ],
@@ -217,10 +220,10 @@ class _MyBalanceScreenState extends ConsumerState<MyBalanceScreen> {
       _Box(children: [for (final l in lines) _LineRow(l)]),
       if (!meal) ...[
         const SizedBox(height: 16),
-        const _Title('আমার ভাগ কোথায় গেল'),
+        _Title('balance.whereShare'.tr()),
         const SizedBox(height: 8),
         if (b.shared.isEmpty)
-          _Empty('$when এখনো কোনো shared খরচে আপনার ভাগ নেই।')
+          _Empty('balance.noShared'.tr(namedArgs: {'when': when}))
         else
           _Box(
             children: [
@@ -236,10 +239,10 @@ class _MyBalanceScreenState extends ConsumerState<MyBalanceScreen> {
           ),
       ],
       const SizedBox(height: 16),
-      _Title(meal ? 'আমার deposit' : 'আমার Shared deposit'),
+      _Title((meal ? 'balance.myDeposit' : 'balance.mySharedDeposit').tr()),
       const SizedBox(height: 8),
       if (deposits.isEmpty)
-        _Empty('$when ${ledgerName(_ledger)} খাতায় আপনার কোনো জমা নেই।')
+        _Empty('balance.noDeposit'.tr(namedArgs: {'when': when, 'ledger': ledgerName(_ledger)}))
       else
         _Box(
           children: [
@@ -247,7 +250,7 @@ class _MyBalanceScreenState extends ConsumerState<MyBalanceScreen> {
               _Item(
                 icon: d.fromBazar ? Icons.shopping_bag_outlined : Icons.account_balance_wallet_outlined,
                 color: ledgerColor(_ledger),
-                title: d.fromBazar ? 'নিজের টাকায় বাজার' : '${ledgerName(_ledger)} deposit',
+                title: d.fromBazar ? depositNoteText(d) : 'balance.ledgerDeposit'.tr(namedArgs: {'ledger': ledgerName(_ledger)}),
                 sub: depositMeta(d),
                 amount: bnMoney(d.amount),
               ),
@@ -261,11 +264,11 @@ class _MyBalanceScreenState extends ConsumerState<MyBalanceScreen> {
           ),
         ),
         icon: const Icon(Icons.summarize_outlined, size: 20),
-        label: const Text('পুরো mess-এর মাসের Summary দেখুন'),
+        label: Text('balance.viewSummary'.tr()),
       ),
       const SizedBox(height: 14),
       Text(
-        isManager ? 'হিসাব হয় এই মাসের মিল, বাজার, জমা আর shared খরচ থেকে। কিছু বদলালে এখানে সাথে সাথে দেখাবে।' : 'টাকা manager-কে দিন। Manager deposit যোগ করলে এখানে সাথে সাথে দেখাবে। কোনো হিসাব ভুল মনে হলে manager-কে জানান।',
+        (isManager ? 'balance.noteManager' : 'balance.noteMember').tr(),
         style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
       ),
     ];

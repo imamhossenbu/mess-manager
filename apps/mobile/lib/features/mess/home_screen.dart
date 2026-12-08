@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart' show StringTranslateExtension;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -96,7 +97,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (ref.watch(sessionProvider).config?.feature('chat') ?? true)
         ChatTab(active: _tab == 3)
       else
-        const _FeatureOff(title: 'চ্যাট এখন বন্ধ'),
+        _FeatureOff(title: 'home.chatOff'.tr()),
       const _MoreTab(),
     ];
     return PopScope(
@@ -131,12 +132,12 @@ class _BottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
   final int chatUnread;
 
-  static const _items = [
-    (Icons.home_outlined, Icons.home_rounded, 'হোম'),
-    (Icons.restaurant_outlined, Icons.restaurant, 'মিল'),
-    (Icons.shopping_bag_outlined, Icons.shopping_bag, 'বাজার'),
-    (Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, 'চ্যাট'),
-    (Icons.grid_view_outlined, Icons.grid_view_rounded, 'আরও'),
+  static List<(IconData, IconData, String)> get _items => [
+    (Icons.home_outlined, Icons.home_rounded, 'home.nav.home'.tr()),
+    (Icons.restaurant_outlined, Icons.restaurant, 'home.nav.meal'.tr()),
+    (Icons.shopping_bag_outlined, Icons.shopping_bag, 'home.nav.bazar'.tr()),
+    (Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, 'home.nav.chat'.tr()),
+    (Icons.grid_view_outlined, Icons.grid_view_rounded, 'home.nav.more'.tr()),
   ];
 
   @override
@@ -164,7 +165,7 @@ class _BottomNav extends StatelessWidget {
                         Badge(
                           isLabelVisible: i == 3 && chatUnread > 0,
                           label: Text(
-                            chatUnread > 99 ? '৯৯+' : bnDigits(chatUnread),
+                            chatUnread > 99 ? '${bnDigits(99)}+' : bnDigits(chatUnread),
                           ),
                           backgroundColor: AppColors.due,
                           child: Icon(
@@ -236,8 +237,8 @@ class _HomeTab extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           if (s.updateAvailable) ...[
-            const MessageBox(
-              'App-এর নতুন version এসেছে। Play Store থেকে update করে নিন।',
+            MessageBox(
+              'home.updateAvailable'.tr(),
               error: false,
             ),
             const SizedBox(height: 14),
@@ -255,7 +256,7 @@ class _HomeTab extends ConsumerWidget {
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: () => ref.invalidate(homeDataProvider),
-                child: const Text('আবার চেষ্টা করুন'),
+                child: Text('gate.retry'.tr()),
               ),
             ],
             data: (d) => m.isManager
@@ -292,7 +293,7 @@ class _HomeTab extends ConsumerWidget {
       ],
       Semantics(
         button: true,
-        label: 'মাসের Summary দেখুন',
+        label: 'home.viewSummary'.tr(),
         child: GestureDetector(
           onTap: () => _openSummary(context),
           child: _RateCard(d: d),
@@ -303,7 +304,7 @@ class _HomeTab extends ConsumerWidget {
         children: [
           Expanded(
             child: _LedgerTile(
-              label: 'আমার Meal খাতা',
+              label: 'home.myMealLedger'.tr(),
               value: d.m('meal_balance'),
               onTap: () => _openBalance(context, Ledger.meal),
             ),
@@ -311,7 +312,7 @@ class _HomeTab extends ConsumerWidget {
           const SizedBox(width: 12),
           Expanded(
             child: _LedgerTile(
-              label: 'আমার Shared খাতা',
+              label: 'home.mySharedLedger'.tr(),
               value: d.m('shared_balance'),
               onTap: () => _openBalance(context, Ledger.shared),
             ),
@@ -320,8 +321,8 @@ class _HomeTab extends ConsumerWidget {
       ),
       const SizedBox(height: 16),
       _Panel(
-        title: 'আজকের মিল · ${bnDayMonth(d.today)}',
-        action: 'এন্ট্রি দিন',
+        title: 'home.todayMeals'.tr(namedArgs: {'date': bnDayMonth(d.today)}),
+        action: 'home.addEntry'.tr(),
         onAction: () => onOpenTab(1),
         child: _MealCells(counts: d.messMeals, showTotal: true),
       ),
@@ -330,12 +331,12 @@ class _HomeTab extends ConsumerWidget {
         children: [
           _QuickAction(
             icon: Icons.restaurant_outlined,
-            label: 'মিল',
+            label: 'home.nav.meal'.tr(),
             onTap: () => onOpenTab(1),
           ),
           _QuickAction(
             icon: Icons.shopping_bag_outlined,
-            label: 'বাজার',
+            label: 'home.nav.bazar'.tr(),
             onTap: () async {
               final added = await Navigator.of(context).push<bool>(
                 MaterialPageRoute(
@@ -344,7 +345,7 @@ class _HomeTab extends ConsumerWidget {
                 ),
               );
               if (added == true && context.mounted) {
-                showSnack(context, 'বাজার যোগ হয়েছে');
+                showSnack(context, 'home.bazarAdded'.tr());
               }
             },
           ),
@@ -357,7 +358,7 @@ class _HomeTab extends ConsumerWidget {
           ),
           _QuickAction(
             icon: Icons.house_outlined,
-            label: 'Shared খরচ',
+            label: 'home.quickShared'.tr(),
             shared: true,
             onTap: () => Navigator.of(context)
                 .push(MaterialPageRoute(builder: (_) => const SharedScreen())),
@@ -368,16 +369,16 @@ class _HomeTab extends ConsumerWidget {
       _AmberCard(
         onTap: () => onOpenTab(2),
         leading: bazarToday == null ? null : _initial(bazarToday.name),
-        caption: 'আজ বাজারের পালা',
-        title: bazarToday?.name ?? 'এখনো ঠিক করা হয়নি',
+        caption: 'home.bazarTurnToday'.tr(),
+        title: bazarToday?.name ?? 'home.notDecided'.tr(),
         trailing: bazarTomorrow == null
             ? null
-            : 'কাল: ${bazarTomorrow.name.split(' ').first}',
+            : 'home.tomorrowName'.tr(namedArgs: {'name': bazarTomorrow.name.split(' ').first}),
       ),
       const SizedBox(height: 16),
       _SectionTitle(
-        'সাম্প্রতিক পরিবর্তন',
-        action: 'সব দেখুন',
+        'home.recent'.tr(),
+        action: 'home.seeAll'.tr(),
         onAction: () => Navigator.of(context)
             .push(MaterialPageRoute(builder: (_) => const ActivityScreen())),
       ),
@@ -387,7 +388,7 @@ class _HomeTab extends ConsumerWidget {
             ? Padding(
                 padding: EdgeInsets.all(14),
                 child: Text(
-                  'এখনো কোনো হিসাব যোগ হয়নি',
+                  'home.noActivity'.tr(),
                   style: TextStyle(fontSize: 14, color: AppColors.muted),
                 ),
               )
@@ -442,7 +443,7 @@ class _HomeTab extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'স্বাগতম, ${name.split(' ').first}',
+              'home.welcomeName'.tr(namedArgs: {'name': name.split(' ').first}),
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 12),
@@ -450,7 +451,7 @@ class _HomeTab extends ConsumerWidget {
               children: [
                 Expanded(
                   child: _SoftLedger(
-                    label: 'আমার Meal খাতা',
+                    label: 'home.myMealLedger'.tr(),
                     value: d.m('meal_balance'),
                     onTap: () => _openBalance(context, Ledger.meal),
                   ),
@@ -458,7 +459,7 @@ class _HomeTab extends ConsumerWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _SoftLedger(
-                    label: 'আমার Shared খাতা',
+                    label: 'home.mySharedLedger'.tr(),
                     value: d.m('shared_balance'),
                     onTap: () => _openBalance(context, Ledger.shared),
                   ),
@@ -472,11 +473,11 @@ class _HomeTab extends ConsumerWidget {
               children: [
                 Expanded(
                   child: _KeyValue(
-                    'Meal rate এখন ',
-                    '৳${bnNumber(d.t('meal_rate'))}',
+                    'home.mealRateNow'.tr(),
+                    bnMoney(d.t('meal_rate')),
                   ),
                 ),
-                _KeyValue('আমার মিল ', bnNumber(d.m('meals'), maxDecimals: 1)),
+                _KeyValue('home.myMeals'.tr(), bnNumber(d.m('meals'), maxDecimals: 1)),
               ],
             ),
           ],
@@ -484,8 +485,8 @@ class _HomeTab extends ConsumerWidget {
       ),
       const SizedBox(height: 14),
       _Panel(
-        title: 'আজ আমার মিল',
-        action: 'সব দেখুন',
+        title: 'home.myMealsToday'.tr(),
+        action: 'home.seeAll'.tr(),
         onAction: () => onOpenTab(1),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -493,7 +494,7 @@ class _HomeTab extends ConsumerWidget {
             _MealCells(counts: d.myMeals, showTotal: false),
             const SizedBox(height: 10),
             Text(
-              'মিল manager যোগ করে। ভুল মনে হলে মিলে ট্যাপ করে comment দিন।',
+              'home.mealsNote'.tr(),
               style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
           ],
@@ -502,18 +503,18 @@ class _HomeTab extends ConsumerWidget {
       if (d.menu != null && (cfg?.feature('weekly_menu') ?? true)) ...[
         const SizedBox(height: 14),
         _Panel(
-          title: 'আজকের menu',
-          action: 'পুরো সপ্তাহ',
+          title: 'home.todayMenu'.tr(),
+          action: 'home.fullWeek'.tr(),
           onAction: () =>
               Navigator.of(context)
                   .push(MaterialPageRoute(builder: (_) => const MenuScreen())),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final (key, label) in const [
-                ('breakfast', 'সকাল'),
-                ('lunch', 'দুপুর'),
-                ('dinner', 'রাত'),
+              for (final (key, label) in [
+                ('breakfast', 'home.meal.breakfast'.tr()),
+                ('lunch', 'home.meal.lunch'.tr()),
+                ('dinner', 'home.meal.dinner'.tr()),
               ])
                 if ((d.menu![key] ?? const []).isNotEmpty)
                   Padding(
@@ -545,11 +546,11 @@ class _HomeTab extends ConsumerWidget {
           if (cfg?.feature('duty') ?? true) ...[
           Expanded(
             child: _InfoTile(
-              caption: 'আমার পরের duty',
+              caption: 'home.myNextDuty'.tr(),
               onTap: () => Navigator.of(context)
                   .push(MaterialPageRoute(builder: (_) => const DutyScreen())),
               title: duty == null
-                  ? 'এখনো ঠিক হয়নি'
+                  ? 'home.notDecidedShort'.tr()
                   : '${bnRelativeDay(duty.date, d.today)} · ${duty.duty}',
             ),
           ),
@@ -557,10 +558,10 @@ class _HomeTab extends ConsumerWidget {
           ],
           Expanded(
             child: _InfoTile(
-              caption: 'আমার বাজারের পালা',
+              caption: 'home.myBazarTurn'.tr(),
               onTap: () => onOpenTab(2),
               title: bazar == null
-                  ? 'এখনো ঠিক হয়নি'
+                  ? 'home.notDecidedShort'.tr()
                   : bnRelativeDay(bazar.date, d.today) == bnDayMonth(bazar.date)
                   ? bnDayMonth(bazar.date)
                   : '${bnRelativeDay(bazar.date, d.today)}, ${bnDayMonth(bazar.date)}',
@@ -631,7 +632,7 @@ class _Header extends StatelessWidget {
       ...[
         Semantics(
           label: unread > 0
-              ? 'Notification, ${bnDigits(unread)}টি না পড়া'
+              ? 'home.notifUnread'.tr(namedArgs: {'count': bnDigits(unread)})
               : 'Notification',
           button: true,
           child: InkWell(
@@ -668,7 +669,7 @@ class _Header extends StatelessWidget {
                           border: Border.all(color: AppColors.surface, width: 1.5),
                         ),
                         child: Text(
-                          unread > 99 ? '৯৯+' : bnDigits(unread),
+                          unread > 99 ? '${bnDigits(99)}+' : bnDigits(unread),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 10.5,
@@ -729,9 +730,9 @@ class _RateCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'এখনকার Meal Rate',
+                    'home.rateNow'.tr(),
                     style: TextStyle(fontSize: 14, color: Color(0xE6FFFFFF)),
                   ),
                 ),
@@ -756,7 +757,7 @@ class _RateCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 6),
-                      const Text('লাইভ', style: TextStyle(fontSize: 12)),
+                      Text('home.live'.tr(), style: const TextStyle(fontSize: 12)),
                     ],
                   ),
                 ),
@@ -769,10 +770,10 @@ class _RateCard extends StatelessWidget {
               child: Text.rich(
                 TextSpan(
                   children: [
-                    TextSpan(text: '৳${bnNumber(d.t('meal_rate'))}'),
-                    const TextSpan(
-                      text: ' / মিল',
-                      style: TextStyle(
+                    TextSpan(text: bnMoney(d.t('meal_rate'))),
+                    TextSpan(
+                      text: 'home.perMeal'.tr(),
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                         color: Color(0xD9FFFFFF),
@@ -796,7 +797,7 @@ class _RateCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('মোট বাজার', style: dim),
+                      Text('home.totalBazar'.tr(), style: dim),
                       Text(
                         bnMoney(d.t('bazar_total')),
                         style: const TextStyle(
@@ -811,7 +812,7 @@ class _RateCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('মোট মিল', style: dim),
+                      Text('home.totalMeals'.tr(), style: dim),
                       Text(
                         bnNumber(d.t('total_meals'), maxDecimals: 1),
                         style: const TextStyle(
@@ -832,22 +833,22 @@ class _RateCard extends StatelessWidget {
 }
 
 /// +৳ পাবে (green) / −৳ দেবে (orange) / ৳০ সমান
-({Color fg, Color bg, String word}) _tone(num v, {bool member = false}) {
+({Color fg, Color bg, String word}) ledgerTone(num v, {bool member = false}) {
   if (v > 0) {
     return (
       fg: _okGreen,
       bg: AppColors.primarySoft,
-      word: member ? 'পাবেন' : 'পাবে',
+      word: (member ? 'home.tone.getYou' : 'home.tone.get').tr(),
     );
   }
   if (v < 0) {
     return (
       fg: AppColors.due,
       bg: AppColors.dueSoft,
-      word: member ? 'দিতে হবে' : 'দেবে',
+      word: (member ? 'home.tone.oweYou' : 'home.tone.owe').tr(),
     );
   }
-  return (fg: AppColors.muted, bg: AppColors.ground, word: 'হিসাব সমান');
+  return (fg: AppColors.muted, bg: AppColors.ground, word: 'home.tone.even'.tr());
 }
 
 class _LedgerTile extends StatelessWidget {
@@ -858,7 +859,7 @@ class _LedgerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = _tone(value);
+    final t = ledgerTone(value);
     return _WhiteBox(
       child: Material(
         type: MaterialType.transparency,
@@ -922,7 +923,7 @@ class _SoftLedger extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = _tone(value, member: true);
+    final t = ledgerTone(value, member: true);
     final ink = value < 0 ? _dueText : (value > 0 ? _okGreen : AppColors.muted);
     return Material(
       color: t.bg,
@@ -1070,10 +1071,10 @@ class _MealCells extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cells = [
-      ('সকাল', counts.breakfast, false),
-      ('দুপুর', counts.lunch, false),
-      ('রাত', counts.dinner, false),
-      if (showTotal) ('মোট', counts.total, true),
+      ('home.meal.breakfast'.tr(), counts.breakfast, false),
+      ('home.meal.lunch'.tr(), counts.lunch, false),
+      ('home.meal.dinner'.tr(), counts.dinner, false),
+      if (showTotal) ('home.meal.total'.tr(), counts.total, true),
     ];
     return Row(
       children: [
@@ -1311,7 +1312,7 @@ class _NoticeCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            n.urgent ? 'জরুরি Notice' : 'নতুন Notice',
+            (n.urgent ? 'home.notice.urgent' : 'home.notice.new').tr(),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
@@ -1349,7 +1350,7 @@ class _InviteCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                prominent ? 'সদস্যদের যোগ করুন' : 'Invite code',
+                prominent ? 'home.invite.addMembers'.tr() : 'Invite code',
                 style: TextStyle(
                   fontSize: prominent ? 15 : 13,
                   fontWeight: prominent ? FontWeight.w600 : FontWeight.w400,
@@ -1366,18 +1367,18 @@ class _InviteCard extends StatelessWidget {
                 ),
               ),
               Text(
-                'এই code দিয়ে অন্যরা mess-এ যোগ দেবে',
+                'home.invite.hint'.tr(),
                 style: TextStyle(fontSize: 12, color: AppColors.muted),
               ),
             ],
           ),
         ),
         IconButton.filledTonal(
-          tooltip: 'Code copy করুন',
+          tooltip: 'home.invite.copyTip'.tr(),
           icon: const Icon(Icons.copy_rounded),
           onPressed: () {
             Clipboard.setData(ClipboardData(text: code));
-            showSnack(context, 'Invite code copy হয়েছে');
+            showSnack(context, 'home.invite.copied'.tr());
           },
         ),
       ],
@@ -1410,29 +1411,29 @@ class _MoreTab extends ConsumerWidget {
       (
         icon: Icons.receipt_long_outlined,
         color: AppColors.primary,
-        title: 'আমার হিসাব',
-        hint: 'Meal আর Shared খাতা, কত বাকি',
+        title: 'home.more.myBalance'.tr(),
+        hint: 'home.more.myBalanceHint'.tr(),
         onTap: () => _openBalance(context, Ledger.meal),
       ),
       (
         icon: Icons.summarize_outlined,
         color: AppColors.primary,
-        title: 'মাসের Summary',
-        hint: 'Meal rate, সবার হিসাব, মাস বন্ধ',
+        title: 'home.more.summary'.tr(),
+        hint: 'home.more.summaryHint'.tr(),
         onTap: () => _openSummary(context),
       ),
       (
         icon: Icons.account_balance_wallet_outlined,
         color: AppColors.shared,
         title: 'Deposit',
-        hint: 'কে কত টাকা দিয়েছে',
+        hint: 'home.more.depositHint'.tr(),
         onTap: () => open(const DepositScreen()),
       ),
       (
         icon: Icons.house_outlined,
         color: AppColors.shared,
-        title: 'Shared খরচ',
-        hint: 'বাসা ভাড়া, বিদ্যুৎ, গ্যাস, বুয়া',
+        title: 'home.more.shared'.tr(),
+        hint: 'home.more.sharedHint'.tr(),
         onTap: () => open(const SharedScreen()),
       ),
     ];
@@ -1441,7 +1442,7 @@ class _MoreTab extends ConsumerWidget {
         icon: Icons.campaign_outlined,
         color: AppColors.amber,
         title: 'Notice Board',
-        hint: 'মেসের ঘোষণা আর নিয়ম',
+        hint: 'home.more.noticeHint'.tr(),
         onTap: () => open(const NoticesScreen()),
       ),
       if (s.config?.feature('duty') ?? true)
@@ -1449,15 +1450,15 @@ class _MoreTab extends ConsumerWidget {
         icon: Icons.checklist_rounded,
         color: AppColors.amber,
         title: 'Duty Roster',
-        hint: 'বাজার, রান্না, পরিষ্কারের পালা',
+        hint: 'home.more.dutyHint'.tr(),
         onTap: () => open(const DutyScreen()),
       ),
       if (s.config?.feature('weekly_menu') ?? true)
       (
         icon: Icons.restaurant_menu_rounded,
         color: AppColors.amber,
-        title: 'সাপ্তাহিক Menu',
-        hint: 'কোন দিন কী রান্না হবে',
+        title: 'home.more.menu'.tr(),
+        hint: 'home.more.menuHint'.tr(),
         onTap: () => open(const MenuScreen()),
       ),
       if (s.config?.feature('poll') ?? true)
@@ -1465,7 +1466,7 @@ class _MoreTab extends ConsumerWidget {
         icon: Icons.how_to_vote_outlined,
         color: AppColors.amber,
         title: 'Poll',
-        hint: 'ভোট দিয়ে সিদ্ধান্ত নিন',
+        hint: 'home.more.pollHint'.tr(),
         onTap: () => open(const PollsScreen()),
       ),
     ];
@@ -1474,21 +1475,21 @@ class _MoreTab extends ConsumerWidget {
         icon: Icons.group_outlined,
         color: AppColors.primary,
         title: 'Member',
-        hint: m.isManager ? 'Member যোগ, বাদ, manager করা' : 'মেসে কারা আছে',
+        hint: (m.isManager ? 'home.more.memberHintManager' : 'home.more.memberHint').tr(),
         onTap: () => open(const MembersScreen()),
       ),
       (
         icon: Icons.history_rounded,
         color: AppColors.primary,
         title: 'Activity Log',
-        hint: 'কে কখন কী বদলেছে',
+        hint: 'home.more.activityHint'.tr(),
         onTap: () => open(const ActivityScreen()),
       ),
       (
         icon: Icons.settings_outlined,
         color: AppColors.primary,
         title: 'Settings',
-        hint: 'Profile, password, মেসের নিয়ম',
+        hint: 'home.more.settingsHint'.tr(),
         onTap: () => open(const SettingsScreen()),
       ),
     ];
@@ -1496,9 +1497,9 @@ class _MoreTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 20, 18, 24),
       children: [
-        const Text(
-          'আরও',
-          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+        Text(
+          'home.nav.more'.tr(),
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 16),
         _WhiteBox(
@@ -1563,28 +1564,28 @@ class _MoreTab extends ConsumerWidget {
           _InviteCard(code: m.inviteCode),
         ],
         const SizedBox(height: 22),
-        _MoreGroup(title: 'হিসাব-নিকাশ', items: money),
+        _MoreGroup(title: 'home.more.groupMoney'.tr(), items: money),
         const SizedBox(height: 22),
-        _MoreGroup(title: 'মেসের কাজ', items: life),
+        _MoreGroup(title: 'home.more.groupLife'.tr(), items: life),
         const SizedBox(height: 22),
-        _MoreGroup(title: 'মেস', items: mess),
+        _MoreGroup(title: 'home.more.groupMess'.tr(), items: mess),
         const SizedBox(height: 22),
         _MoreGroup(
-          title: 'সাহায্য',
+          title: 'home.more.groupHelp'.tr(),
           items: [
             (
               icon: Icons.support_agent_rounded,
               color: AppColors.shared,
-              title: 'Help ও Support',
-              hint: 'হিসাব বা app নিয়ে প্রশ্ন, উত্তর দেবে app-এর টিম',
+              title: 'home.more.support'.tr(),
+              hint: 'home.more.supportHint'.tr(),
               onTap: () => open(const SupportScreen()),
             ),
             if (m.isManager)
               (
                 icon: Icons.forum_outlined,
                 color: AppColors.shared,
-                title: 'Admin টিমকে লিখুন',
-                hint: 'Manager হিসেবে app-এর টিমের সাথে সরাসরি কথা',
+                title: 'home.more.adminChat'.tr(),
+                hint: 'home.more.adminChatHint'.tr(),
                 onTap: () => open(const AdminChatScreen()),
               ),
           ],
@@ -1601,7 +1602,7 @@ class _MoreTab extends ConsumerWidget {
                     color: AppColors.due,
                   ),
                   title: Text(
-                    'Mess ছেড়ে দিন',
+                    'home.more.leave'.tr(),
                     style: TextStyle(color: AppColors.due),
                   ),
                   onTap: () => confirmLeaveMess(context, s),
@@ -1705,7 +1706,7 @@ class _FeatureOff extends StatelessWidget {
           Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           Text(
-            'কিছু সময়ের জন্য বন্ধ রাখা হয়েছে। শীঘ্রই আবার চালু হবে।',
+            'home.featureOff'.tr(),
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.muted),
           ),
