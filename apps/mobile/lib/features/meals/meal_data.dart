@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -36,7 +37,7 @@ final messMembersProvider = FutureProvider.autoDispose<List<MemberLite>>((ref) a
         userId: r['user_id'] as String,
         name: ((r['profiles'] as Map?)?['full_name'] as String?)?.trim().isNotEmpty == true
             ? (r['profiles'] as Map)['full_name'] as String
-            : 'নাম নেই',
+            : 'meals.noName'.tr(),
         active: r['left_at'] == null,
         isManager: r['role'] == 'manager',
       ),
@@ -44,6 +45,14 @@ final messMembersProvider = FutureProvider.autoDispose<List<MemberLite>>((ref) a
   // List.sort is not stable: split instead, keeping join order inside each group
   return [...list.where((m) => m.active), ...list.where((m) => !m.active)];
 });
+
+/// Column names for [breakfast, lunch, dinner, guest], in the current language.
+List<String> get mealColumnLabels => [
+  'meals.time.breakfast'.tr(),
+  'meals.time.lunch'.tr(),
+  'meals.time.dinner'.tr(),
+  'meals.time.guest'.tr(),
+];
 
 /// [breakfast, lunch, dinner, guest]
 typedef MealRow = List<num>;

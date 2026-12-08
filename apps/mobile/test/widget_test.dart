@@ -1212,6 +1212,54 @@ void main() {
     });
   });
 
+  group('bazar, deposit, shared, meals and menu text in English', () {
+    tearDown(() => useLanguage(AppLanguage.bn));
+    Deposit dep({String? method}) => Deposit.fromRow({
+      'id': 'x',
+      'user_id': 'u',
+      'ledger': 'meal',
+      'amount': 1,
+      'date': '2026-12-06',
+      'method': method,
+      'note': null,
+    });
+    test('labels follow a language switch', () async {
+      expect(mealTimes.map((e) => e.$2), ['সকাল', 'দুপুর', 'রাত']);
+      expect(methodLabel('other'), 'অন্যভাবে');
+      expect(categoryLabel('ভাড়া'), 'ভাড়া');
+      await useLanguage(AppLanguage.en);
+      expect(mealTimes.map((e) => e.$1), ['breakfast', 'lunch', 'dinner']);
+      expect(mealTimes.map((e) => e.$2), ['Breakfast', 'Lunch', 'Dinner']);
+      expect(methodLabel('other'), 'Other');
+      expect(methodLabel('bkash'), 'bKash');
+      expect(categoryLabel('ভাড়া'), 'Rent');
+      expect(categoryLabel('অন্য'), 'Other');
+      expect(sharedCategories.first.$1, 'ভাড়া');
+    });
+    test('dates, meta and week label', () async {
+      await useLanguage(AppLanguage.en);
+      expect(bnFullDate(DateTime(2026, 12, 7)), '7 December 2026, Monday');
+      expect(depositMeta(dep(method: 'bkash')), '6 December · bKash');
+      expect(menuWeekLabel(DateTime(2026, 12, 5)), '5 – 11 December');
+      expect(splitMenuItems(' Dal, Rice ,, Egg '), ['Dal', 'Rice', 'Egg']);
+    });
+    test('split summary', () async {
+      SharedExpense e(bool custom) => SharedExpense.fromRow({
+        'id': 'x',
+        'date': '2026-12-01',
+        'title': 't',
+        'amount': 1800,
+        'split': custom ? 'custom' : 'equal',
+        'shared_expense_shares': [
+          for (final u in ['a', 'b', 'c', 'd', 'e']) {'user_id': u, 'amount': 360},
+        ],
+      });
+      await useLanguage(AppLanguage.en);
+      expect(splitSummary(e(false)), '5 people, equal split · ৳360 each');
+      expect(splitSummary(e(true)), 'Custom split · 5 people');
+    });
+  });
+
   group('gate texts', () {
     tearDown(() => useLanguage(AppLanguage.bn));
 

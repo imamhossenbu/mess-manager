@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,7 +28,12 @@ class _BazarRotationScreenState extends ConsumerState<BazarRotationScreen> {
   bool _saving = false;
   String? _error;
 
-  static const _steps = [(1, 'প্রতিদিন'), (2, '২ দিন পরপর'), (3, '৩ দিন পরপর'), (7, 'সপ্তাহে একবার')];
+  List<(int, String)> get _steps => [
+    (1, 'bazar.rotation.daily'.tr()),
+    (2, 'bazar.rotation.every'.tr(namedArgs: {'n': bnDigits(2)})),
+    (3, 'bazar.rotation.every'.tr(namedArgs: {'n': bnDigits(3)})),
+    (7, 'bazar.rotation.weekly'.tr()),
+  ];
 
   void _init(List<MemberLite> members) {
     if (_order != null) return;
@@ -39,7 +45,7 @@ class _BazarRotationScreenState extends ConsumerState<BazarRotationScreen> {
 
   Future<void> _save() async {
     final rotation = _order!.where((u) => !_off.contains(u)).toList();
-    if (rotation.isEmpty) return setState(() => _error = 'অন্তত একজনকে পালায় রাখুন');
+    if (rotation.isEmpty) return setState(() => _error = 'bazar.rotation.needOne'.tr());
     setState(() {
       _saving = true;
       _error = null;
@@ -68,7 +74,7 @@ class _BazarRotationScreenState extends ConsumerState<BazarRotationScreen> {
   Widget build(BuildContext context) {
     final members = ref.watch(messMembersProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('বাজারের পালা সাজান')),
+      appBar: AppBar(title: Text('bazar.rotation.title'.tr())),
       body: members.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Padding(padding: const EdgeInsets.all(18), child: MessageBox(friendlyError(e))),
@@ -82,7 +88,7 @@ class _BazarRotationScreenState extends ConsumerState<BazarRotationScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
             children: [
-              const Text('কত দিন পরপর পালা ঘুরবে', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              Text('bazar.rotation.every_label'.tr(), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -107,17 +113,20 @@ class _BazarRotationScreenState extends ConsumerState<BazarRotationScreen> {
                 ],
               ),
               const SizedBox(height: 18),
-              const Text('কবে থেকে শুরু', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              Text('bazar.rotation.startLabel'.tr(), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               PillTabs(
-                labels: ['আজ (${bnDayMonth(today)})', 'কাল (${bnDayMonth(today.add(const Duration(days: 1)))})'],
+                labels: [
+                  'bazar.rotation.startToday'.tr(namedArgs: {'date': bnDayMonth(today)}),
+                  'bazar.rotation.startTomorrow'.tr(namedArgs: {'date': bnDayMonth(today.add(const Duration(days: 1)))}),
+                ],
                 index: _startTomorrow ? 1 : 0,
                 onChanged: (i) => setState(() => _startTomorrow = i == 1),
               ),
               const SizedBox(height: 18),
-              const Text('পালার ক্রম', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+              Text('bazar.rotation.orderLabel'.tr(), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               Text(
-                'টেনে উপরে-নিচে সরান। টিক তুলে দিলে সেই জন পালায় থাকবে না।',
+                'bazar.rotation.orderHint'.tr(),
                 style: TextStyle(fontSize: 12, color: AppColors.muted),
               ),
               const SizedBox(height: 8),
@@ -151,15 +160,19 @@ class _BazarRotationScreenState extends ConsumerState<BazarRotationScreen> {
                             ),
                           ),
                           subtitle: _off.contains(order[i])
-                              ? const Text('পালায় নেই')
+                              ? Text('bazar.rotation.notIn'.tr())
                               : Text(
-                                  'প্রথম পালা: ${bnDayMonth(start.add(Duration(days: inTurn.indexOf(order[i]) * _step)))}',
+                                  'bazar.rotation.firstTurn'.tr(
+                                    namedArgs: {
+                                      'date': bnDayMonth(start.add(Duration(days: inTurn.indexOf(order[i]) * _step))),
+                                    },
+                                  ),
                                 ),
                           trailing: ReorderableDragStartListener(
                             index: i,
-                            child: const Padding(
-                              padding: EdgeInsets.all(8),
-                              child: Icon(Icons.drag_handle_rounded, semanticLabel: 'সরান'),
+                            child: Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: Icon(Icons.drag_handle_rounded, semanticLabel: 'bazar.rotation.move'.tr()),
                             ),
                           ),
                         ),
@@ -168,8 +181,8 @@ class _BazarRotationScreenState extends ConsumerState<BazarRotationScreen> {
                 ),
               ),
               const SizedBox(height: 14),
-              const MessageBox(
-                'সেভ করলে সামনের ৩০ দিনের পালা নতুন করে সাজানো হবে। যেগুলো হয়ে গেছে সেগুলো বদলাবে না।',
+              MessageBox(
+                'bazar.rotation.saveNote'.tr(),
                 error: false,
               ),
               if (_error != null) ...[const SizedBox(height: 12), MessageBox(_error!)],
@@ -183,7 +196,7 @@ class _BazarRotationScreenState extends ConsumerState<BazarRotationScreen> {
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: AppColors.line)),
           ),
-          child: PrimaryButton(label: 'পালা সেভ করুন', loading: _saving, onPressed: _order == null ? null : _save),
+          child: PrimaryButton(label: 'bazar.rotation.save'.tr(), loading: _saving, onPressed: _order == null ? null : _save),
         ),
       ),
     );

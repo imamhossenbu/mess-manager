@@ -131,18 +131,20 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                '${ledgerName(_ledger)} খাতায় মোট জমা · ${bnMonthYear(_month).split(' ').first}',
+                                'deposit.heroTotal'.tr(
+                                  namedArgs: {'ledger': ledgerName(_ledger), 'month': 'common.month.${_month.month}'.tr()},
+                                ),
                                 style: const TextStyle(fontSize: 14, color: Colors.white),
                               ),
                             ),
                             IconButton(
-                              tooltip: 'আগের মাস',
+                              tooltip: 'common.prevMonth'.tr(),
                               color: Colors.white,
                               onPressed: () => _shiftMonth(-1),
                               icon: const Icon(Icons.chevron_left_rounded),
                             ),
                             IconButton(
-                              tooltip: 'পরের মাস',
+                              tooltip: 'common.nextMonth'.tr(),
                               color: Colors.white,
                               disabledColor: Colors.white38,
                               onPressed: isCurrent ? null : () => _shiftMonth(1),
@@ -157,8 +159,8 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                         const SizedBox(height: 4),
                         Text(
                           _ledger == Ledger.meal
-                              ? 'এই টাকা শুধু বাজার আর মিলের হিসাবে যাবে'
-                              : 'এই টাকা শুধু ভাড়া, বিল, বুয়ার হিসাবে যাবে',
+                              ? 'deposit.heroMeal'.tr()
+                              : 'deposit.heroShared'.tr(),
                           style: const TextStyle(fontSize: 13, color: Colors.white),
                         ),
                       ],
@@ -166,14 +168,14 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    isCurrent ? 'এ মাসের deposit' : '${bnMonthYear(_month)}-এর deposit',
+                    isCurrent ? 'deposit.thisMonth'.tr() : 'deposit.ofMonth'.tr(namedArgs: {'month': bnMonthYear(_month)}),
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
                   if (_error != null) ...[
                     MessageBox(_error!),
                     const SizedBox(height: 12),
-                    OutlinedButton(onPressed: _load, child: const Text('আবার চেষ্টা করুন')),
+                    OutlinedButton(onPressed: _load, child: Text('gate.retry'.tr())),
                   ] else if (list == null)
                     const Padding(
                       padding: EdgeInsets.only(top: 50),
@@ -188,8 +190,8 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                           const SizedBox(height: 10),
                           Text(
                             isManager
-                                ? 'এই মাসে ${ledgerName(_ledger)} খাতায় এখনো কেউ টাকা জমা দেয়নি।\nকেউ টাকা দিলে নিচের button থেকে যোগ করুন।'
-                                : 'এই মাসে ${ledgerName(_ledger)} খাতায় এখনো কেউ টাকা জমা দেয়নি।',
+                                ? 'deposit.emptyManager'.tr(namedArgs: {'ledger': ledgerName(_ledger)})
+                                : 'deposit.empty'.tr(namedArgs: {'ledger': ledgerName(_ledger)}),
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: 15, color: AppColors.muted),
                           ),
@@ -210,7 +212,7 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                             if (i > 0) Divider(height: 1, color: AppColors.lineSoft),
                             _DepositRow(
                               deposit: list[i],
-                              name: names[list[i].userId] ?? 'কেউ',
+                              name: names[list[i].userId] ?? 'deposit.someone'.tr(),
                               // a deposit from a self-paid bazar is discussed (and fixed) on that bazar
                               onTap: () async {
                                 final d = list[i];
@@ -238,7 +240,7 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                   style: FilledButton.styleFrom(backgroundColor: c),
                   onPressed: () => _openForm(),
                   icon: const Icon(Icons.add_rounded),
-                  label: Text('${ledgerName(_ledger)} deposit যোগ'),
+                  label: Text('deposit.addButton'.tr(namedArgs: {'ledger': ledgerName(_ledger)})),
                 ),
               ),
             )
@@ -332,7 +334,7 @@ class _DepositFormState extends ConsumerState<DepositForm> {
       initial: _date,
       first: DateTime(today.year - 1),
       last: today,
-      title: 'কবে টাকা দিয়েছে',
+      title: 'deposit.dateTitle'.tr(),
       color: ledgerColor(widget.ledger),
     );
     if (d != null) setState(() => _date = d);
@@ -341,10 +343,10 @@ class _DepositFormState extends ConsumerState<DepositForm> {
   Future<void> _save() async {
     final amount = parseAmount(_amount.text);
     if (_user == null) {
-      return setState(() => _error = 'কে টাকা দিয়েছে বেছে নিন');
+      return setState(() => _error = 'deposit.needUser'.tr());
     }
     if (amount == null) {
-      return setState(() => _error = 'সঠিক টাকার পরিমাণ লিখুন');
+      return setState(() => _error = 'deposit.needAmount'.tr());
     }
     setState(() {
       _saving = true;
@@ -364,7 +366,7 @@ class _DepositFormState extends ConsumerState<DepositForm> {
         note: _note.text,
       );
       if (mounted) {
-        Navigator.of(context).pop(_editing ? 'Deposit আপডেট হয়েছে' : 'Deposit যোগ হয়েছে');
+        Navigator.of(context).pop(_editing ? 'deposit.updated'.tr() : 'deposit.added'.tr());
       }
     } catch (e) {
       if (mounted) setState(() => _error = friendlyError(e));
@@ -376,17 +378,17 @@ class _DepositFormState extends ConsumerState<DepositForm> {
   Future<void> _delete() async {
     final ok = await showConfirmDialog(
       context,
-      title: 'Deposit মুছবেন?',
-      message: '${bnMoney(widget.existing!.amount)}-এর এই জমা মুছে গেলে পাবে/দেবে আবার হিসাব হবে।',
-      cancelLabel: 'না',
-      confirmLabel: 'মুছুন',
+      title: 'deposit.deleteTitle'.tr(),
+      message: 'deposit.deleteMessage'.tr(namedArgs: {'amount': bnMoney(widget.existing!.amount)}),
+      cancelLabel: 'deposit.no'.tr(),
+      confirmLabel: 'deposit.delete'.tr(),
       danger: true,
     );
     if (ok != true) return;
     setState(() => _saving = true);
     try {
       await ref.read(sessionProvider).client.from('deposits').delete().eq('id', widget.existing!.id);
-      if (mounted) Navigator.of(context).pop('Deposit মুছে ফেলা হয়েছে');
+      if (mounted) Navigator.of(context).pop('deposit.deleted'.tr());
     } catch (e) {
       if (mounted) setState(() => _error = friendlyError(e));
     } finally {
@@ -426,21 +428,21 @@ class _DepositFormState extends ConsumerState<DepositForm> {
                   Expanded(
                     child: Text(
                       _editing
-                          ? '${ledgerName(widget.ledger)} deposit এডিট'
-                          : '${ledgerName(widget.ledger)} deposit যোগ',
+                          ? 'deposit.formEdit'.tr(namedArgs: {'ledger': ledgerName(widget.ledger)})
+                          : 'deposit.formAdd'.tr(namedArgs: {'ledger': ledgerName(widget.ledger)}),
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                     ),
                   ),
                   if (_editing)
                     IconButton(
-                      tooltip: 'Deposit মুছুন',
+                      tooltip: 'deposit.deleteTooltip'.tr(),
                       onPressed: _saving ? null : _delete,
                       icon: Icon(Icons.delete_outline, color: AppColors.danger),
                     ),
                 ],
               ),
               const SizedBox(height: 12),
-              const FieldLabel('কে টাকা দিয়েছে'),
+              FieldLabel('deposit.who'.tr()),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -450,21 +452,21 @@ class _DepositFormState extends ConsumerState<DepositForm> {
                 ],
               ),
               const SizedBox(height: 14),
-              const FieldLabel('টাকা'),
+              FieldLabel('deposit.amount'.tr()),
               TextField(
                 controller: _amount,
                 autofocus: false,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.]')), const BnDigitsFormatter()],
+                inputFormatters: [FilteringTextInputFormatter.allow(amountChars), const BnDigitsFormatter()],
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 decoration: InputDecoration(
-                  hintText: '০',
-                  prefixText: '৳ ',
+                  hintText: bnDigits(0),
+                  prefixText: '$takaSign ',
                   prefixStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.muted),
                 ),
               ),
               const SizedBox(height: 14),
-              const FieldLabel('কীভাবে দিয়েছে'),
+              FieldLabel('deposit.how'.tr()),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -474,7 +476,7 @@ class _DepositFormState extends ConsumerState<DepositForm> {
                 ],
               ),
               const SizedBox(height: 14),
-              const FieldLabel('তারিখ'),
+              FieldLabel('deposit.date'.tr()),
               InkWell(
                 onTap: _pickDate,
                 borderRadius: BorderRadius.circular(12),
@@ -484,12 +486,12 @@ class _DepositFormState extends ConsumerState<DepositForm> {
                 ),
               ),
               const SizedBox(height: 14),
-              FieldLabel((_method ?? 'cash') == 'cash' ? 'নোট (ঐচ্ছিক)' : 'Transaction ID (ঐচ্ছিক)'),
+              FieldLabel((_method ?? 'cash') == 'cash' ? 'deposit.noteCash'.tr() : 'deposit.noteTx'.tr()),
               TextField(
                 controller: _note,
                 maxLength: 60,
                 decoration: InputDecoration(
-                  hintText: (_method ?? 'cash') == 'cash' ? 'যেমন: অর্ধেক দিয়েছে' : 'যেমন: BK7Q2M9XZ1',
+                  hintText: (_method ?? 'cash') == 'cash' ? 'deposit.noteHintCash'.tr() : 'deposit.noteHintTx'.tr(),
                   counterText: '',
                 ),
               ),
@@ -504,7 +506,7 @@ class _DepositFormState extends ConsumerState<DepositForm> {
                         height: 22,
                         child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
                       )
-                    : const Text('সেভ করুন'),
+                    : Text('deposit.save'.tr()),
               ),
             ],
           ),

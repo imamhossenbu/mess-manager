@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,10 +17,10 @@ import 'shared_data.dart';
 /// "৫ জনে সমান ভাগ · ৳৩৬০ করে" or "Custom ভাগ · ৪ জন"
 String splitSummary(SharedExpense e) {
   final n = e.shares.length;
-  if (e.custom) return 'Custom ভাগ · ${bnDigits(n)} জন';
-  if (n == 0) return 'সমান ভাগ';
+  if (e.custom) return 'shared.split.custom'.plural(n, args: [bnDigits(n)]);
+  if (n == 0) return 'shared.split.equal'.tr();
   final min = e.shares.values.reduce((a, b) => a < b ? a : b);
-  return '${bnDigits(n)} জনে সমান ভাগ · ${bnMoney(min)} করে';
+  return 'shared.split.equalEach'.plural(n, args: [bnDigits(n), bnMoney(min)]);
 }
 
 /// Month's shared costs (rent, bills, buya…). Managers add/edit; members view and see their share.
@@ -63,7 +64,7 @@ class _SharedScreenState extends ConsumerState<SharedScreen> {
     final changed = await Navigator.of(context)
         .push<bool>(MaterialPageRoute(builder: (_) => AddSharedScreen(existing: existing)));
     if (changed == true) {
-      if (mounted) showSnack(context, existing == null ? 'Shared খরচ যোগ হয়েছে' : 'Shared খরচ আপডেট হয়েছে');
+      if (mounted) showSnack(context, existing == null ? 'shared.added'.tr() : 'shared.updated'.tr());
       await _load();
     }
   }
@@ -76,10 +77,10 @@ class _SharedScreenState extends ConsumerState<SharedScreen> {
     final list = _list;
     final today = todayBd();
     final isCurrent = _month == DateTime(today.year, today.month);
-    final monthName = bnMonthYear(_month).split(' ').first;
+    final monthName = 'common.month.${_month.month}'.tr();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Shared খরচ')),
+      appBar: AppBar(title: Text('shared.title'.tr())),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(messMembersProvider);
@@ -98,18 +99,18 @@ class _SharedScreenState extends ConsumerState<SharedScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          '$monthName মাসে মোট shared খরচ',
+                          'shared.monthTotal'.tr(namedArgs: {'month': monthName}),
                           style: const TextStyle(fontSize: 14, color: Colors.white),
                         ),
                       ),
                       IconButton(
-                        tooltip: 'আগের মাস',
+                        tooltip: 'common.prevMonth'.tr(),
                         color: Colors.white,
                         onPressed: () => _shiftMonth(-1),
                         icon: const Icon(Icons.chevron_left_rounded),
                       ),
                       IconButton(
-                        tooltip: 'পরের মাস',
+                        tooltip: 'common.nextMonth'.tr(),
                         color: Colors.white,
                         disabledColor: Colors.white38,
                         onPressed: isCurrent ? null : () => _shiftMonth(1),
@@ -123,7 +124,7 @@ class _SharedScreenState extends ConsumerState<SharedScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    list == null ? '' : 'আমার ভাগ ${bnMoney(myShareTotal(list, me))}',
+                    list == null ? '' : 'shared.myShareTotal'.tr(namedArgs: {'amount': bnMoney(myShareTotal(list, me))}),
                     style: const TextStyle(fontSize: 14, color: Colors.white),
                   ),
                 ],
@@ -131,14 +132,14 @@ class _SharedScreenState extends ConsumerState<SharedScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              isCurrent ? 'এ মাসের খরচ' : '${bnMonthYear(_month)}-এর খরচ',
+              isCurrent ? 'shared.thisMonth'.tr() : 'shared.ofMonth'.tr(namedArgs: {'month': bnMonthYear(_month)}),
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             if (_error != null) ...[
               MessageBox(_error!),
               const SizedBox(height: 12),
-              OutlinedButton(onPressed: _load, child: const Text('আবার চেষ্টা করুন')),
+              OutlinedButton(onPressed: _load, child: Text('gate.retry'.tr())),
             ] else if (list == null)
               const Padding(
                 padding: EdgeInsets.only(top: 50),
@@ -153,8 +154,8 @@ class _SharedScreenState extends ConsumerState<SharedScreen> {
                     const SizedBox(height: 10),
                     Text(
                       isManager
-                          ? 'এই মাসে এখনো কোনো shared খরচ যোগ হয়নি।\nভাড়া, বিল, বুয়ার টাকা নিচের button থেকে যোগ করুন।'
-                          : 'এই মাসে এখনো কোনো shared খরচ যোগ হয়নি।',
+                          ? 'shared.emptyManager'.tr()
+                          : 'shared.empty'.tr(),
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 15, color: AppColors.muted),
                     ),
@@ -183,7 +184,7 @@ class _SharedScreenState extends ConsumerState<SharedScreen> {
                   style: FilledButton.styleFrom(backgroundColor: AppColors.shared),
                   onPressed: () => _openForm(),
                   icon: const Icon(Icons.add_rounded),
-                  label: const Text('Shared খরচ যোগ'),
+                  label: Text('shared.addButton'.tr()),
                 ),
               ),
             )
@@ -239,7 +240,7 @@ class _ExpenseCard extends StatelessWidget {
               children: [
                 Text(bnMoney(expense.amount), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 Text(
-                  myShare == null ? 'আমার ভাগ নেই' : 'আমার ${bnMoney(myShare!)}',
+                  myShare == null ? 'shared.noShare'.tr() : 'shared.myShare'.tr(namedArgs: {'amount': bnMoney(myShare!)}),
                   style: TextStyle(fontSize: 12, color: AppColors.shared),
                 ),
               ],

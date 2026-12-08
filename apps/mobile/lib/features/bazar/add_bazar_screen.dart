@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,7 +75,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
       initial: _date,
       first: DateTime(today.year - 1),
       last: today,
-      title: 'বাজারের তারিখ',
+      title: 'bazar.add.dateTitle'.tr(),
     );
     if (d == null || d == _date) return;
     final monthChanged = d.month != _date.month || d.year != _date.year;
@@ -91,7 +92,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
       if (f == null) return;
       final bytes = await f.readAsBytes();
       if (bytes.length > 5 * 1024 * 1024) {
-        if (mounted) showSnack(context, 'ছবিটা ৫ MB-এর বেশি বড়। ছোট ছবি দিন।', kind: ToastKind.error);
+        if (mounted) showSnack(context, 'bazar.add.photoTooBig'.tr(), kind: ToastKind.error);
         return;
       }
       setState(() {
@@ -99,7 +100,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
         _newReceiptBytes = bytes;
       });
     } catch (e) {
-      if (mounted) showSnack(context, 'ছবি নেওয়া যায়নি', kind: ToastKind.error);
+      if (mounted) showSnack(context, 'bazar.add.photoFailed'.tr(), kind: ToastKind.error);
     }
   }
 
@@ -113,7 +114,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
         children: [
           ListTile(
             leading: const Icon(Icons.photo_camera_outlined),
-            title: const Text('ছবি তুলুন'),
+            title: Text('bazar.add.takePhoto'.tr()),
             onTap: () {
               Navigator.pop(c);
               _pickReceipt(ImageSource.camera);
@@ -121,7 +122,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Gallery থেকে নিন'),
+            title: Text('bazar.add.fromGallery'.tr()),
             onTap: () {
               Navigator.pop(c);
               _pickReceipt(ImageSource.gallery);
@@ -130,7 +131,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
           if (_newReceipt != null || _receiptPath != null)
             ListTile(
               leading: Icon(Icons.delete_outline, color: AppColors.danger),
-              title: Text('ছবি সরান', style: TextStyle(color: AppColors.danger)),
+              title: Text('bazar.add.removePhoto'.tr(), style: TextStyle(color: AppColors.danger)),
               onTap: () {
                 Navigator.pop(c);
                 setState(() {
@@ -147,8 +148,8 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
 
   Future<void> _save() async {
     final amount = parseAmount(_amount.text);
-    if (amount == null) return setState(() => _error = 'সঠিক টাকার পরিমাণ লিখুন');
-    if (_shopper == null) return setState(() => _error = 'কে বাজার করেছে বেছে নিন');
+    if (amount == null) return setState(() => _error = 'bazar.add.needAmount'.tr());
+    if (_shopper == null) return setState(() => _error = 'bazar.add.needShopper'.tr());
     setState(() {
       _saving = true;
       _error = null;
@@ -201,10 +202,10 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
   Future<void> _delete() async {
     final ok = await showConfirmDialog(
       context,
-      title: 'বাজার মুছবেন?',
-      message: '${bnMoney(widget.existing!.amount)}-এর এই বাজার মুছে গেলে meal rate আবার হিসাব হবে।',
-      cancelLabel: 'না',
-      confirmLabel: 'মুছুন',
+      title: 'bazar.add.deleteTitle'.tr(),
+      message: 'bazar.add.deleteMessage'.tr(namedArgs: {'amount': bnMoney(widget.existing!.amount)}),
+      cancelLabel: 'bazar.add.no'.tr(),
+      confirmLabel: 'bazar.add.delete'.tr(),
       danger: true,
     );
     if (ok != true) return;
@@ -242,11 +243,11 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_editing ? 'বাজার এডিট করুন' : 'বাজার যোগ করুন'),
+        title: Text(_editing ? 'bazar.add.titleEdit'.tr() : 'bazar.add.titleAdd'.tr()),
         actions: [
           if (_editing)
             IconButton(
-              tooltip: 'বাজার মুছুন',
+              tooltip: 'bazar.add.deleteTooltip'.tr(),
               onPressed: _saving ? null : _delete,
               icon: Icon(Icons.delete_outline, color: AppColors.danger),
             ),
@@ -256,7 +257,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
         padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
         children: [
           Center(
-            child: Text('মোট টাকা', style: TextStyle(fontSize: 14, color: AppColors.muted)),
+            child: Text('bazar.add.total'.tr(), style: TextStyle(fontSize: 14, color: AppColors.muted)),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -264,7 +265,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                '৳',
+                takaSign,
                 style: TextStyle(fontSize: 30, fontWeight: FontWeight.w600, color: AppColors.muted),
               ),
               const SizedBox(width: 4),
@@ -276,13 +277,13 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
                     autofocus: !_editing,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.]')),
+                      FilteringTextInputFormatter.allow(amountChars),
                       const BnDigitsFormatter(),
                     ],
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w700),
-                    decoration: const InputDecoration(
-                      hintText: '০',
+                    decoration: InputDecoration(
+                      hintText: bnDigits(0),
                       filled: false,
                       border: InputBorder.none,
                       enabledBorder: InputBorder.none,
@@ -295,7 +296,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
             ],
           ),
           const SizedBox(height: 18),
-          const Text('কে বাজার করেছে', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          Text('bazar.add.who'.tr(), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -322,7 +323,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
           if (!_editing && turnName != null) ...[
             const SizedBox(height: 6),
             Text(
-              'আজকের পালা অনুযায়ী ${firstName(turnName)} নিজে থেকেই বাছাই হয়ে আছে',
+              'bazar.add.turnPicked'.tr(namedArgs: {'name': firstName(turnName)}),
               style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
           ],
@@ -334,7 +335,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
             onChanged: (v) => setState(() => _paidBySelf = v),
           ),
           const SizedBox(height: 18),
-          const FieldLabel('তারিখ'),
+          FieldLabel('bazar.add.date'.tr()),
           InkWell(
             onTap: _pickDate,
             borderRadius: BorderRadius.circular(12),
@@ -344,25 +345,25 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          const FieldLabel('কী কী কেনা হয়েছে'),
+          FieldLabel('bazar.add.items'.tr()),
           TextField(
             controller: _items,
             minLines: 3,
             maxLines: 6,
             maxLength: 1000,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'যেমন: চাল ৫ কেজি, ডিম ২ ডজন, পেঁয়াজ', counterText: ''),
+            decoration: InputDecoration(hintText: 'bazar.add.itemsHint'.tr(), counterText: ''),
           ),
           const SizedBox(height: 18),
           Text.rich(
             TextSpan(
               children: [
                 TextSpan(
-                  text: 'রশিদের ছবি ',
+                  text: 'bazar.add.receipt'.tr(),
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
                 TextSpan(
-                  text: '(ঐচ্ছিক)',
+                  text: 'bazar.add.optional'.tr(),
                   style: TextStyle(color: AppColors.muted),
                 ),
               ],
@@ -380,7 +381,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
             ],
           ),
           const SizedBox(height: 6),
-          Text('চাইলে দিন, না দিলেও বাজার সেভ হবে', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text('bazar.add.receiptHint'.tr(), style: TextStyle(fontSize: 12, color: AppColors.muted)),
           const SizedBox(height: 18),
           if (preview != null)
             Container(
@@ -388,19 +389,19 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
               decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(14)),
               child: preview.meals <= 0
                   ? Text(
-                      'এই মাসে মিল যোগ হলে meal rate হিসাব হবে',
+                      'bazar.add.noMealsYet'.tr(),
                       style: TextStyle(fontSize: 14, color: AppColors.primaryDark),
                     )
                   : Row(
                       children: [
                         Expanded(
                           child: Text(
-                            'সেভ করলে নতুন meal rate',
+                            'bazar.add.newRate'.tr(),
                             style: TextStyle(fontSize: 14, color: AppColors.primaryDark),
                           ),
                         ),
                         Text(
-                          '৳${bnNumber(preview.before)} → ৳${bnNumber(preview.after)}',
+                          '$takaSign${bnNumber(preview.before)} → $takaSign${bnNumber(preview.after)}',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
@@ -419,7 +420,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: AppColors.line)),
           ),
-          child: PrimaryButton(label: 'সেভ করুন', loading: _saving, onPressed: _save),
+          child: PrimaryButton(label: 'bazar.add.save'.tr(), loading: _saving, onPressed: _save),
         ),
       ),
     );
@@ -436,8 +437,10 @@ class _SelfPaidCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final who = shopperName == null ? 'যে বাজার করেছে তার' : '${firstName(shopperName!)}-এর';
-    final money = amount > 0 ? bnMoney(amount) : 'এই টাকা';
+    final who = shopperName == null
+        ? 'bazar.selfPaid.whoUnknown'.tr()
+        : 'bazar.selfPaid.whoNamed'.tr(namedArgs: {'name': firstName(shopperName!)});
+    final money = amount > 0 ? bnMoney(amount) : 'bazar.selfPaid.moneyUnknown'.tr();
     return Material(
       color: value ? AppColors.primarySoft : AppColors.surface,
       shape: RoundedRectangleBorder(
@@ -448,9 +451,9 @@ class _SelfPaidCard extends StatelessWidget {
         value: value,
         onChanged: onChanged,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Text('নিজের টাকায় বাজার করেছে', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+        title: Text('bazar.selfPaid.title'.tr(), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
         subtitle: Text(
-          value ? '$money $who Meal deposit-এ জমা হবে' : 'Mess-এর টাকায় বাজার হলে বন্ধ রাখুন',
+          value ? 'bazar.selfPaid.on'.tr(namedArgs: {'money': money, 'who': who}) : 'bazar.selfPaid.off'.tr(),
           style: TextStyle(fontSize: 12.5, color: AppColors.muted),
         ),
       ),
@@ -477,14 +480,14 @@ class _ReceiptBox extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.add_a_photo_outlined, color: AppColors.muted),
-          SizedBox(height: 4),
-          Text('ছবি দিন', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          const SizedBox(height: 4),
+          Text('bazar.add.addPhoto'.tr(), style: TextStyle(fontSize: 12, color: AppColors.muted)),
         ],
       );
     }
     return Semantics(
       button: true,
-      label: bytes != null || path != null ? 'রশিদের ছবি বদলান' : 'রশিদের ছবি দিন',
+      label: bytes != null || path != null ? 'bazar.add.receiptChange'.tr() : 'bazar.add.receiptAdd'.tr(),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),

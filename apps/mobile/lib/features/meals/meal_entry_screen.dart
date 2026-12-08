@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,7 +11,6 @@ import '../session/session_controller.dart';
 import 'meal_data.dart';
 import 'meal_month_screen.dart';
 
-const _labels = ['সকাল', 'দুপুর', 'রাত', 'গেস্ট'];
 const _guestBorder = Color(0xFFD9A23B);
 Color get _guestBg => AppColors.cream;
 Color get _guestInk => AppColors.creamInk;
@@ -90,10 +90,10 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
     if (!_dirty) return true;
     final ok = await showConfirmDialog(
       context,
-      title: 'সেভ করা হয়নি',
-      message: 'এই দিনের পরিবর্তন সেভ করা হয়নি। সেভ না করেই চলে যাবেন?',
-      cancelLabel: 'থাকুন',
-      confirmLabel: 'সেভ ছাড়া যান',
+      title: 'meals.entry.discardTitle'.tr(),
+      message: 'meals.entry.discardMessage'.tr(),
+      cancelLabel: 'meals.entry.stay'.tr(),
+      confirmLabel: 'meals.entry.leave'.tr(),
       danger: true,
     );
     return ok == true;
@@ -116,7 +116,7 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
     try {
       final prev = await mealsOn(_s.client, _s.membership!.messId, _day.subtract(const Duration(days: 1)));
       if (!mounted) return;
-      if (prev.isEmpty) return showSnack(context, 'আগের দিনের কোনো মিল নেই', kind: ToastKind.info);
+      if (prev.isEmpty) return showSnack(context, 'meals.entry.noPrevious'.tr(), kind: ToastKind.info);
       final active = members.where((m) => m.active).map((m) => m.userId).toSet();
       setState(() {
         for (final e in prev.entries) {
@@ -148,7 +148,7 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
       ]);
       ref.invalidate(homeDataProvider);
       await _load();
-      if (mounted) showSnack(context, 'মিল সেভ হয়েছে');
+      if (mounted) showSnack(context, 'meals.entry.saved'.tr());
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e), kind: ToastKind.error);
     } finally {
@@ -168,7 +168,7 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
             padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                const Expanded(child: Text('মিল এন্ট্রি', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700))),
+                Expanded(child: Text('meals.entry.title'.tr(), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700))),
                 OutlinedButton.icon(
                   onPressed: _openCalendar,
                   icon: const Icon(Icons.calendar_month_outlined, size: 18),
@@ -192,7 +192,7 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
               ]),
               if (!strip.contains(_day)) ...[
                 const SizedBox(height: 8),
-                Text('${bnDayMonth(_day)} এর মিল', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                Text('meals.entry.mealsOf'.tr(namedArgs: {'date': bnDayMonth(_day)}), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               ],
             ]),
           ),
@@ -213,7 +213,7 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(18, 4, 18, 110),
                     children: [
-                      Text('ঘরে ট্যাপ করলে মিল ০.৫ করে বাড়বে (০ → ০.৫ → ১ → ১.৫ → ২ → ০)',
+                      Text('meals.entry.tapHint'.tr(namedArgs: {'steps': [0, 0.5, 1, 1.5, 2, 0].map((n) => bnNumber(n)).join(' → ')}),
                           style: TextStyle(fontSize: 13, color: AppColors.muted)),
                       if (_saved.isEmpty && !_dirty) ...[
                         const SizedBox(height: 8),
@@ -222,7 +222,7 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
                           child: TextButton.icon(
                             onPressed: () => _copyPreviousDay(all),
                             icon: const Icon(Icons.content_copy_rounded, size: 18),
-                            label: const Text('আগের দিনের মতো বসান'),
+                            label: Text('meals.entry.copyPrevious'.tr()),
                           ),
                         ),
                       ],
@@ -248,7 +248,7 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
           right: 12,
           bottom: 12,
           child: _TotalsBar(
-            dayLabel: _day == today ? 'আজ' : bnDayMonth(_day),
+            dayLabel: _day == today ? 'common.today'.tr() : bnDayMonth(_day),
             dayTotal: _dayTotal,
             monthTotal: _monthTotal,
             rate: liveRate(_month.bazar, _monthTotal),
@@ -284,7 +284,7 @@ class _DayChip extends StatelessWidget {
               border: Border.all(color: selected ? AppColors.primary : AppColors.line),
             ),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text(day == today ? 'আজ' : weekdayShort(menuDay(day)),
+              Text(day == today ? 'common.today'.tr() : weekdayShort(menuDay(day)),
                   style: TextStyle(fontSize: 11, color: selected ? Colors.white : AppColors.ink)),
               Text(bnDigits(day.day),
                   style: TextStyle(
@@ -325,7 +325,7 @@ class _MemberCard extends StatelessWidget {
                   TextSpan(text: member.name),
                   if (!member.active)
                     TextSpan(
-                        text: ' (ছেড়ে গেছে)',
+                        text: 'meals.entry.left'.tr(),
                         style: TextStyle(fontSize: 12, color: AppColors.muted, fontWeight: FontWeight.w400)),
                 ]),
                 style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
@@ -335,10 +335,10 @@ class _MemberCard extends StatelessWidget {
             if (changed)
               Padding(
                 padding: EdgeInsets.only(right: 8),
-                child: Text('সেভ হয়নি', style: TextStyle(fontSize: 11, color: AppColors.due, fontWeight: FontWeight.w600)),
+                child: Text('meals.entry.unsaved'.tr(), style: TextStyle(fontSize: 11, color: AppColors.due, fontWeight: FontWeight.w600)),
               ),
             Text.rich(TextSpan(children: [
-              const TextSpan(text: 'মোট '),
+              TextSpan(text: '${'home.meal.total'.tr()} '),
               TextSpan(
                   text: bnNumber(rowTotal(row), maxDecimals: 1),
                   style: TextStyle(color: AppColors.ink, fontSize: 16, fontWeight: FontWeight.w700)),
@@ -348,7 +348,7 @@ class _MemberCard extends StatelessWidget {
           Row(children: [
             for (var i = 0; i < 4; i++) ...[
               if (i > 0) const SizedBox(width: 8),
-              Expanded(child: _MealCell(label: _labels[i], value: row[i], guest: i == 3, name: member.name, onTap: () => onTap(i))),
+              Expanded(child: _MealCell(label: mealColumnLabels[i], value: row[i], guest: i == 3, name: member.name, onTap: () => onTap(i))),
             ],
           ]),
         ]),
@@ -414,15 +414,22 @@ class _TotalsBar extends StatelessWidget {
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('$dayLabel মোট ${bnNumber(dayTotal, maxDecimals: 1)} মিল · মাসে ${bnNumber(monthTotal, maxDecimals: 1)}',
+              Text(
+                  'meals.entry.totalsBar'.tr(
+                    namedArgs: {
+                      'day': dayLabel,
+                      'meals': 'common.meals'.plural(dayTotal, args: [bnNumber(dayTotal, maxDecimals: 1)]),
+                      'month': bnNumber(monthTotal, maxDecimals: 1),
+                    },
+                  ),
                   style: const TextStyle(fontSize: 12, color: Color(0xCCFFFFFF))),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text.rich(TextSpan(children: [
-                  TextSpan(text: 'Meal rate ৳${bnNumber(rate)} '),
+                  TextSpan(text: '${'balance.line.mealRate'.tr()} ${bnMoney(rate)} '),
                   TextSpan(
-                      text: '● লাইভ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.mint)),
+                      text: 'meals.entry.live'.tr(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.mint)),
                 ]), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
               ),
             ]),
@@ -441,7 +448,7 @@ class _TotalsBar extends StatelessWidget {
             ),
             child: saving
                 ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: _mintInk))
-                : const Text('সেভ'),
+                : Text('meals.entry.save'.tr()),
           ),
         ]),
       );
@@ -457,6 +464,6 @@ class _ErrorRetry extends StatelessWidget {
         const SizedBox(height: 40),
         MessageBox(message),
         const SizedBox(height: 12),
-        OutlinedButton(onPressed: onRetry, child: const Text('আবার চেষ্টা করুন')),
+        OutlinedButton(onPressed: onRetry, child: Text('gate.retry'.tr())),
       ]);
 }

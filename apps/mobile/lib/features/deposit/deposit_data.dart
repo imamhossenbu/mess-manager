@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../mess/home_data.dart';
@@ -12,7 +13,7 @@ String methodLabel(String? m) => switch (m) {
   'bkash' => 'bKash',
   'nagad' => 'Nagad',
   'bank' => 'Bank',
-  'other' => 'অন্যভাবে',
+  'other' => 'deposit.method.other'.tr(),
   _ => '',
 };
 

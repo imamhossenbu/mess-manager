@@ -1,10 +1,15 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/fmt.dart';
 import '../mess/home_data.dart' show isoDate, menuDay;
 
-/// weekly_menu meal_time values, in the order they're shown.
-const mealTimes = [('breakfast', 'সকাল'), ('lunch', 'দুপুর'), ('dinner', 'রাত')];
+/// weekly_menu meal_time values (data ids), with their names in the current language, in the order shown.
+List<(String, String)> get mealTimes => [
+  ('breakfast', 'meals.time.breakfast'.tr()),
+  ('lunch', 'meals.time.lunch'.tr()),
+  ('dinner', 'meals.time.dinner'.tr()),
+];
 
 /// The Saturday a date's week starts on.
 DateTime menuWeekStart(DateTime d) {

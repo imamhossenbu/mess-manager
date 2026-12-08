@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -78,7 +79,7 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
       initial: _date,
       first: DateTime(today.year - 1),
       last: today,
-      title: 'খরচের তারিখ',
+      title: 'shared.add.dateTitle'.tr(),
       color: AppColors.shared,
     );
     if (d != null) setState(() => _date = d);
@@ -96,7 +97,7 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
       _error = null;
     });
     try {
-      final title = _title.text.trim().isNotEmpty ? _title.text.trim() : (_category ?? 'Shared খরচ');
+      final title = _title.text.trim().isNotEmpty ? _title.text.trim() : (_category == null ? 'shared.defaultTitle'.tr() : categoryLabel(_category));
       await saveSharedExpense(
         me.client,
         mess: me.membership!.messId,
@@ -121,10 +122,12 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
   Future<void> _delete() async {
     final ok = await showConfirmDialog(
       context,
-      title: 'খরচ মুছবেন?',
-      message: '${bnMoney(widget.existing!.amount)}-এর "${widget.existing!.title}" মুছে গেলে সবার ভাগ আবার হিসাব হবে।',
-      cancelLabel: 'না',
-      confirmLabel: 'মুছুন',
+      title: 'shared.add.deleteTitle'.tr(),
+      message: 'shared.add.deleteMessage'.tr(
+        namedArgs: {'amount': bnMoney(widget.existing!.amount), 'title': widget.existing!.title},
+      ),
+      cancelLabel: 'shared.add.no'.tr(),
+      confirmLabel: 'shared.add.delete'.tr(),
       danger: true,
     );
     if (ok != true) return;
@@ -183,15 +186,15 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'বন্ধ করুন',
+          tooltip: 'shared.add.close'.tr(),
           icon: const Icon(Icons.close_rounded),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text(_editing ? 'Shared খরচ এডিট' : 'Shared খরচ যোগ'),
+        title: Text(_editing ? 'shared.add.titleEdit'.tr() : 'shared.add.titleAdd'.tr()),
         actions: [
           if (_editing)
             IconButton(
-              tooltip: 'খরচ মুছুন',
+              tooltip: 'shared.add.deleteTooltip'.tr(),
               onPressed: _saving ? null : _delete,
               icon: Icon(Icons.delete_outline, color: AppColors.danger),
             ),
@@ -204,17 +207,17 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final (name, _) in sharedCategories)
-                chip(name, _category == name, () => setState(() => _category = name)),
+              for (final (id, labelKey, _) in sharedCategories)
+                chip(labelKey.tr(), _category == id, () => setState(() => _category = id)),
             ],
           ),
           const SizedBox(height: 16),
-          const FieldLabel('বিবরণ'),
+          FieldLabel('shared.add.description'.tr()),
           TextField(
             controller: _title,
             maxLength: 80,
             textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(hintText: 'যেমন: নভেম্বরের বিদ্যুৎ বিল', counterText: ''),
+            decoration: InputDecoration(hintText: 'shared.add.descriptionHint'.tr(), counterText: ''),
           ),
           const SizedBox(height: 14),
           Row(
@@ -223,18 +226,18 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const FieldLabel('মোট টাকা'),
+                    FieldLabel('shared.add.total'.tr()),
                     TextField(
                       controller: _amount,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.]')),
+                        FilteringTextInputFormatter.allow(amountChars),
                         const BnDigitsFormatter(),
                       ],
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                       decoration: InputDecoration(
-                        hintText: '০',
-                        prefixText: '৳ ',
+                        hintText: bnDigits(0),
+                        prefixText: '$takaSign ',
                         prefixStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.muted),
                       ),
                     ),
@@ -246,7 +249,7 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const FieldLabel('তারিখ'),
+                    FieldLabel('shared.add.date'.tr()),
                     InkWell(
                       onTap: _pickDate,
                       borderRadius: BorderRadius.circular(12),
@@ -261,10 +264,10 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
             ],
           ),
           const SizedBox(height: 18),
-          const Text('কীভাবে ভাগ হবে', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          Text('shared.add.howSplit'.tr(), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           PillTabs(
-            labels: const ['সমান ভাগ', 'Custom ভাগ'],
+            labels: ['shared.split.equal'.tr(), 'settings.split.custom'.tr()],
             index: _custom ? 1 : 0,
             color: AppColors.shared,
             onChanged: (i) => setState(() => _custom = i == 1),
@@ -272,12 +275,18 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
           const SizedBox(height: 8),
           Text(
             _custom
-                ? 'প্রত্যেকের ভাগ টাকায় লিখুন। যোগফল মোট টাকার সমান হতে হবে।'
+                ? 'shared.add.customHint'.tr()
                 : equalUsers.isEmpty
-                ? 'অন্তত একজনকে টিক দিন।'
+                ? 'shared.add.tickOne'.tr()
                 : amount == null
-                ? 'টিক দেওয়া member-রা সমান ভাগ দেবে।'
-                : 'টিক দেওয়া member-রা সমান ভাগ দেবে: ${bnMoney(total)} ÷ ${bnDigits(equalUsers.length)} = ${bnMoney(eq[equalUsers.last]!)}',
+                ? 'shared.add.equalNoAmount'.tr()
+                : 'shared.add.equalWithAmount'.tr(
+                    namedArgs: {
+                      'total': bnMoney(total),
+                      'n': bnDigits(equalUsers.length),
+                      'each': bnMoney(eq[equalUsers.last]!),
+                    },
+                  ),
             style: TextStyle(fontSize: 13, color: AppColors.muted),
           ),
           const SizedBox(height: 10),
@@ -309,7 +318,7 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
                           const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            m.active ? m.name : '${m.name} (চলে গেছে)',
+                            m.active ? m.name : 'shared.add.left'.tr(namedArgs: {'name': m.name}),
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
@@ -330,15 +339,15 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
                               textAlign: TextAlign.end,
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               inputFormatters: [
-                                FilteringTextInputFormatter.allow(RegExp(r'[0-9০-৯.]')),
+                                FilteringTextInputFormatter.allow(amountChars),
                                 const BnDigitsFormatter(),
                               ],
                               decoration: InputDecoration(
-                                hintText: '০',
-                                prefixText: '৳ ',
+                                hintText: bnDigits(0),
+                                prefixText: '$takaSign ',
                                 isDense: true,
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                                semanticCounterText: '${m.name}-এর ভাগ',
+                                semanticCounterText: 'shared.add.shareOf'.tr(namedArgs: {'name': m.name}),
                               ),
                             ),
                           ),
@@ -350,7 +359,7 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text('ভাগের যোগফল', style: TextStyle(fontSize: 14, color: AppColors.muted)),
+                        child: Text('shared.add.sum'.tr(), style: TextStyle(fontSize: 14, color: AppColors.muted)),
                       ),
                       Text(
                         '${bnMoney(shownSum)} / ${bnMoney(total)}',
@@ -370,8 +379,8 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
             const SizedBox(height: 12),
             MessageBox(
               diff > 0
-                  ? 'ভাগের যোগফল মোট টাকার সাথে মিলছে না। আরও ${bnMoney(diff)} ভাগ করতে হবে, তারপর সেভ করা যাবে।'
-                  : 'ভাগের যোগফল মোট টাকার চেয়ে ${bnMoney(-diff)} বেশি। কমিয়ে দিন, তারপর সেভ করা যাবে।',
+                  ? 'shared.add.short'.tr(namedArgs: {'amount': bnMoney(diff)})
+                  : 'shared.add.over'.tr(namedArgs: {'amount': bnMoney(-diff)}),
             ),
           ],
           if (_error != null) ...[const SizedBox(height: 12), MessageBox(_error!)],
@@ -398,7 +407,7 @@ class _AddSharedScreenState extends ConsumerState<AddSharedScreen> {
                     height: 22,
                     child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
                   )
-                : const Text('সেভ করুন'),
+                : Text('shared.add.save'.tr()),
           ),
         ),
       ),

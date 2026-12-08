@@ -17,6 +17,12 @@ String bnNumber(num value, {int maxDecimals = 2}) {
   return bnDigits(NumberFormat(pattern, 'en_IN').format(value));
 }
 
+/// The taka sign, for text fields that show it apart from the number.
+const takaSign = '৳';
+
+/// Characters an amount field accepts: Latin or Bangla digits and a dot.
+final amountChars = RegExp(r'[0-9০-৯.]');
+
 /// Taka with sign: 120 -> "৳১২০" ("৳120" in English), -850 -> "−৳৮৫০"; withPlus adds "+" for positives.
 String bnMoney(num value, {bool withPlus = false}) {
   final abs = bnNumber(value.abs());

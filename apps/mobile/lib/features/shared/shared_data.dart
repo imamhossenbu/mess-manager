@@ -1,21 +1,29 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../mess/home_data.dart';
 
 /// Shared-cost categories shown as chips (stored in shared_expenses.category).
-const sharedCategories = <(String, IconData)>[
-  ('ভাড়া', Icons.house_outlined),
-  ('বিদ্যুৎ', Icons.bolt_outlined),
-  ('গ্যাস', Icons.local_fire_department_outlined),
-  ('পানি', Icons.water_drop_outlined),
-  ('ইন্টারনেট', Icons.wifi_rounded),
-  ('বুয়া', Icons.cleaning_services_outlined),
-  ('অন্য', Icons.receipt_long_outlined),
+/// (id stored in the database, label key, icon). The id never changes; the label follows the language.
+const sharedCategories = <(String, String, IconData)>[
+  ('ভাড়া', 'shared.cat.rent', Icons.house_outlined),
+  ('বিদ্যুৎ', 'shared.cat.electricity', Icons.bolt_outlined),
+  ('গ্যাস', 'shared.cat.gas', Icons.local_fire_department_outlined),
+  ('পানি', 'shared.cat.water', Icons.water_drop_outlined),
+  ('ইন্টারনেট', 'shared.cat.internet', Icons.wifi_rounded),
+  ('বুয়া', 'shared.cat.maid', Icons.cleaning_services_outlined),
+  ('অন্য', 'shared.cat.other', Icons.receipt_long_outlined),
 ];
 
 IconData categoryIcon(String? c) =>
-    sharedCategories.where((e) => e.$1 == c).firstOrNull?.$2 ?? Icons.receipt_long_outlined;
+    sharedCategories.where((e) => e.$1 == c).firstOrNull?.$3 ?? Icons.receipt_long_outlined;
+
+/// The category's name in the current language (an unknown stored id is shown as it is).
+String categoryLabel(String? id) {
+  final hit = sharedCategories.where((e) => e.$1 == id).firstOrNull;
+  return hit == null ? (id ?? '') : hit.$2.tr();
+}
 
 class SharedExpense {
   const SharedExpense({

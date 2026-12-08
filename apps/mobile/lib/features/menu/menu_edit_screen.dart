@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -87,7 +88,7 @@ class _MenuEditScreenState extends ConsumerState<MenuEditScreen> {
     try {
       await setMenuFlags(s.client, s.membership!.messId, enabled: enabled, repeat: repeat);
       if (mounted && repeat == false) {
-        showSnack(context, 'এখন থেকে বদলালে শুধু এই সপ্তাহের menu বদলাবে', kind: ToastKind.info);
+        showSnack(context, 'menu.edit.snackThisWeek'.tr(), kind: ToastKind.info);
       }
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e), kind: ToastKind.error);
@@ -110,8 +111,10 @@ class _MenuEditScreenState extends ConsumerState<MenuEditScreen> {
     setState(() => _saving = true);
     try {
       await copyMenuDay(s.client, s.membership!.messId, _m.editWeek, from, to);
-      final where = to.length == 6 ? 'সব দিনে' : '${bnDigits(to.length)} দিনে';
-      if (mounted) showSnack(context, '${weekdayFull(from)}-এর menu $where copy হয়েছে');
+      final where = to.length == 6
+          ? 'menu.edit.everyone'.tr()
+          : 'menu.edit.someDays'.tr(namedArgs: {'n': bnDigits(to.length)});
+      if (mounted) showSnack(context, 'menu.edit.copied'.tr(namedArgs: {'day': weekdayFull(from), 'where': where}));
     } catch (e) {
       if (mounted) showSnack(context, friendlyError(e), kind: ToastKind.error);
     }
@@ -125,7 +128,7 @@ class _MenuEditScreenState extends ConsumerState<MenuEditScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Menu বদলান'),
+        title: Text('menu.editTitle'.tr()),
         bottom: _saving
             ? const PreferredSize(preferredSize: Size.fromHeight(2), child: LinearProgressIndicator(minHeight: 2))
             : null,
@@ -140,7 +143,7 @@ class _MenuEditScreenState extends ConsumerState<MenuEditScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
-                  'এই সপ্তাহের menu · ${menuWeekLabel(_m.weekStart)}',
+                  'menu.edit.thisWeek'.tr(namedArgs: {'week': menuWeekLabel(_m.weekStart)}),
                   style: TextStyle(fontSize: 14, color: AppColors.muted),
                 ),
               ),
@@ -161,7 +164,7 @@ class _MenuEditScreenState extends ConsumerState<MenuEditScreen> {
             ),
             const SizedBox(height: 14),
             Text(
-              _day == today ? '${weekdayFull(_day)} (আজ)' : weekdayFull(_day),
+              _day == today ? 'menu.edit.todayDay'.tr(namedArgs: {'day': weekdayFull(_day)}) : weekdayFull(_day),
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 10),
@@ -187,22 +190,22 @@ class _MenuEditScreenState extends ConsumerState<MenuEditScreen> {
                   SwitchListTile(
                     value: _m.repeat,
                     onChanged: _saving ? null : (v) => _flags(repeat: v),
-                    title: const Text('প্রতি সপ্তাহে একই menu', style: TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: const Text('বন্ধ করলে প্রতি সপ্তাহে নতুন করে সাজাতে হবে'),
+                    title: Text('menu.edit.repeatTitle'.tr(), style: TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text('menu.edit.repeatSub'.tr()),
                   ),
                   Divider(height: 1, color: AppColors.lineSoft),
                   SwitchListTile(
                     value: _m.enabled,
                     onChanged: _saving ? null : (v) => _flags(enabled: v),
-                    title: const Text('Member-দের দেখান', style: TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: const Text('বন্ধ করলে হোম বা Menu-তে কারও কাছে দেখাবে না'),
+                    title: Text('menu.edit.showTitle'.tr(), style: TextStyle(fontWeight: FontWeight.w600)),
+                    subtitle: Text('menu.edit.showSub'.tr()),
                   ),
                   Divider(height: 1, color: AppColors.lineSoft),
                   ListTile(
                     onTap: _saving ? null : _copy,
                     leading: Icon(Icons.copy_all_outlined, color: AppColors.primary),
                     title: Text(
-                      '${weekdayShort(_day)}-এর menu অন্য দিনে copy করুন',
+                      'menu.edit.copyTo'.tr(namedArgs: {'day': weekdayShort(_day)}),
                       style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary),
                     ),
                   ),
@@ -211,7 +214,7 @@ class _MenuEditScreenState extends ConsumerState<MenuEditScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              'সব পরিবর্তন সাথে সাথে সেভ হয়, member-রা হোম আর Menu screen-এ দেখবে। একসাথে কয়েকটা item দিতে কমা দিয়ে লিখুন, যেমন "ডাল, ভাত"।',
+              'menu.edit.footer'.tr(),
               style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
             ),
           ],
@@ -290,7 +293,7 @@ class _MealBox extends StatelessWidget {
         Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
         if (items.isEmpty)
-          Text('এই বেলায় কিছু নেই', style: TextStyle(fontSize: 14, color: AppColors.muted))
+          Text('menu.edit.nothing'.tr(), style: TextStyle(fontSize: 14, color: AppColors.muted))
         else
           Wrap(
             spacing: 8,
@@ -300,7 +303,7 @@ class _MealBox extends StatelessWidget {
                 InputChip(
                   label: Text(i),
                   onDeleted: () => onRemove(i),
-                  deleteButtonTooltipMessage: '$i সরান',
+                  deleteButtonTooltipMessage: 'menu.edit.remove'.tr(namedArgs: {'item': i}),
                   backgroundColor: AppColors.primarySoft,
                   side: BorderSide.none,
                   labelStyle: TextStyle(
@@ -323,14 +326,14 @@ class _MealBox extends StatelessWidget {
                 maxLength: 120,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => onAdd(),
-                decoration: InputDecoration(hintText: 'item লিখুন, যেমন ডাল', counterText: '', isDense: true),
+                decoration: InputDecoration(hintText: 'menu.edit.itemHint'.tr(), counterText: '', isDense: true),
               ),
             ),
             const SizedBox(width: 8),
             FilledButton(
               onPressed: onAdd,
               style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
-              child: const Text('যোগ'),
+              child: Text('menu.edit.add'.tr()),
             ),
           ],
         ),
@@ -365,18 +368,18 @@ class _CopySheetState extends State<_CopySheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '${weekdayFull(widget.from)}-এর menu কোন কোন দিনে বসাবেন?',
+              'menu.edit.copyWhich'.tr(namedArgs: {'day': weekdayFull(widget.from)}),
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
-            Text('ওই দিনগুলোর আগের menu মুছে এটা বসবে।', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+            Text('menu.edit.copyWarn'.tr(), style: TextStyle(fontSize: 13, color: AppColors.muted)),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 FilterChip(
-                  label: const Text('সব দিন'),
+                  label: Text('menu.edit.allDays'.tr()),
                   selected: all,
                   onSelected: (on) => setState(() => on ? _to.addAll(others) : _to.clear()),
                 ),
@@ -390,7 +393,7 @@ class _CopySheetState extends State<_CopySheet> {
             ),
             const SizedBox(height: 16),
             PrimaryButton(
-              label: _to.isEmpty ? 'দিন বাছুন' : 'Copy করুন',
+              label: _to.isEmpty ? 'menu.edit.pickDays'.tr() : 'menu.edit.copy'.tr(),
               onPressed: _to.isEmpty ? null : () => Navigator.pop(context, (_to.toList()..sort())),
             ),
           ],

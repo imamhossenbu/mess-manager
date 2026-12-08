@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -67,7 +68,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
     final today = menuDay(todayBd());
 
     return Scaffold(
-      appBar: AppBar(title: const Text('সাপ্তাহিক Menu')),
+      appBar: AppBar(title: Text('menu.title'.tr())),
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(
@@ -76,7 +77,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
             if (_error != null) ...[
               MessageBox(_error!),
               const SizedBox(height: 12),
-              OutlinedButton(onPressed: _load, child: const Text('আবার চেষ্টা করুন')),
+              OutlinedButton(onPressed: _load, child: Text('gate.retry'.tr())),
             ] else if (m == null)
               const Padding(
                 padding: EdgeInsets.only(top: 80),
@@ -97,7 +98,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                     TextButton.icon(
                       onPressed: _edit,
                       icon: const Icon(Icons.edit_outlined, size: 18),
-                      label: const Text('Menu বদলান'),
+                      label: Text('menu.editTitle'.tr()),
                     ),
                 ],
               ),
@@ -106,8 +107,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Text(
                     manager
-                        ? 'এখনো কোনো item দেওয়া হয়নি। "Menu বদলান" চেপে সাজিয়ে নিন।'
-                        : 'Manager এখনো এই সপ্তাহের menu দেননি।',
+                        ? 'menu.emptyManager'.tr()
+                        : 'menu.emptyMember'.tr(),
                     style: TextStyle(fontSize: 14, color: AppColors.muted),
                   ),
                 ),
@@ -117,7 +118,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                   child: _DayCard(day: d, today: d == today, menu: m),
                 ),
               if (!m.repeat)
-                Text('এই menu শুধু এই সপ্তাহের জন্য।', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                Text('menu.thisWeekOnly'.tr(), style: TextStyle(fontSize: 13, color: AppColors.muted)),
             ],
           ],
         ),
@@ -146,7 +147,7 @@ class _DayCard extends StatelessWidget {
         SizedBox(
           width: 56,
           child: Text(
-            today ? 'আজ' : weekdayShort(day),
+            today ? 'common.today'.tr() : weekdayShort(day),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
@@ -193,20 +194,20 @@ class _Off extends StatelessWidget {
         Icon(Icons.restaurant_menu_rounded, size: 44, color: AppColors.muted),
         const SizedBox(height: 10),
         Text(
-          manager ? 'সাপ্তাহিক menu এখন বন্ধ' : 'সাপ্তাহিক menu চালু নেই',
+          manager ? 'menu.offManager'.tr() : 'menu.offMember'.tr(),
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
         Text(
           manager
-              ? 'চালু করলে সপ্তাহের কোন দিন কোন বেলায় কী রান্না হবে সাজাতে পারবেন। সবাই হোমে আজকের menu দেখবে।'
-              : 'Manager চালু করলে এখানে সপ্তাহের menu দেখা যাবে।',
+              ? 'menu.offHintManager'.tr()
+              : 'menu.offHintMember'.tr(),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.muted),
         ),
         if (manager) ...[
           const SizedBox(height: 18),
-          PrimaryButton(label: 'Menu চালু করুন', loading: busy, onPressed: onTurnOn),
+          PrimaryButton(label: 'menu.turnOn'.tr(), loading: busy, onPressed: onTurnOn),
         ],
       ],
     ),

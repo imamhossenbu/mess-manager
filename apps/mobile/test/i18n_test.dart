@@ -14,14 +14,9 @@ import 'support/lang.dart';
 /// entries; the last one empties the list. lib/core/language.dart is always allowed.
 const pending = <String>[
   'lib/features/activity',
-  'lib/features/bazar',
-  'lib/features/deposit',
   'lib/features/duty',
-  'lib/features/meals',
-  'lib/features/menu',
   'lib/features/notices',
   'lib/features/polls',
-  'lib/features/shared',
   'lib/features/summary',
 ];
 
@@ -56,6 +51,12 @@ final _dataWordLines = <String, RegExp>{
   'lib/features/chat/chat_screen.dart': RegExp(r"^const _messNameWords = \{'মেস', 'Mess'\};$"),
   // Bangla digit table: phone numbers may be typed with Bangla digits
   'lib/features/settings/settings_data.dart': RegExp(r"^  const bn = '০১২৩৪৫৬৭৮৯';$"),
+  'lib/features/bazar/bazar_data.dart': RegExp(
+    r"^(  const bn = '০১২৩৪৫৬৭৮৯';|\s+\.ilike\('name', '%বাজার%'\)|\s+\.insert\(\{\.\.\.values, 'mess_id': mess, 'name': 'বাজার', 'icon': 'shopping_bag'\}\))$",
+  ),
+  'lib/features/meals/meal_data.dart': RegExp(r"^  const bn = '০১২৩৪৫৬৭৮৯';$"),
+  // category ids stored in shared_expenses.category (data, not copy)
+  'lib/features/shared/shared_data.dart': RegExp(r"^  \('[^']+', 'shared\.cat\.\w+', Icons\.\w+\),$"),
 };
 
 /// True when a non-comment line holds Bangla (comments may be in Bangla).
@@ -164,6 +165,10 @@ void main() {
           },
         ),
       ),
+    );
+    // the translations load from the asset bundle on real time: wait for them
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
     );
     await tester.pumpAndSettle();
     expect(find.text('ভাষা'), findsOneWidget);

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -75,7 +76,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
       ),
     );
     if (changed == true) {
-      if (mounted) showSnack(context, existing == null ? 'বাজার যোগ হয়েছে' : 'বাজার আপডেট হয়েছে');
+      if (mounted) showSnack(context, existing == null ? 'bazar.added'.tr() : 'bazar.updated'.tr());
       await _load();
     }
   }
@@ -88,7 +89,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
     final changed = await Navigator.of(context)
         .push<bool>(MaterialPageRoute(builder: (_) => BazarRotationScreen(existing: _duty)));
     if (changed == true) {
-      if (mounted) showSnack(context, 'বাজারের পালা সেভ হয়েছে');
+      if (mounted) showSnack(context, 'bazar.rotationSaved'.tr());
       await _load();
     }
   }
@@ -114,11 +115,11 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('বাজার', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+                  Text('bazar.title'.tr(), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 12),
                   PillTabs(
                     index: _tab,
-                    labels: const ['বাজারের তালিকা', 'বাজারের পালা'],
+                    labels: ['bazar.tabList'.tr(), 'bazar.tabTurns'.tr()],
                     onChanged: (i) => setState(() => _tab = i),
                   ),
                 ],
@@ -136,7 +137,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
                         children: [
                           MessageBox(_error!),
                           const SizedBox(height: 12),
-                          OutlinedButton(onPressed: _load, child: const Text('আবার চেষ্টা করুন')),
+                          OutlinedButton(onPressed: _load, child: Text('gate.retry'.tr())),
                         ],
                       )
                     : _tab == 0
@@ -155,7 +156,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.add_rounded),
-              label: const Text('বাজার যোগ করুন', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              label: Text('bazar.addButton'.tr(), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             ),
           ),
       ],
@@ -179,7 +180,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
           child: Row(
             children: [
               IconButton(
-                tooltip: 'আগের মাস',
+                tooltip: 'common.prevMonth'.tr(),
                 onPressed: () => _shiftMonth(-1),
                 icon: const Icon(Icons.chevron_left_rounded),
               ),
@@ -188,7 +189,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${bnMonthYear(_month).split(' ').first} মাসে মোট বাজার',
+                      'bazar.monthTotal'.tr(namedArgs: {'month': 'common.month.${_month.month}'.tr()}),
                       style: TextStyle(fontSize: 13, color: AppColors.muted),
                     ),
                     Text(
@@ -201,16 +202,16 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('বাজার হয়েছে', style: TextStyle(fontSize: 13, color: AppColors.muted)),
+                  Text('bazar.doneLabel'.tr(), style: TextStyle(fontSize: 13, color: AppColors.muted)),
                   Text(
-                    list == null ? '…' : '${bnDigits(bazarDays(list))} দিন',
+                    list == null ? '…' : countLabel('common.days', bazarDays(list)),
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
               if (!isCurrent)
                 IconButton(
-                  tooltip: 'পরের মাস',
+                  tooltip: 'common.nextMonth'.tr(),
                   onPressed: () => _shiftMonth(1),
                   icon: const Icon(Icons.chevron_right_rounded),
                 ),
@@ -232,8 +233,8 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
                 const SizedBox(height: 10),
                 Text(
                   isManager
-                      ? 'এই মাসে এখনো কোনো বাজার যোগ হয়নি।\nনিচের button থেকে প্রথম বাজার যোগ করুন।'
-                      : 'এই মাসে এখনো কোনো বাজার যোগ হয়নি।',
+                      ? 'bazar.emptyManager'.tr()
+                      : 'bazar.empty'.tr(),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 15, color: AppColors.muted),
                 ),
@@ -244,7 +245,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
           for (final e in list) ...[
             _EntryCard(
               entry: e,
-              name: names[e.shopperId] ?? 'কেউ',
+              name: names[e.shopperId] ?? 'bazar.someone'.tr(),
               today: today,
               onTap: () => _openDetail(e),
             ),
@@ -262,7 +263,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
       children: [
         Text(
-          isManager ? 'পালা ঠিক করে রাখলে কার কবে বাজার, সবাই দেখতে পাবে।' : 'পালা বদলাতে manager-কে বলুন।',
+          isManager ? 'bazar.turnsManager'.tr() : 'bazar.turnsMember'.tr(),
           style: TextStyle(fontSize: 13, color: AppColors.muted),
         ),
         const SizedBox(height: 10),
@@ -275,21 +276,21 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 30),
             child: Text(
-              _duty == null ? 'বাজারের পালা এখনো সাজানো হয়নি।' : 'সামনের ১৪ দিনে কোনো পালা নেই।',
+              _duty == null ? 'bazar.noRotation'.tr() : 'bazar.noTurns'.tr(),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 15, color: AppColors.muted),
             ),
           )
         else
           for (final t in turns) ...[
-            _TurnRow(turn: t, name: names[t.userId] ?? 'কেউ', today: today, mine: t.userId == me),
+            _TurnRow(turn: t, name: names[t.userId] ?? 'bazar.someone'.tr(), today: today, mine: t.userId == me),
             const SizedBox(height: 10),
           ],
         if (isManager)
           OutlinedButton.icon(
             onPressed: _openRotation,
             icon: const Icon(Icons.swap_vert_rounded),
-            label: Text(_duty == null ? 'পালা সাজান' : 'পালা সাজান / বদলান'),
+            label: Text(_duty == null ? 'bazar.setRotation'.tr() : 'bazar.changeRotation'.tr()),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primary,
               side: BorderSide(color: AppColors.primary),
@@ -364,13 +365,13 @@ class _EntryCard extends StatelessWidget {
                     if (entry.receiptPath != null) ...[
                       Icon(Icons.receipt_long_outlined, size: 16, color: AppColors.muted),
                       SizedBox(width: 4),
-                      Text('রশিদ আছে', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                      Text('bazar.hasReceipt'.tr(), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       SizedBox(width: 12),
                     ],
                     if (entry.paidBySelf) ...[
                       Icon(Icons.account_balance_wallet_outlined, size: 16, color: AppColors.primary),
                       SizedBox(width: 4),
-                      Text('নিজের টাকায় · deposit-এ জমা', style: TextStyle(fontSize: 12, color: AppColors.primary)),
+                      Text('bazar.paidBySelfTag'.tr(), style: TextStyle(fontSize: 12, color: AppColors.primary)),
                     ],
                   ],
                 ),
@@ -393,11 +394,11 @@ class _TurnRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isToday = turn.date == today;
-    final rel = bnRelativeDay(turn.date, today);
+    final daysAway = turn.date.difference(today).inDays;
     final tag = turn.done
-        ? 'হয়েছে ✓'
-        : (rel == 'আজ' || rel == 'কাল')
-        ? rel
+        ? 'bazar.turnDone'.tr()
+        : (daysAway == 0 || daysAway == 1)
+        ? bnRelativeDay(turn.date, today)
         : '';
     return Container(
       constraints: const BoxConstraints(minHeight: 44),
@@ -414,7 +415,7 @@ class _TurnRow extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  isToday ? 'আজ' : weekdayShort(menuDay(turn.date)),
+                  isToday ? 'common.today'.tr() : weekdayShort(menuDay(turn.date)),
                   style: TextStyle(fontSize: 11, color: AppColors.muted),
                 ),
                 Text(bnDigits(turn.date.day), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
@@ -429,7 +430,7 @@ class _TurnRow extends StatelessWidget {
                   TextSpan(text: name),
                   if (mine)
                     TextSpan(
-                      text: ' (আপনি)',
+                      text: 'bazar.you'.tr(),
                       style: TextStyle(color: AppColors.primary),
                     ),
                 ],

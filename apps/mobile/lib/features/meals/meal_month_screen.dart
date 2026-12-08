@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,7 +28,8 @@ class MealMonthScreen extends ConsumerStatefulWidget {
 
 class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
   late DateTime _month = monthStart(widget.initialMonth ?? todayBd());
-  late String? _who = widget.pickDay ? null : ref.read(sessionProvider).user!.id; // null = সবাই
+  // null = everyone
+  late String? _who = widget.pickDay ? null : ref.read(sessionProvider).user!.id;
   MonthMeals? _data;
   String? _error;
 
@@ -87,7 +89,7 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Expanded(
-                child: Text('${bnDayMonth(date)} · ${_who == null ? 'সবার মিল' : _who == me ? 'আমার মিল' : _nameOf(_who!)}',
+                child: Text('${bnDayMonth(date)} · ${_who == null ? 'meals.everyone'.tr() : _who == me ? 'meals.mine'.tr() : _nameOf(_who!)}',
                     style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
               ),
             ]),
@@ -105,7 +107,7 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
                     child: Column(children: [
                       Text(bnNumber(row[i], maxDecimals: 1),
                           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                      Text(const ['সকাল', 'দুপুর', 'রাত', 'গেস্ট'][i],
+                      Text(mealColumnLabels[i],
                           style: TextStyle(fontSize: 12, color: AppColors.muted)),
                     ]),
                   ),
@@ -122,13 +124,13 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
                   });
                 },
                 icon: const Icon(Icons.forum_outlined),
-                label: const Text('Comment বা আপত্তি'),
+                label: Text('meals.commentButton'.tr()),
               )
             else
               MessageBox(
                 _who == null
-                    ? 'কারো মিল নিয়ে comment বা আপত্তি দিতে উপরে তার নাম বেছে নিন।'
-                    : 'এই দিনে কোনো মিল লেখা হয়নি।',
+                    ? 'meals.pickMember'.tr()
+                    : 'meals.noMealsDay'.tr(),
                 error: false,
               ),
           ]),
@@ -163,10 +165,10 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
-                _Chip(label: 'সবাই', selected: _who == null, onTap: () => setState(() => _who = null)),
+                _Chip(label: 'meals.chipAll'.tr(), selected: _who == null, onTap: () => setState(() => _who = null)),
                 for (final m in chipMembers)
                   _Chip(
-                    label: m.userId == me ? 'আমি' : firstName(m.name),
+                    label: m.userId == me ? 'meals.chipMe'.tr() : firstName(m.name),
                     selected: _who == m.userId,
                     onTap: () => setState(() => _who = m.userId),
                   ),
@@ -184,7 +186,7 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
                 IconButton(
-                  tooltip: 'আগের মাস',
+                  tooltip: 'common.prevMonth'.tr(),
                   onPressed: () => _shift(-1),
                   icon: const Icon(Icons.chevron_left_rounded),
                 ),
@@ -193,7 +195,7 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
                       textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                 ),
                 IconButton(
-                  tooltip: 'পরের মাস',
+                  tooltip: 'common.nextMonth'.tr(),
                   onPressed: isCurrentMonth ? null : () => _shift(1),
                   icon: const Icon(Icons.chevron_right_rounded),
                 ),
@@ -221,8 +223,8 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
           const SizedBox(height: 14),
           Text(
             widget.pickDay
-                ? 'যেকোনো দিনে ট্যাপ করলে সেই দিনের মিল খুলবে, সেখান থেকে edit করতে পারবেন।'
-                : 'মিল manager যোগ করে। কোনো দিনে ট্যাপ করলে সেই দিনের হিসাব দেখবেন।',
+                ? 'meals.hintPick'.tr()
+                : 'meals.hintView'.tr(),
             style: TextStyle(fontSize: 13, color: AppColors.muted),
           ),
         ],
@@ -230,12 +232,12 @@ class _MealMonthScreenState extends ConsumerState<MealMonthScreen> {
     );
 
     if (widget.pickDay) {
-      return Scaffold(appBar: AppBar(title: const Text('মিল Calendar')), body: body);
+      return Scaffold(appBar: AppBar(title: Text('meals.calendarTitle'.tr())), body: body);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Padding(
-        padding: EdgeInsets.fromLTRB(18, 18, 18, 12),
-        child: Text('আমার মিল', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
+        child: Text('meals.mine'.tr(), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
       ),
       Expanded(child: body),
     ]);
@@ -303,7 +305,15 @@ class _Grid extends StatelessWidget {
                 final has = data.hasDay(day, who);
                 return Semantics(
                   button: !future,
-                  label: '${bnDayMonth(date)}: ${bnNumber(data.dayTotal(day, who), maxDecimals: 1)} মিল',
+                  label: 'meals.dayTotalSemantics'.tr(
+                    namedArgs: {
+                      'date': bnDayMonth(date),
+                      'meals': 'common.meals'.plural(
+                        data.dayTotal(day, who),
+                        args: [bnNumber(data.dayTotal(day, who), maxDecimals: 1)],
+                      ),
+                    },
+                  ),
                   excludeSemantics: true,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(10),
@@ -365,11 +375,11 @@ class _Stats extends StatelessWidget {
           ),
         );
     return Row(children: [
-      tile('মোট মিল', bnNumber(total, maxDecimals: 1)),
+      tile('home.totalMeals'.tr(), bnNumber(total, maxDecimals: 1)),
       const SizedBox(width: 10),
-      tile('Meal rate', '৳${bnNumber(data.rate)}'),
+      tile('balance.line.mealRate'.tr(), bnMoney(data.rate)),
       const SizedBox(width: 10),
-      tile(who == null ? 'মোট বাজার' : 'মিল খরচ', bnMoney(cost.round()), soft: true),
+      tile(who == null ? 'home.totalBazar'.tr() : 'meals.statCost'.tr(), bnMoney(cost.round()), soft: true),
     ]);
   }
 }
