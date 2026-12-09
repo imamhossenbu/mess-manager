@@ -9,6 +9,8 @@ import '../../core/theme.dart';
 import '../../core/theme_mode.dart';
 import '../../widgets/avatar.dart';
 import '../../widgets/common.dart';
+import '../lock/app_lock.dart';
+import '../lock/lock_screens.dart' show AppLockSettingsScreen;
 import '../members/members_screen.dart';
 import '../menu/menu_data.dart' show setMenuFlags;
 import '../menu/menu_screen.dart';
@@ -297,6 +299,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       icon: Icons.notifications_none_rounded,
                       label: 'Notification',
                       onTap: () => _open(const NotificationPrefsScreen()),
+                    ),
+                    Divider(height: 1, color: _lineSoft),
+                    ListenableBuilder(
+                      listenable: AppLock.instance,
+                      builder: (_, _) => _Link(
+                        icon: Icons.phonelink_lock_rounded,
+                        label: 'lock.settingsTitle'.tr(),
+                        value: AppLock.instance.enabled
+                            ? 'lock.statusOn'.tr(namedArgs: {
+                                'when': AppLock.instance.timeout == 0
+                                    ? 'lock.timeout.now'.tr()
+                                    : 'lock.timeout.min'.tr(namedArgs: {'n': bnDigits(AppLock.instance.timeout ~/ 60)}),
+                              })
+                            : 'lock.statusOff'.tr(),
+                        onTap: () => _open(const AppLockSettingsScreen()),
+                      ),
                     ),
                     Divider(height: 1, color: _lineSoft),
                     _Link(

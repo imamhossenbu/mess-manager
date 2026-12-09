@@ -9,6 +9,8 @@ import 'core/language.dart';
 import 'core/theme.dart';
 import 'core/theme_mode.dart';
 import 'features/gate/gate_screens.dart';
+import 'features/lock/app_lock.dart';
+import 'features/lock/lock_screens.dart';
 import 'features/notifications/push_service.dart';
 import 'features/session/session_controller.dart';
 import 'router.dart';
@@ -25,6 +27,7 @@ Future<void> main() async {
     publishableKey: Env.supabaseKey,
   );
   await PushService.instance.init(Supabase.instance.client);
+  await AppLock.instance.init();
   await loadThemeChoice();
   final session = SessionController(Supabase.instance.client);
   runApp(
@@ -98,6 +101,7 @@ class _MessManagerAppState extends State<MessManagerApp> with WidgetsBindingObse
       debugShowCheckedModeBanner: false,
       theme: buildTheme(_palette),
       routerConfig: _router,
+      builder: (context, child) => AppLockGate(session: widget.session, child: child ?? const SizedBox.shrink()),
       locale: context.locale,
       supportedLocales: context.supportedLocales,
       localizationsDelegates: [...context.localizationDelegates, ...GlobalMaterialLocalizations.delegates],

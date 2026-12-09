@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSFaceIDUsageDescription</key>
+	<string>App lock খুলতে Face ID ব্যবহার হবে</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>বাজারের রশিদের ছবি যোগ করতে ছবির অনুমতি লাগবে।</string>
 	<key>NSMicrophoneUsageDescription</key>

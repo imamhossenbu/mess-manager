@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/fmt.dart';
 import '../../core/errors.dart';
 import '../../core/language.dart';
+import '../lock/app_lock.dart';
 import '../notifications/push_service.dart';
 
 enum GateStatus { loading, ok, maintenance, forceUpdate }
@@ -218,6 +219,7 @@ class SessionController extends ChangeNotifier {
 
   Future<void> signOut() async {
     await PushService.instance.unregister();
+    await AppLock.instance.clear(); // the PIN belongs to this person, not the next one to sign in
     await client.auth.signOut();
   }
 
