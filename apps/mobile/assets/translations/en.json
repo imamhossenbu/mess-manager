@@ -793,21 +793,16 @@
   },
   "bazar": {
     "rotation": {
-      "daily": "Every day",
-      "every": "Every {n} days",
-      "weekly": "Once a week",
       "needOne": "Keep at least one person in the rotation",
       "title": "Set up the bazar rotation",
       "every_label": "How often the turn moves",
       "startLabel": "Start from",
-      "startToday": "Today ({date})",
-      "startTomorrow": "Tomorrow ({date})",
       "orderLabel": "Turn order",
       "orderHint": "Drag up or down to reorder. Untick someone to leave them out of the rotation.",
       "notIn": "Not in the rotation",
       "firstTurn": "First turn: {date}",
       "move": "Move",
-      "saveNote": "Saving rebuilds the turns for the next 30 days. Turns already done will not change.",
+      "saveNote": "Saving lays out all turns from today again. Turns already done stay as they are.",
       "save": "Save rotation"
     },
     "add": {
@@ -1015,7 +1010,8 @@
       "daily": "Every day",
       "alternate": "Every other day",
       "weekly": "Once a week",
-      "everyN": "Every {n} days"
+      "everyN": "Every {n} days",
+      "manual": "Dates picked on the calendar"
     },
     "turn": {
       "week": "1 week",
@@ -1116,6 +1112,20 @@
       "save": "Save",
       "add": "Add",
       "stop": "Stop {name}"
+    },
+    "schedule": {
+      "modeEvery": "Every few days",
+      "modeDays": "Pick dates",
+      "custom": "Custom",
+      "less": "One day less",
+      "more": "One day more",
+      "start": "Starts on",
+      "startTitle": "When does it start",
+      "change": "Change",
+      "pickWho": "Pick a name, then tap their dates",
+      "tapHint": "Tap the same person's date again to clear it. Done and past days can't be changed.",
+      "needDay": "Pick at least one date",
+      "daysNote": "Turns are only on the dates you pick. The app won't add new days on its own; come back here to add more."
     }
   },
   "polls": {

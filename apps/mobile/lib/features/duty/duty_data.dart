@@ -6,6 +6,7 @@ import '../../core/data_words.dart' show dutyNameText, isBazarDutyName;
 import '../../core/fmt.dart';
 import '../../core/theme.dart';
 import '../mess/home_data.dart' show isoDate, todayBd;
+import 'duty_schedule.dart' show saveDutyEvery;
 
 /// One colour per duty type, in the order the types were created.
 /// The dark set is lighter so the dots stand out on a dark card.
@@ -37,12 +38,14 @@ class DutyType {
     required this.rotation,
     required this.colorIndex,
     this.turnDays = 1,
+    this.manual = false,
   });
   final String id, name;
   final int step; // days between turns
   final int turnDays; // duty-days one person keeps it before the next takes over
   final List<String> rotation;
   final int colorIndex;
+  final bool manual; // days picked on the calendar, nothing filled in automatically
 
   /// Read at build time so it follows light / dark.
   Color get color => dutyPalette[colorIndex % dutyPalette.length];
@@ -165,6 +168,7 @@ Future<DutyBoard> loadDutyBoard(SupabaseClient db, String mess, String me, DateT
         turnDays: (r['turn_days'] as int?) ?? 1,
         rotation: List<String>.from(r['rotation'] as List),
         colorIndex: types.length,
+        manual: r['frequency'] == 'manual',
       ),
     );
   }
@@ -208,7 +212,7 @@ Future<void> requestDutySwap(SupabaseClient db, String roster, String to, String
 Future<void> respondDutySwap(SupabaseClient db, String swap, bool accept) =>
     db.rpc('respond_duty_swap', params: {'p_swap': swap, 'p_accept': accept});
 
-/// Creates or changes a duty type, then lays out turns from today for the next 30 days.
+/// Creates or changes a duty type with turns every [step] days from [start].
 /// Turns already ticked off stay as they are.
 Future<void> saveDutyType(
   SupabaseClient db, {
@@ -218,35 +222,17 @@ Future<void> saveDutyType(
   required int step,
   int turnDays = 1,
   required List<String> rotation,
-}) async {
-  final today = todayBd();
-  final values = {
-    'name': name.trim(),
-    'frequency': step == 1
-        ? 'daily'
-        : step == 7
-        ? 'weekly'
-        : 'every_n_days',
-    'interval_days': step,
-    'turn_days': turnDays,
-    'rotation': rotation,
-    'start_date': isoDate(today),
-    'is_active': true,
-  };
-  final String id;
-  if (existing == null) {
-    final row = await db.from('duty_types').insert({...values, 'mess_id': mess}).select('id').single();
-    id = row['id'] as String;
-  } else {
-    await db.from('duty_types').update(values).eq('id', existing.id);
-    id = existing.id;
-  }
-  // generate_duty_roster clears the undone turns in the range before laying them out again
-  await db.rpc(
-    'generate_duty_roster',
-    params: {'p_type': id, 'p_from': isoDate(today), 'p_to': isoDate(today.add(const Duration(days: 30)))},
-  );
-}
+  required DateTime start,
+}) => saveDutyEvery(
+  db,
+  mess: mess,
+  id: existing?.id,
+  extra: {'name': name.trim()},
+  rotation: rotation,
+  step: step,
+  turnDays: turnDays,
+  start: start,
+);
 
 /// Stops a duty type: no new turns, future undone turns removed, history kept.
 Future<void> stopDutyType(SupabaseClient db, String id) async {

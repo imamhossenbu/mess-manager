@@ -7,8 +7,10 @@ import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
 import '../meals/meal_data.dart' show MemberLite, messMembersProvider;
+import '../mess/home_data.dart' show todayBd;
 import '../session/session_controller.dart';
 import 'duty_data.dart';
+import 'duty_schedule.dart';
 
 /// Manager adds a duty type (name, how often, who takes turns) or changes / stops one.
 /// Pops true when something was saved.
@@ -25,10 +27,39 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
   late int _step = widget.existing?.step ?? 1;
   late int _turn = widget.existing?.turnDays ?? 1;
   List<String>? _order; // rotation in tap order
+  late int _mode = (widget.existing?.manual ?? false) ? 1 : 0; // 0 every N days, 1 calendar
+  DateTime _start = todayBd();
+  Map<DateTime, String> _before = {};
+  Map<DateTime, String> _days = {};
+  Set<DateTime> _done = {};
+  bool _daysLoaded = false;
   bool _saving = false;
   String? _error;
 
   bool get _editing => widget.existing != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDays();
+  }
+
+  Future<void> _loadDays() async {
+    final id = widget.existing?.id;
+    if (id == null) return setState(() => _daysLoaded = true);
+    try {
+      final days = await loadDutyDays(ref.read(sessionProvider).client, id);
+      if (!mounted) return;
+      setState(() {
+        _before = {for (final e in days.entries) e.key: e.value.user};
+        _days = {..._before};
+        _done = {for (final e in days.entries) if (e.value.done) e.key};
+        _daysLoaded = true;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = friendlyError(e));
+    }
+  }
 
   @override
   void dispose() {
@@ -39,22 +70,37 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
   Future<void> _save(List<MemberLite> active) async {
     final rotation = _order ?? [];
     if (_name.text.trim().isEmpty) return setState(() => _error = 'duty.type.nameRequired'.tr());
-    if (rotation.isEmpty) return setState(() => _error = 'duty.type.rotationRequired'.tr());
+    if (_mode == 0 && rotation.isEmpty) return setState(() => _error = 'duty.type.rotationRequired'.tr());
+    if (_mode == 1 && _days.keys.every(_done.contains)) {
+      return setState(() => _error = 'duty.schedule.needDay'.tr());
+    }
     setState(() {
       _saving = true;
       _error = null;
     });
     final s = ref.read(sessionProvider);
     try {
-      await saveDutyType(
-        s.client,
-        mess: s.membership!.messId,
-        existing: widget.existing,
-        name: _name.text,
-        step: _step,
-        turnDays: _turn,
-        rotation: rotation,
-      );
+      if (_mode == 0) {
+        await saveDutyType(
+          s.client,
+          mess: s.membership!.messId,
+          existing: widget.existing,
+          name: _name.text,
+          step: _step,
+          turnDays: _turn,
+          rotation: rotation,
+          start: _start,
+        );
+      } else {
+        await saveDutyDays(
+          s.client,
+          mess: s.membership!.messId,
+          id: widget.existing?.id,
+          extra: {'name': _name.text.trim()},
+          before: _before,
+          days: _days,
+        );
+      }
       if (mounted) {
         showSnack(context, _editing
               ? 'duty.type.resaved'.tr()
@@ -129,22 +175,32 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
                 decoration: InputDecoration(hintText: 'duty.type.nameHint'.tr(), counterText: ''),
               ),
               const SizedBox(height: 14),
+              PillTabs(labels: scheduleModeLabels(), index: _mode, onChanged: (i) => setState(() => _mode = i)),
+              const SizedBox(height: 14),
+              if (_mode == 1) ...[
+                if (!_daysLoaded)
+                  const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
+                else
+                  DutyDayPicker(
+                    members: active,
+                    days: _days,
+                    done: _done,
+                    onChanged: (d) => setState(() => _days = d),
+                  ),
+                const SizedBox(height: 10),
+                Text('duty.schedule.daysNote'.tr(), style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted)),
+              ] else ...[
               FieldLabel('duty.type.every'.tr()),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final st in {1, 2, 7, _step})
-                    ChoiceChip(
-                      label: Text(stepLabel(st)),
-                      selected: _step == st,
-                      onSelected: (_) => setState(() {
-                        _step = st;
-                        _turn = 1;
-                      }),
-                    ),
-                ],
+              StepPicker(
+                step: _step,
+                onChanged: (n) => setState(() {
+                  _step = n;
+                  _turn = 1;
+                }),
               ),
+              const SizedBox(height: 14),
+              FieldLabel('duty.schedule.start'.tr()),
+              StartDateField(date: _start, onChanged: (d) => setState(() => _start = d)),
               const SizedBox(height: 14),
               FieldLabel('duty.type.how'.tr()),
               Wrap(
@@ -229,6 +285,7 @@ class _DutyTypeSheetState extends ConsumerState<DutyTypeSheet> {
                     : 'duty.type.hintNew'.tr(),
                 style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
               ),
+              ],
               if (_error != null) ...[const SizedBox(height: 12), MessageBox(_error!)],
               const SizedBox(height: 16),
               PrimaryButton(

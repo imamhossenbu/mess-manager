@@ -442,6 +442,29 @@ select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
 select pg_temp.fails(format($$select public.assign_duty_range(%L, public.today_bd(), public.today_bd() + 2, %L)$$, (select id from wk), '00000000-0000-0000-0000-00000000000c'), 'NOT_MANAGER', 'member cannot assign a range');
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
 select pg_temp.fails(format($$select public.extend_duty_rosters(%L)$$, (select mess from ctx)), 'NOT_MEMBER', 'non-member cannot extend');
+-- manager picks the days by hand (manual duty: no auto fill)
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+insert into public.duty_types (mess_id, name, frequency, rotation, start_date)
+values ((select mess from ctx), 'হাতে বাজার', 'manual', array['00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b']::uuid[], public.today_bd());
+create temp table man as select id from public.duty_types where name = 'হাতে বাজার';
+select pg_temp.ok(public.generate_duty_roster((select id from man), public.today_bd(), public.today_bd() + 30) = 0, 'manual duty is not auto-filled');
+select pg_temp.ok(public.extend_duty_rosters((select mess from ctx)) = 0 and not exists (select 1 from public.duty_roster where duty_type_id = (select id from man)), 'extend skips manual duty');
+select public.set_duty_day((select id from man), public.today_bd() + 4, '00000000-0000-0000-0000-00000000000b');
+select public.set_duty_day((select id from man), public.today_bd() + 9, '00000000-0000-0000-0000-00000000000a');
+select pg_temp.ok((select count(*) from public.duty_roster where duty_type_id = (select id from man)) = 2
+  and (select user_id = '00000000-0000-0000-0000-00000000000b' from public.duty_roster where duty_type_id = (select id from man) and date = public.today_bd() + 4), 'manager sets chosen days');
+select public.set_duty_day((select id from man), public.today_bd() + 4, '00000000-0000-0000-0000-00000000000a');
+select pg_temp.ok((select user_id = '00000000-0000-0000-0000-00000000000a' from public.duty_roster where duty_type_id = (select id from man) and date = public.today_bd() + 4), 'a day can be given to someone else');
+select public.set_duty_day((select id from man), public.today_bd() + 9, null);
+select pg_temp.ok(not exists (select 1 from public.duty_roster where duty_type_id = (select id from man) and date = public.today_bd() + 9), 'a day can be cleared');
+select pg_temp.fails(format($$select public.set_duty_day(%L, public.today_bd() - 1, %L)$$, (select id from man), '00000000-0000-0000-0000-00000000000a'), 'DUTY_PAST', 'past day cannot be set');
+select pg_temp.fails(format($$select public.set_duty_day(%L, public.today_bd() + 200, %L)$$, (select id from man), '00000000-0000-0000-0000-00000000000a'), 'BAD_RANGE', 'too far ahead');
+select pg_temp.fails(format($$select public.set_duty_day(%L, public.today_bd() + 5, %L)$$, (select id from man), '00000000-0000-0000-0000-00000000000d'), 'NOT_MEMBER', 'only members get a day');
+select public.set_duty_day((select id from man), public.today_bd(), '00000000-0000-0000-0000-00000000000a');
+select public.mark_duty_done((select id from public.duty_roster where duty_type_id = (select id from man) and date = public.today_bd()));
+select pg_temp.fails(format($$select public.set_duty_day(%L, public.today_bd(), %L)$$, (select id from man), '00000000-0000-0000-0000-00000000000b'), 'NOT_ALLOWED', 'done day is locked');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.fails(format($$select public.set_duty_day(%L, public.today_bd() + 5, %L)$$, (select id from man), '00000000-0000-0000-0000-00000000000c'), 'NOT_MANAGER', 'member cannot set days');
 select pg_temp.as_admin_db();
 select pg_temp.ok(public.extend_all_duty_rosters() >= 0, 'nightly extend runs');
 

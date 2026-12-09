@@ -6,12 +6,13 @@ import '../../core/fmt.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
+import '../duty/duty_schedule.dart';
 import '../meals/meal_data.dart';
 import '../mess/home_data.dart';
 import '../session/session_controller.dart';
 import 'bazar_data.dart';
 
-/// Manager: order who does bazar and how often; rebuilds the next 30 days of turns.
+/// Manager: bazar turns either every N days in an order, or days picked on the calendar.
 class BazarRotationScreen extends ConsumerStatefulWidget {
   const BazarRotationScreen({super.key, this.existing});
   final BazarDuty? existing;
@@ -23,44 +24,79 @@ class BazarRotationScreen extends ConsumerStatefulWidget {
 class _BazarRotationScreenState extends ConsumerState<BazarRotationScreen> {
   List<String>? _order; // all active members, in turn order
   final Set<String> _off = {}; // members left out of the rotation
+  late int _mode = (widget.existing?.isManual ?? false) ? 1 : 0; // 0 every N days, 1 calendar
   late int _step = widget.existing?.step ?? 1;
-  bool _startTomorrow = false;
+  DateTime _start = todayBd();
+  Map<DateTime, String> _before = {}; // turns as saved
+  Map<DateTime, String> _days = {}; // turns as now picked
+  Set<DateTime> _done = {};
+  bool _daysLoaded = false;
   bool _saving = false;
   String? _error;
 
-  List<(int, String)> get _steps => [
-    (1, 'bazar.rotation.daily'.tr()),
-    (2, 'bazar.rotation.every'.tr(namedArgs: {'n': bnDigits(2)})),
-    (3, 'bazar.rotation.every'.tr(namedArgs: {'n': bnDigits(3)})),
-    (7, 'bazar.rotation.weekly'.tr()),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _loadDays();
+  }
+
+  Future<void> _loadDays() async {
+    final id = widget.existing?.id;
+    if (id == null) return setState(() => _daysLoaded = true);
+    try {
+      final days = await loadDutyDays(ref.read(sessionProvider).client, id);
+      if (!mounted) return;
+      setState(() {
+        _before = {for (final e in days.entries) e.key: e.value.user};
+        _days = {..._before};
+        _done = {for (final e in days.entries) if (e.value.done) e.key};
+        _daysLoaded = true;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _error = friendlyError(e));
+    }
+  }
 
   void _init(List<MemberLite> members) {
     if (_order != null) return;
     final active = members.where((m) => m.active).map((m) => m.userId).toList();
     final current = widget.existing?.rotation.where(active.contains).toList() ?? const <String>[];
     _order = [...current, ...active.where((u) => !current.contains(u))];
-    if (widget.existing != null) _off.addAll(active.where((u) => !current.contains(u)));
+    if (widget.existing != null && !widget.existing!.isManual) {
+      _off.addAll(active.where((u) => !current.contains(u)));
+    }
   }
 
   Future<void> _save() async {
     final rotation = _order!.where((u) => !_off.contains(u)).toList();
-    if (rotation.isEmpty) return setState(() => _error = 'bazar.rotation.needOne'.tr());
+    if (_mode == 0 && rotation.isEmpty) return setState(() => _error = 'bazar.rotation.needOne'.tr());
+    if (_mode == 1 && _days.keys.every(_done.contains)) {
+      return setState(() => _error = 'duty.schedule.needDay'.tr());
+    }
     setState(() {
       _saving = true;
       _error = null;
     });
     final s = ref.read(sessionProvider);
     try {
-      final today = todayBd();
-      await saveBazarRotation(
-        s.client,
-        mess: s.membership!.messId,
-        existing: widget.existing,
-        rotation: rotation,
-        step: _step,
-        start: _startTomorrow ? today.add(const Duration(days: 1)) : today,
-      );
+      if (_mode == 0) {
+        await saveBazarRotation(
+          s.client,
+          mess: s.membership!.messId,
+          existing: widget.existing,
+          rotation: rotation,
+          step: _step,
+          start: _start,
+        );
+      } else {
+        await saveBazarDays(
+          s.client,
+          mess: s.membership!.messId,
+          existing: widget.existing,
+          before: _before,
+          days: _days,
+        );
+      }
       ref.invalidate(homeDataProvider);
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
@@ -83,46 +119,33 @@ class _BazarRotationScreenState extends ConsumerState<BazarRotationScreen> {
           final names = {for (final m in all) m.userId: m.name};
           final order = _order!;
           final inTurn = order.where((u) => !_off.contains(u)).toList();
-          final today = todayBd();
-          final start = _startTomorrow ? today.add(const Duration(days: 1)) : today;
+          final start = _start;
+          final active = all.where((m) => m.active).toList();
           return ListView(
             padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
             children: [
+              PillTabs(labels: scheduleModeLabels(), index: _mode, onChanged: (i) => setState(() => _mode = i)),
+              const SizedBox(height: 18),
+              if (_mode == 1) ...[
+                if (!_daysLoaded)
+                  const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
+                else
+                  DutyDayPicker(
+                    members: active,
+                    days: _days,
+                    done: _done,
+                    onChanged: (d) => setState(() => _days = d),
+                  ),
+                const SizedBox(height: 14),
+                MessageBox('duty.schedule.daysNote'.tr(), error: false),
+              ] else ...[
               Text('bazar.rotation.every_label'.tr(), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final (n, label) in _steps)
-                    ChoiceChip(
-                      label: Text(label),
-                      selected: _step == n,
-                      showCheckmark: false,
-                      onSelected: (_) => setState(() => _step = n),
-                      labelStyle: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: _step == n ? Colors.white : AppColors.ink,
-                      ),
-                      selectedColor: AppColors.primary,
-                      backgroundColor: AppColors.surface,
-                      side: BorderSide(color: _step == n ? AppColors.primary : AppColors.field),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                    ),
-                ],
-              ),
+              StepPicker(step: _step, onChanged: (n) => setState(() => _step = n)),
               const SizedBox(height: 18),
               Text('bazar.rotation.startLabel'.tr(), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
-              PillTabs(
-                labels: [
-                  'bazar.rotation.startToday'.tr(namedArgs: {'date': bnDayMonth(today)}),
-                  'bazar.rotation.startTomorrow'.tr(namedArgs: {'date': bnDayMonth(today.add(const Duration(days: 1)))}),
-                ],
-                index: _startTomorrow ? 1 : 0,
-                onChanged: (i) => setState(() => _startTomorrow = i == 1),
-              ),
+              StartDateField(date: _start, onChanged: (d) => setState(() => _start = d)),
               const SizedBox(height: 18),
               Text('bazar.rotation.orderLabel'.tr(), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               Text(
@@ -185,6 +208,7 @@ class _BazarRotationScreenState extends ConsumerState<BazarRotationScreen> {
                 'bazar.rotation.saveNote'.tr(),
                 error: false,
               ),
+              ],
               if (_error != null) ...[const SizedBox(height: 12), MessageBox(_error!)],
             ],
           );

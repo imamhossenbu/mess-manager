@@ -446,8 +446,8 @@ class _DutyScreenState extends ConsumerState<DutyScreen> {
                   Expanded(
                     child: Text(
                       [
-                        stepLabel(picked.step),
-                        if (picked.turnDays > 1)
+                        picked.manual ? 'duty.step.manual'.tr() : stepLabel(picked.step),
+                        if (picked.turnDays > 1 && !picked.manual)
                           'duty.eachTurn'.tr(namedArgs: {'turn': turnLabel(picked.turnDays, picked.step)}),
                         picked.rotation.where((u) => people[u]?.active ?? false).map(nameOf).join(' → '),
                       ].join(' · '),

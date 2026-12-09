@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/data_words.dart' show bazarDutyName;
+import '../duty/duty_schedule.dart' show saveDutyDays, saveDutyEvery;
 import '../mess/home_data.dart';
 
 class BazarEntry {
@@ -65,8 +66,11 @@ class BazarDuty {
   const BazarDuty({required this.id, required this.rotation, required this.frequency, required this.intervalDays});
   final String id;
   final List<String> rotation;
-  final String frequency; // daily | weekly | every_n_days
+  final String frequency; // daily | weekly | every_n_days | manual
   final int intervalDays;
+
+  /// Days picked on the calendar instead of every N days.
+  bool get isManual => frequency == 'manual';
 
   /// Days between turns.
   int get step => frequency == 'daily'
@@ -121,7 +125,7 @@ Future<List<BazarTurn>> loadBazarTurns(SupabaseClient db, String dutyId, DateTim
   ];
 }
 
-/// Creates or updates the bazar rotation and rebuilds the next 30 days of turns from [start].
+/// Creates or updates the bazar rotation: turns every [step] days from [start].
 Future<void> saveBazarRotation(
   SupabaseClient db, {
   required String mess,
@@ -129,35 +133,27 @@ Future<void> saveBazarRotation(
   required List<String> rotation,
   required int step,
   required DateTime start,
-}) async {
-  final values = {
-    'rotation': rotation,
-    'frequency': step == 1
-        ? 'daily'
-        : step == 7
-        ? 'weekly'
-        : 'every_n_days',
-    'interval_days': step,
-    'start_date': isoDate(start),
-    'is_active': true,
-  };
-  final String id;
-  if (existing == null) {
-    final row = await db
-        .from('duty_types')
-        .insert({...values, 'mess_id': mess, 'name': bazarDutyName, 'icon': 'shopping_bag'})
-        .select('id')
-        .single();
-    id = row['id'] as String;
-  } else {
-    await db.from('duty_types').update(values).eq('id', existing.id);
-    id = existing.id;
-  }
-  await db.rpc(
-    'generate_duty_roster',
-    params: {'p_type': id, 'p_from': isoDate(start), 'p_to': isoDate(start.add(const Duration(days: 29)))},
-  );
-}
+}) => saveDutyEvery(
+  db,
+  mess: mess,
+  id: existing?.id,
+  onInsert: _bazarInsert,
+  rotation: rotation,
+  step: step,
+  start: start,
+);
+
+/// Bazar days picked on the calendar.
+Future<void> saveBazarDays(
+  SupabaseClient db, {
+  required String mess,
+  required BazarDuty? existing,
+  required Map<DateTime, String> before,
+  required Map<DateTime, String> days,
+}) => saveDutyDays(db, mess: mess, id: existing?.id, onInsert: _bazarInsert, before: before, days: days);
+
+const _bazarInsert = {'name': bazarDutyName, 'icon': 'shopping_bag'};
+
 
 /// Meal rate before and after adding/editing a bazar of [amount] (replacing [oldAmount] in the same month).
 ({num before, num after, num meals}) ratePreview({

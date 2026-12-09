@@ -43,6 +43,7 @@ Applied versions are recorded in `supabase_migrations.schema_migrations`, the sa
 | `set_month_stock(month, stock_in, stock_out)` (leftover bazar goods; `stock_in` null = from last month), `close_month(month, close)` | manager |
 | `upsert_meal(...)`, `add_shared_expense(...)`, `update_shared_expense(...)` | manager |
 | `generate_duty_roster(type, from, to)` | manager |
+| `set_duty_day(type, date, user)` | manager; one day of a duty (user null clears it). A duty with frequency `manual` is never auto-filled: its days are set only this way |
 | `mark_duty_done`, `request_duty_swap`, `respond_duty_swap` | member |
 | `mark_chat_read(mess, seen)` | member |
 | `report_content(target_type, target_id, reason, details)` | member |
