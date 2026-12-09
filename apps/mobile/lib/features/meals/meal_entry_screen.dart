@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/fmt.dart';
@@ -78,10 +79,17 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
   num get _savedDayTotal => _saved.values.fold<num>(0, (a, r) => a + rowTotal(r));
   num get _monthTotal => _month.meals - _savedDayTotal + _dayTotal;
 
-  void _tap(String user, int i) {
+  /// [to] gives the box's new value from the old one.
+  void _change(String user, int i, num Function(num) to) {
+    final r = List.of(_row(user));
+    final v = to(r[i]);
+    if (v == r[i]) {
+      if (v > 0) showSnack(context, 'meals.entry.atCap'.tr(namedArgs: {'n': bnNumber(v)}), kind: ToastKind.info);
+      return;
+    }
+    HapticFeedback.selectionClick();
     setState(() {
-      final r = List.of(_row(user));
-      r[i] = nextMealValue(r[i]);
+      r[i] = v;
       _edits[user] = r;
     });
   }
@@ -213,7 +221,7 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(18, 4, 18, 110),
                     children: [
-                      Text('meals.entry.tapHint'.tr(namedArgs: {'steps': [0, 0.5, 1, 1.5, 2, 0].map((n) => bnNumber(n)).join(' → ')}),
+                      Text('meals.entry.tapHint'.tr(),
                           style: TextStyle(fontSize: 13, color: AppColors.muted)),
                       if (_saved.isEmpty && !_dirty) ...[
                         const SizedBox(height: 8),
@@ -232,7 +240,9 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
                           member: m,
                           row: _row(m.userId),
                           changed: !sameRow(_row(m.userId), _savedRow(m.userId)),
-                          onTap: (i) => _tap(m.userId, i),
+                          onTap: (i) => _change(m.userId, i, (v) => raiseMeal(v, guest: i == 3)),
+                          onMinus: (i) => _change(m.userId, i, lowerMeal),
+                          onClear: (i) => _change(m.userId, i, (_) => 0),
                         ),
                         const SizedBox(height: 10),
                       ],
@@ -296,11 +306,18 @@ class _DayChip extends StatelessWidget {
 }
 
 class _MemberCard extends StatelessWidget {
-  const _MemberCard({required this.member, required this.row, required this.changed, required this.onTap});
+  const _MemberCard({
+    required this.member,
+    required this.row,
+    required this.changed,
+    required this.onTap,
+    required this.onMinus,
+    required this.onClear,
+  });
   final MemberLite member;
   final MealRow row;
   final bool changed;
-  final ValueChanged<int> onTap;
+  final ValueChanged<int> onTap, onMinus, onClear;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -348,7 +365,17 @@ class _MemberCard extends StatelessWidget {
           Row(children: [
             for (var i = 0; i < 4; i++) ...[
               if (i > 0) const SizedBox(width: 8),
-              Expanded(child: _MealCell(label: mealColumnLabels[i], value: row[i], guest: i == 3, name: member.name, onTap: () => onTap(i))),
+              Expanded(
+                child: _MealCell(
+                  label: mealColumnLabels[i],
+                  value: row[i],
+                  guest: i == 3,
+                  name: member.name,
+                  onTap: () => onTap(i),
+                  onMinus: () => onMinus(i),
+                  onClear: () => onClear(i),
+                ),
+              ),
             ],
           ]),
         ]),
@@ -356,11 +383,19 @@ class _MemberCard extends StatelessWidget {
 }
 
 class _MealCell extends StatelessWidget {
-  const _MealCell({required this.label, required this.value, required this.guest, required this.name, required this.onTap});
+  const _MealCell({
+    required this.label,
+    required this.value,
+    required this.guest,
+    required this.name,
+    required this.onTap,
+    required this.onMinus,
+    required this.onClear,
+  });
   final String label, name;
   final num value;
   final bool guest;
-  final VoidCallback onTap;
+  final VoidCallback onTap, onMinus, onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -368,26 +403,62 @@ class _MealCell extends StatelessWidget {
     final bd = on ? (guest ? _guestBorder : AppColors.primary) : AppColors.field;
     final bg = on ? (guest ? _guestBg : AppColors.primarySoft) : AppColors.surface;
     final fg = on ? (guest ? _guestInk : AppColors.primaryDark) : AppColors.muted;
-    return Semantics(
-      button: true,
-      label: '$name $label ${bnNumber(value, maxDecimals: 1)}',
-      excludeSemantics: true,
-      child: Material(
-        color: bg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: bd, width: 1.5)),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: onTap,
-          child: SizedBox(
-            height: 56,
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text(bnNumber(value, maxDecimals: 1),
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.1, color: fg)),
-              Text(label, style: TextStyle(fontSize: 11, color: fg)),
-            ]),
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Semantics(
+          button: true,
+          label: '$name $label ${bnNumber(value, maxDecimals: 1)}',
+          hint: 'meals.entry.cellHint'.tr(),
+          excludeSemantics: true,
+          child: Material(
+            color: bg,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: bd, width: 1.5)),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: onTap,
+              onLongPress: on ? onClear : null,
+              child: SizedBox(
+                height: 56,
+                width: double.infinity,
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text(bnNumber(value, maxDecimals: 1),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.1, color: fg)),
+                  Text(label, style: TextStyle(fontSize: 11, color: fg)),
+                ]),
+              ),
+            ),
           ),
         ),
-      ),
+        if (on)
+          Positioned(
+            top: -9,
+            right: -7,
+            child: Semantics(
+              button: true,
+              label: 'meals.entry.minus'.tr(namedArgs: {'name': name, 'meal': label}),
+              excludeSemantics: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onMinus,
+                // a 36 px target around a 22 px badge
+                child: Padding(
+                  padding: const EdgeInsets.all(7),
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: bd, width: 1.5),
+                    ),
+                    child: Icon(Icons.remove_rounded, size: 16, color: fg),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

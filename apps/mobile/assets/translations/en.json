@@ -957,13 +957,16 @@
       "saved": "Meals saved",
       "title": "Meal entry",
       "mealsOf": "Meals of {date}",
-      "tapHint": "Tap a box to raise the meal by 0.5 ({steps})",
+      "tapHint": "Tap a box to add half a meal, tap its corner − to take one off. Long-press to clear.",
       "copyPrevious": "Copy the previous day",
       "left": " (left)",
       "unsaved": "Not saved",
       "totalsBar": "{day} total {meals} · {month} this month",
       "live": "● Live",
-      "save": "Save"
+      "save": "Save",
+      "atCap": "A box holds at most {n}",
+      "minus": "Take half a meal off {name}'s {meal}",
+      "cellHint": "Tap to add half a meal, long-press to clear"
     }
   },
   "menu": {

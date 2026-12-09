@@ -7,7 +7,14 @@ import '../mess/home_data.dart';
 import '../session/session_controller.dart';
 
 /// Tap cycle for a meal cell: 0 → 0.5 → 1 → 1.5 → 2 → 0
-num nextMealValue(num v) => v >= 2 ? 0 : v + 0.5;
+/// Most one box can hold: 2 meals, or 10 guest meals.
+num mealCap({bool guest = false}) => guest ? 10 : 2;
+
+/// Tap: half a meal more, stopping at the cap.
+num raiseMeal(num v, {bool guest = false}) => v >= mealCap(guest: guest) ? v : v + 0.5;
+
+/// The − button: half a meal less, never below 0.
+num lowerMeal(num v) => v <= 0.5 ? 0 : v - 0.5;
 
 num liveRate(num bazar, num meals) => meals > 0 ? bazar / meals : 0;
 

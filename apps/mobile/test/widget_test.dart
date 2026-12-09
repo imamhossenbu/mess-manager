@@ -139,14 +139,17 @@ void main() {
   });
 
   group('meals', () {
-    test('tap cycle 0 → 0.5 → … → 2 → 0', () {
+    test('tap raises by 0.5 and stops at the cap; − lowers to 0', () {
       var v = 0 as num;
       final seen = <num>[];
       for (var i = 0; i < 5; i++) {
-        v = nextMealValue(v);
+        v = raiseMeal(v);
         seen.add(v);
       }
-      expect(seen, [0.5, 1, 1.5, 2, 0]);
+      expect(seen, [0.5, 1, 1.5, 2, 2]);
+      expect(raiseMeal(2, guest: true), 2.5);
+      expect(raiseMeal(10, guest: true), 10);
+      expect([lowerMeal(2), lowerMeal(0.5), lowerMeal(0)], [1.5, 0, 0]);
     });
     test('live rate', () {
       expect(liveRate(6000, 83), closeTo(72.289, 0.001));
