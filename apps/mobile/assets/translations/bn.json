@@ -25,7 +25,7 @@
     },
     "people": {
       "label": "Member ও Manager",
-      "value": "{members} জন · {managers} Manager",
+      "value": "{members} · {managers}",
       "members": {
         "one": "{} জন",
         "other": "{} জন"
@@ -35,7 +35,7 @@
         "other": "{} Manager"
       }
     },
-    "months": "মাস ও carry forward",
+    "months": "মাসের হিসাব ও বেঁচে যাওয়া মাল",
     "appearance": "চেহারা",
     "themeHint": {
       "system": "Phone-এর Dark mode চালু থাকলে app-ও অন্ধকার হবে",
@@ -56,7 +56,13 @@
       "roomHint": "যেমন ৩ বা ২-বি",
       "phone": "মোবাইল নম্বর (ঐচ্ছিক)",
       "phoneBad": "ঠিক ১১ সংখ্যার নম্বর দিন, যেমন 01712345678",
-      "phoneNote": "নম্বর দিলে mess-এর অন্যরা Member list থেকে call করতে পারবে।"
+      "phoneNote": "নম্বর দিলে mess-এর অন্যরা Member list থেকে call করতে পারবে।",
+      "photoAdd": "ছবি দিন",
+      "photoChange": "ছবি বদলান",
+      "photoRemove": "ছবি সরান",
+      "photoSaved": "ছবি সেভ হয়েছে",
+      "photoRemoved": "ছবি সরানো হয়েছে",
+      "photoTooBig": "ছবিটা ২ MB-এর বেশি, ছোট ছবি দিন"
     },
     "password": {
       "wrongOld": "এখনকার password মেলেনি।",

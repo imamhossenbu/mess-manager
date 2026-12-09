@@ -7,6 +7,7 @@ import '../../core/errors.dart';
 import '../../core/language.dart';
 import '../../core/theme.dart';
 import '../../core/theme_mode.dart';
+import '../../widgets/avatar.dart';
 import '../../widgets/common.dart';
 import '../members/members_screen.dart';
 import '../menu/menu_data.dart' show setMenuFlags;
@@ -115,13 +116,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 padding: const EdgeInsets.all(14),
                 child: Row(
                   children: [
-                    CircleAvatar(
+                    PersonAvatar(
+                      name: d.name,
+                      url: d.avatarUrl,
                       radius: 26,
-                      backgroundColor: m.isManager ? AppColors.primary : AppColors.shared,
-                      child: Text(
-                        initialOfName(d.name),
-                        style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600),
-                      ),
+                      color: m.isManager ? AppColors.primary : AppColors.shared,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -426,13 +425,9 @@ class _Link extends StatelessWidget {
         color: color == null || color == AppColors.muted ? AppColors.ink : color,
       ),
     ),
-    trailing: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (value != null) Text(value!, style: TextStyle(fontSize: 13, color: AppColors.muted)),
-        if (chevron) const Icon(Icons.chevron_right_rounded),
-      ],
-    ),
+    // under the label, so a long value never squeezes it
+    subtitle: value == null ? null : Text(value!, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+    trailing: chevron ? const Icon(Icons.chevron_right_rounded) : null,
     onTap: onTap,
   );
 }

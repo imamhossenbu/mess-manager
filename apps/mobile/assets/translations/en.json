@@ -35,7 +35,7 @@
         "other": "{} Managers"
       }
     },
-    "months": "Month and carry forward",
+    "months": "Months and leftover stock",
     "appearance": "Appearance",
     "themeHint": {
       "system": "If your phone is in Dark mode, the app goes dark too",
@@ -56,7 +56,13 @@
       "roomHint": "e.g. 3 or 2-B",
       "phone": "Mobile number (optional)",
       "phoneBad": "Enter an 11-digit number, like 01712345678",
-      "phoneNote": "If you add a number, others in the mess can call you from the Member list."
+      "phoneNote": "If you add a number, others in the mess can call you from the Member list.",
+      "photoAdd": "Add a photo",
+      "photoChange": "Change photo",
+      "photoRemove": "Remove photo",
+      "photoSaved": "Photo saved",
+      "photoRemoved": "Photo removed",
+      "photoTooBig": "That photo is over 2 MB, pick a smaller one"
     },
     "password": {
       "wrongOld": "Your current password is not right.",

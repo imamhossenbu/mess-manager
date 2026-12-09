@@ -1,14 +1,17 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/fmt.dart';
 import '../../core/language.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
+import '../../widgets/avatar.dart';
 import '../../widgets/common.dart';
 import '../members/members_screen.dart';
+import '../mess/home_data.dart' show homeDataProvider;
 import '../session/session_controller.dart';
 import 'settings_data.dart';
 
@@ -20,7 +23,7 @@ bool deleteWordMatches(String typed) {
   return appLanguage.value == AppLanguage.en ? typed.trim().toLowerCase() == word.toLowerCase() : typed.trim() == word;
 }
 
-/// Name, room and mobile number.
+/// Photo, name, room and mobile number.
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key, required this.initial});
   final SettingsData initial;
@@ -34,7 +37,89 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   late final _name = TextEditingController(text: widget.initial.name);
   late final _room = TextEditingController(text: widget.initial.room ?? '');
   late final _phone = TextEditingController(text: widget.initial.phone ?? '');
+  late String? _photo = widget.initial.avatarUrl;
   bool _saving = false;
+  bool _photoBusy = false;
+
+  /// Photo changes are saved right away, apart from the Save button.
+  Future<void> _pickPhoto(ImageSource source) async {
+    final s = ref.read(sessionProvider);
+    try {
+      final f = await ImagePicker().pickImage(source: source, maxWidth: 512, maxHeight: 512, imageQuality: 80);
+      if (f == null) return;
+      final bytes = await f.readAsBytes();
+      if (bytes.length > 2 * 1024 * 1024) {
+        if (mounted) showSnack(context, 'settings.profile.photoTooBig'.tr(), kind: ToastKind.error);
+        return;
+      }
+      setState(() => _photoBusy = true);
+      final url = await saveAvatar(s.client, bytes, png: f.path.toLowerCase().endsWith('.png'), oldUrl: _photo);
+      if (!mounted) return;
+      setState(() => _photo = url);
+      ref.invalidate(settingsProvider);
+      ref.invalidate(homeDataProvider);
+      showSnack(context, 'settings.profile.photoSaved'.tr());
+    } catch (e) {
+      if (mounted) showSnack(context, friendlyError(e), kind: ToastKind.error);
+    } finally {
+      if (mounted) setState(() => _photoBusy = false);
+    }
+  }
+
+  Future<void> _removePhoto() async {
+    final s = ref.read(sessionProvider);
+    setState(() => _photoBusy = true);
+    try {
+      await removeAvatar(s.client, _photo);
+      if (!mounted) return;
+      setState(() => _photo = null);
+      ref.invalidate(settingsProvider);
+      ref.invalidate(homeDataProvider);
+      showSnack(context, 'settings.profile.photoRemoved'.tr());
+    } catch (e) {
+      if (mounted) showSnack(context, friendlyError(e), kind: ToastKind.error);
+    } finally {
+      if (mounted) setState(() => _photoBusy = false);
+    }
+  }
+
+  void _photoMenu() => showModalBottomSheet(
+    context: context,
+    showDragHandle: true,
+    backgroundColor: AppColors.surface,
+    builder: (c) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.photo_library_outlined),
+            title: Text('bazar.add.fromGallery'.tr()),
+            onTap: () {
+              Navigator.pop(c);
+              _pickPhoto(ImageSource.gallery);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.photo_camera_outlined),
+            title: Text('bazar.add.takePhoto'.tr()),
+            onTap: () {
+              Navigator.pop(c);
+              _pickPhoto(ImageSource.camera);
+            },
+          ),
+          if (_photo != null)
+            ListTile(
+              leading: Icon(Icons.delete_outline, color: AppColors.danger),
+              title: Text('settings.profile.photoRemove'.tr(), style: TextStyle(color: AppColors.danger)),
+              onTap: () {
+                Navigator.pop(c);
+                _removePhoto();
+              },
+            ),
+        ],
+      ),
+    ),
+  );
 
   @override
   void dispose() {
@@ -78,6 +163,60 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
         children: [
+          Center(
+            child: Semantics(
+              button: true,
+              label: _photo == null ? 'settings.profile.photoAdd'.tr() : 'settings.profile.photoChange'.tr(),
+              excludeSemantics: true,
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: _photoBusy ? null : _photoMenu,
+                child: Stack(
+                  children: [
+                    PersonAvatar(
+                      name: _name.text,
+                      url: _photo,
+                      radius: 48,
+                      color: ref.read(sessionProvider).membership!.isManager ? AppColors.primary : AppColors.shared,
+                    ),
+                    if (_photoBusy)
+                      Positioned.fill(
+                        child: Container(
+                          decoration: const BoxDecoration(color: Colors.black38, shape: BoxShape.circle),
+                          alignment: Alignment.center,
+                          child: const SizedBox(
+                            width: 28,
+                            height: 28,
+                            child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        padding: const EdgeInsets.all(7),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.ground, width: 3),
+                        ),
+                        child: const Icon(Icons.photo_camera_rounded, size: 18, color: Colors.white),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Center(
+            child: TextButton(
+              onPressed: _photoBusy ? null : _photoMenu,
+              child: Text(_photo == null ? 'settings.profile.photoAdd'.tr() : 'settings.profile.photoChange'.tr()),
+            ),
+          ),
+          const SizedBox(height: 8),
           FieldLabel('settings.profile.name'.tr()),
           TextFormField(
             controller: _name,

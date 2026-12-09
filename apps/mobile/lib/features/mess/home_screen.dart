@@ -9,6 +9,7 @@ import '../../core/env.dart';
 import '../../core/fmt.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
+import '../../widgets/avatar.dart';
 import '../../widgets/common.dart';
 import '../session/session_controller.dart';
 import '../activity/activity_screen.dart';
@@ -229,6 +230,7 @@ class _HomeTab extends ConsumerWidget {
                 '${bnMonthYear(data.value?.period ?? todayBd())} · ${m.isManager ? 'Manager' : 'Member'}',
             title: m.messName,
             initial: _initial(name),
+            avatarUrl: data.value?.mine?['avatar_url'] as String?,
             avatarColor: m.isManager ? AppColors.primary : AppColors.shared,
             unread: ref.watch(notificationsProvider).unread,
             onBell: () => Navigator.of(context).push(
@@ -606,12 +608,14 @@ class _Header extends StatelessWidget {
     required this.subtitle,
     required this.title,
     required this.initial,
+    this.avatarUrl,
     required this.avatarColor,
     required this.unread,
     required this.onBell,
     required this.onAvatar,
   });
   final String subtitle, title, initial;
+  final String? avatarUrl;
   final Color avatarColor;
   final int unread;
   final VoidCallback onBell, onAvatar;
@@ -703,18 +707,7 @@ class _Header extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onAvatar,
-          child: CircleAvatar(
-            radius: 22,
-            backgroundColor: avatarColor,
-            child: Text(
-              initial,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
+          child: PersonAvatar(name: initial, url: avatarUrl, radius: 22, color: avatarColor),
         ),
       ),
     ],
@@ -1640,19 +1633,11 @@ class _MoreTab extends ConsumerWidget {
                 padding: const EdgeInsets.all(14),
                 child: Row(
                   children: [
-                    CircleAvatar(
+                    PersonAvatar(
+                      name: name,
+                      url: ref.watch(homeDataProvider).value?.mine?['avatar_url'] as String?,
                       radius: 26,
-                      backgroundColor: m.isManager
-                          ? AppColors.primary
-                          : AppColors.shared,
-                      child: Text(
-                        _HomeTab._initial(name),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      color: m.isManager ? AppColors.primary : AppColors.shared,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
