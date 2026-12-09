@@ -21,30 +21,39 @@ Tech: **Flutter** (mobile app) + **Next.js** (Admin panel, web) + **Supabase** (
 
 ### ক) Meal-এর খাতা
 ```
-meal_rate        = মাসের মোট বাজার ÷ মাসের মোট meal (guest meal সহ)
+আসল বাজার খরচ   = আগের মাস থেকে আসা মাল + এ মাসের বাজার − পরের মাসে যাওয়া মাল
+meal_rate        = আসল বাজার খরচ ÷ মাসের মোট meal (guest meal সহ)
 member_meal_cost = member-এর meal × meal_rate
 member_balance   = member-এর meal deposit − member_meal_cost   (+ পাবে, − দেবে; শুধু এ মাসের)
-mess_carry_out   = mess_carry_in + মোট meal deposit − মোট বাজার
+মেসে ক্যাশ       = এ মাসের মোট meal deposit − মেস ফান্ড থেকে করা বাজার
 ```
 বাজার বা meal add/edit/delete করার সাথে সাথে meal rate আবার হিসাব হবে, আর Realtime দিয়ে সবার কাছে চলে যাবে।
+
+**বাজারের টাকা কে দিল:** বাজার যোগ করার সময় দুইটা আলাদা জিনিস বাছতে হবে:
+- **কে বাজার করল** (পালা আর তালিকার জন্য)
+- **কে টাকা দিল:** "মেস ফান্ড" অথবা কোনো member। আগে থেকে "মেস ফান্ড" বাছা থাকবে।
+  - মেস ফান্ড: টাকা মেসের ক্যাশ থেকে কমবে।
+  - কোনো member: ঠিক ওই টাকা তার নামে meal deposit হবে (বাজার edit করলে deposit-ও বদলাবে, delete করলে মুছে যাবে)। মেসের ক্যাশ বদলাবে না।
 
 ### খ) Shared-এর খাতা
 ভাড়া, বিদ্যুৎ, গ্যাস, পানি, ইন্টারনেট, বুয়ার বেতন ইত্যাদি। **Meal-এর হিসাবের সাথে মিশবে না।**
 ```
 member_balance = member-এর shared deposit − member-এর shared ভাগ
-mess_carry_out = mess_carry_in + মোট shared deposit − মোট shared খরচ
+shared ক্যাশ   = এ মাসের মোট shared deposit − মোট shared খরচ
 ```
 ভাগ করার দুইটা option থাকবে। Mess তৈরির সময় এটা জিজ্ঞেস করা হবে না: default ঠিক করা যাবে **Settings** থেকে, আর প্রতিটা খরচ যোগ করার সময় আলাদা করে বদলানো যাবে:
 1. **সমান ভাগ:** খরচ ÷ ওই খরচে যুক্ত member সংখ্যা (default হিসেবে সব active member)
 2. **Custom ভাগ:** কাকে কাকে যুক্ত করা হবে বেছে নেওয়া যাবে, আর প্রত্যেকের ভাগ টাকায় দেওয়া যাবে। যোগফল মোট খরচের সমান না হলে সেভ করা যাবে না
 
-### Carry Forward (শুধু mess-এর মোট টাকা)
-- Member-দের আলাদা balance পরের মাসে যায় না। **প্রতিটা খাতার (Meal আর Shared) জন্য mess-এর একটা মোট amount** যায়
-- মাসের Summary-তে প্রতিটা খাতার জন্য দেখাবে: আগের মাস থেকে এসেছে → + এ মাসের জমা → − খরচ → **পরের মাসে যাবে**
-- আলাদা কোনো "শুরুর balance" screen নেই। **প্রথম মাসে**, বা কোনো সংখ্যা ভুল থাকলে, manager Summary screen থেকে "আগের মাস থেকে এসেছে" ঘরটা edit করবে
-- **পরের মাস থেকে:** আগের মাসের "পরের মাসে যাবে" নিজে থেকেই এ মাসের "আগের মাস থেকে এসেছে" হবে
-- **পুরনো মাস edit:** manager যেকোনো আগের মাসে ঢুকে add/edit/delete করতে পারবেন। তখন ওই মাস থেকে বর্তমান মাস পর্যন্ত সব carry forward নিজে থেকেই আবার হিসাব হবে
-- মাস close করলে normal entry বন্ধ হয়ে যাবে, কিন্তু manager চাইলে edit করতে পারবেন (সব কিছু activity log-এ থাকবে)
+### প্রতিটা মাস নিজের মধ্যে শেষ (শুধু বেঁচে যাওয়া মাল পরের মাসে যায়)
+- **টাকা পরের মাসে যায় না।** মাস শেষে সবাই পাওনা-দেনা মিটিয়ে নেয়, মেসের ক্যাশ ০ হয়ে যায়। Member-দের পাওনা/দেনাও পরের মাসে যায় না।
+- **পরের মাসে যায় শুধু বেঁচে যাওয়া বাজারের মাল** (চাল, তেল, ডাল, মসলা ইত্যাদি), টাকার অঙ্কে, শুধু মোট দাম (জিনিস ধরে তালিকা না; রশিদ বাজার entry-তে থাকে)।
+- মাসের Summary-তে manager দুইটা ঘর লিখতে পারবেন:
+  - **আগের মাস থেকে আসা মাল:** নিজে থেকেই আগের মাসের "পরের মাসে যাওয়া মাল" বসে থাকবে; manager চাইলে হাতে বদলাতে পারবেন (প্রথম মাসেও এখানেই লিখবেন)
+  - **পরের মাসে যাওয়া মাল:** মাস শেষে manager হাতে লিখবেন
+- পরের মাসে যাওয়া মাল (এ মাসের আগের মাল + বাজার)-এর বেশি হতে পারবে না।
+- মাস close করলে ওই মাসের সব entry আর মালের ঘর lock হয়ে যাবে; বদলাতে হলে আগে reopen করতে হবে (সব কিছু activity log-এ থাকবে)। Close করা মাসের "আগের মাস থেকে আসা মাল" যদি আগের মাস থেকে নিজে থেকে আসে, তাহলে আগের মাসের "পরের মাসে যাওয়া মাল"-ও বদলানো যাবে না।
+- **Home-এ "মেসে ক্যাশ জমা আছে" card** সবাই দেখবে: এ মাসের জমা, মেস ফান্ড থেকে বাজার, নিজের টাকায় বাজার (ক্যাশে প্রভাব নেই), আর shared ক্যাশ।
 
 ## 3. Feature List
 
@@ -60,7 +69,7 @@ mess_carry_out = mess_carry_in + মোট shared deposit − মোট shared �
 - Calendar view, member ধরে বা দিন ধরে দেখা
 
 ### বাজার ও খরচ
-- বাজার entry: কে করল, কত টাকা, কী কী কিনল, রশিদের ছবি (ঐচ্ছিক: চাইলে দেবে, না দিলেও সেভ হবে)
+- বাজার entry: কে করল, কে টাকা দিল (মেস ফান্ড বা কোনো member), কত টাকা, কী কী কিনল, রশিদের ছবি (ঐচ্ছিক: চাইলে দেবে, না দিলেও সেভ হবে)
 - বাজারের পালা (rotation)
 - Shared খরচ (সমান বা custom ভাগ)
 
@@ -69,9 +78,9 @@ mess_carry_out = mess_carry_in + মোট shared deposit − মোট shared �
 - Method: cash / bKash / Nagad / অন্য কিছু, সাথে transaction ID
 
 ### Dashboard ও Report
-- আজকের meal, এখনকার meal rate, আমার দুইটা balance, মোট বাজার
+- আজকের meal, এখনকার meal rate, আমার দুইটা balance, আসল বাজার খরচ, মেসে ক্যাশ জমা আছে
 - কে পাবে আর কে দেবে (দুইটা খাতা আলাদা করে)
-- **মাসের summary:** mess-এর carry in/out (দুই খাতা), আর প্রত্যেক member-এর meal, meal খরচ, shared-এর ভাগ, deposit, পাবে/দেবে
+- **মাসের summary:** বেঁচে যাওয়া মাল (আগের মাস থেকে আসা / পরের মাসে যাওয়া), মেসের ক্যাশ (দুই খাতা), আর প্রত্যেক member-এর meal, meal খরচ, shared-এর ভাগ, deposit, পাবে/দেবে
 - **PDF download আর share**
 
 ### যোগাযোগ
@@ -101,10 +110,9 @@ mess_carry_out = mess_carry_in + মোট shared deposit − মোট shared �
 profiles          id, name, phone, avatar_url, is_admin, is_blocked, fcm_token
 messes            id, name, address, invite_code, default_split_mode, created_by
 mess_members      mess_id, user_id, role(manager|member), room, is_active, joined_at
-months            id, mess_id, year, month, is_closed, closed_at
-month_carry       month_id, meal_carry_in, shared_carry_in, is_manual   -- mess-level, member-wise না
+months            id, mess_id, year, month, is_closed, closed_at, stock_in, stock_in_manual, stock_out   -- বেঁচে যাওয়া মাল (টাকায়)
 meals             id, month_id, user_id, date, breakfast, lunch, dinner, guest
-bazar             id, month_id, user_id, date, amount, items, receipt_url
+bazar             id, month_id, shopper_id, paid_by (null = মেস ফান্ড), date, amount, items, receipt_url
 shared_expenses   id, month_id, title, category, amount, split_mode(equal|custom), date
 shared_splits     expense_id, user_id, amount | weight
 deposits          id, month_id, user_id, type(meal|shared), amount, method, txn_id, date

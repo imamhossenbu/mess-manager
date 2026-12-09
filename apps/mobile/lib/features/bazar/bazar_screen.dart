@@ -246,6 +246,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
             _EntryCard(
               entry: e,
               name: names[e.shopperId] ?? 'bazar.someone'.tr(),
+              payerName: e.paidBy == null ? null : (names[e.paidBy] ?? 'bazar.someone'.tr()),
               today: today,
               onTap: () => _openDetail(e),
             ),
@@ -302,9 +303,16 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
 }
 
 class _EntryCard extends StatelessWidget {
-  const _EntryCard({required this.entry, required this.name, required this.today, required this.onTap});
+  const _EntryCard({
+    required this.entry,
+    required this.name,
+    this.payerName,
+    required this.today,
+    required this.onTap,
+  });
   final BazarEntry entry;
   final String name;
+  final String? payerName; // null = paid from the mess fund
   final DateTime today;
   final VoidCallback onTap;
 
@@ -358,7 +366,7 @@ class _EntryCard extends StatelessWidget {
                   style: TextStyle(fontSize: 13, color: AppColors.muted, height: 1.4),
                 ),
               ],
-              if (entry.receiptPath != null || entry.paidBySelf) ...[
+              if (entry.receiptPath != null || payerName != null) ...[
                 const SizedBox(height: 6),
                 Row(
                   children: [
@@ -368,10 +376,16 @@ class _EntryCard extends StatelessWidget {
                       Text('bazar.hasReceipt'.tr(), style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       SizedBox(width: 12),
                     ],
-                    if (entry.paidBySelf) ...[
+                    if (payerName != null) ...[
                       Icon(Icons.account_balance_wallet_outlined, size: 16, color: AppColors.primary),
                       SizedBox(width: 4),
-                      Text('bazar.paidBySelfTag'.tr(), style: TextStyle(fontSize: 12, color: AppColors.primary)),
+                      Flexible(
+                        child: Text(
+                          'bazar.paidByTag'.tr(namedArgs: {'name': firstName(payerName!)}),
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 12, color: AppColors.primary),
+                        ),
+                      ),
                     ],
                   ],
                 ),

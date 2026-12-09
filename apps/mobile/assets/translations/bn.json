@@ -151,7 +151,7 @@
     }
   },
   "deposit": {
-    "selfPaidNote": "নিজের টাকায় বাজার",
+    "selfPaidNote": "বাজারের টাকা দিয়েছেন",
     "method": {
       "other": "অন্যভাবে"
     },
@@ -230,7 +230,10 @@
       "BAD_RANGE": "শেষের তারিখ শুরুর পরে আর ৬০ দিনের মধ্যে হতে হবে।",
       "DUTY_PAST": "এই duty-র দিন চলে গেছে বা হয়ে গেছে, এখন আর বদলানো যাবে না।",
       "SWAP_PENDING": "এই duty-র জন্য আগেই একটা বদলের অনুরোধ পাঠানো আছে।",
-      "SWAP_STALE": "এর মধ্যে duty-টা বদলে গেছে, তাই এই অনুরোধ আর কাজ করবে না।"
+      "SWAP_STALE": "এর মধ্যে duty-টা বদলে গেছে, তাই এই অনুরোধ আর কাজ করবে না।",
+      "NEXT_MONTH_CLOSED": "পরের মাস শেষ করা আছে। এটা বদলাতে আগে পরের মাসটা আবার খুলুন।",
+      "STOCK_TOO_HIGH": "পরের মাসে যাওয়া মাল, আগের মাসের মাল আর এ মাসের বাজারের যোগফলের বেশি হতে পারে না।",
+      "INVALID_AMOUNT": "টাকার পরিমাণ ঠিক নেই।"
     }
   },
   "widgets": {
@@ -443,6 +446,16 @@
       "changed": "পরিবর্তন হয়েছে",
       "edited": " (এডিট)",
       "deleted": " (মুছে ফেলা)"
+    },
+    "realCost": "আসল বাজার খরচ",
+    "costBreak": "বাজার {bazar} + আগের মাসের মাল {in} − পরের মাসে যাওয়া মাল {out}",
+    "cash": {
+      "title": "মেসে ক্যাশ জমা আছে (Meal ফান্ড)",
+      "deposits": "এ মাসে জমা",
+      "fundBazar": "মেস ফান্ড থেকে বাজার",
+      "memberBazar": "সদস্যের টাকায় বাজার (ক্যাশে প্রভাব নেই)",
+      "shared": "Shared ফান্ডে আছে",
+      "sharedShort": "Shared ফান্ডে ঘাটতি"
     }
   },
   "setup": {
@@ -671,7 +684,6 @@
     "formerMember": "আগের member",
     "editedDiff": "Edit হয়েছে: {old} → {now}",
     "edited": "Edit হয়েছে",
-    "paidBySelf": "{name} নিজের টাকায় বাজার করেছে, তাই এই টাকা তার Meal deposit-এ জমা হয়েছে।",
     "mealTime": {
       "0": "সকাল",
       "1": "দুপুর",
@@ -686,7 +698,8 @@
     "sendAsObjection": "আপত্তি হিসেবে পাঠান (Manager notification পাবে)",
     "objectionHint": "কী ভুল মনে হচ্ছে লিখুন…",
     "commentHint": "Comment লিখুন…",
-    "send": "পাঠান"
+    "send": "পাঠান",
+    "paidBy": "{name} এই বাজারের টাকা দিয়েছে, তাই এই টাকা তার Meal deposit-এ জমা হয়েছে।"
   },
   "notifications": {
     "push": {
@@ -827,15 +840,14 @@
       "save": "সেভ করুন",
       "addPhoto": "ছবি দিন",
       "receiptChange": "রশিদের ছবি বদলান",
-      "receiptAdd": "রশিদের ছবি দিন"
-    },
-    "selfPaid": {
-      "title": "নিজের টাকায় বাজার করেছে",
-      "on": "{money} {who} Meal deposit-এ জমা হবে",
-      "off": "Mess-এর টাকায় বাজার হলে বন্ধ রাখুন",
-      "whoNamed": "{name}-এর",
-      "whoUnknown": "যে বাজার করেছে তার",
-      "moneyUnknown": "এই টাকা"
+      "receiptAdd": "রশিদের ছবি দিন",
+      "payer": "কে টাকা দিয়েছে",
+      "messFund": "মেস ফান্ড",
+      "fundInfo": "{money} মেস ফান্ড থেকে কমবে",
+      "memberInfo": "{money} {name}-এর নামে Meal deposit হিসেবে জমা হবে",
+      "messCash": "মেসের ক্যাশ",
+      "cashUnchanged": "মেসের ক্যাশ বদলাবে না",
+      "thisMoney": "এই টাকা"
     },
     "added": "বাজার যোগ হয়েছে",
     "updated": "বাজার আপডেট হয়েছে",
@@ -856,9 +868,9 @@
     "setRotation": "পালা সাজান",
     "changeRotation": "পালা সাজান / বদলান",
     "hasReceipt": "রশিদ আছে",
-    "paidBySelfTag": "নিজের টাকায় · deposit-এ জমা",
     "turnDone": "হয়েছে ✓",
-    "you": " (আপনি)"
+    "you": " (আপনি)",
+    "paidByTag": "{name}-এর টাকায় · deposit-এ জমা"
   },
   "shared": {
     "cat": {
@@ -1324,7 +1336,9 @@
       "reopen": "{period} আবার খুলেছে",
       "close": "{period} বন্ধ করেছে",
       "carry": "{period} {kind} carry বদলেছে",
-      "accounts": "{period} হিসাব বদলেছে"
+      "accounts": "{period} হিসাব বদলেছে",
+      "stockOut": "{period} পরের মাসে যাওয়া মাল বদলেছে",
+      "stockIn": "{period} আগের মাস থেকে আসা মাল বদলেছে"
     },
     "member": {
       "joined": "mess-এ যোগ দিয়েছে",
@@ -1368,10 +1382,9 @@
   },
   "summary": {
     "title": "মাসের Summary",
-    "carryFixed": "\"আগের মাস থেকে এসেছে\" ঠিক করা হয়েছে",
     "closeTitle": "{month} মাস শেষ করবেন?",
     "reopenTitle": "{month} মাস আবার খুলবেন?",
-    "closeMsg": "মাস শেষ হলে এই মাসের মিল, বাজার, deposit আর shared খরচ আর বদলানো যাবে না। Mess-এর হাতে থাকা টাকা {next} মাসে \"আগের মাস থেকে এসেছে\" হয়ে যাবে। দরকার হলে পরে আবার খুলতে পারবেন।",
+    "closeMsg": "মাস শেষ হলে এই মাসের মিল, বাজার, deposit, shared খরচ আর মালের হিসাব আর বদলানো যাবে না। \"পরের মাসে যাওয়া মাল\" {next} মাসে \"আগের মাস থেকে আসা মাল\" হয়ে যাবে। দরকার হলে পরে আবার খুলতে পারবেন।",
     "reopenMsg": "আবার খুললে এই মাসের হিসাব বদলানো যাবে। বদলালে পরের মাসের \"আগের মাস থেকে এসেছে\"-ও বদলে যাবে।",
     "closeConfirm": "মাস শেষ করুন",
     "reopenConfirm": "আবার খুলুন",
@@ -1381,22 +1394,15 @@
     "reopenBtn": "{month} মাস আবার খুলুন",
     "ledgerBook": "{ledger} খাতা",
     "retry": "আবার চেষ্টা করুন",
-    "carryLabel": "আগের মাস থেকে এসেছে",
-    "carryManual": "Manager নিজে লিখে দিয়েছে",
-    "carryAuto": "{month} মাসে mess-এর হাতে যা ছিল",
     "edit": "বদলান",
     "depositsRow": "+ এ মাসের জমা",
     "bazarRow": "− মোট বাজার",
     "sharedRow": "− মোট shared খরচ",
-    "carryOutClosed": "পরের মাসে গেছে",
-    "carryOut": "পরের মাসে যাবে",
-    "carryOutNoteClosed": "{month} মাসে \"আগের মাস থেকে এসেছে\" হয়েছে",
-    "carryOutNote": "{month} মাসে \"আগের মাস থেকে এসেছে\" হবে",
     "totalMeals": "মোট মিল",
     "mealRate": "Meal rate",
     "byMember": "Member অনুযায়ী (শুধু এ মাস)",
-    "footManager": "শুধু mess-এর মোট টাকা পরের মাসে যায়, member-দের আলাদা balance না। প্রথম মাসে বা ভুল থাকলে \"আগের মাস থেকে এসেছে\"-তে ট্যাপ করে ঠিক করুন।",
-    "footMember": "শুধু mess-এর মোট টাকা পরের মাসে যায়, member-দের আলাদা balance না। কোনো সংখ্যা ভুল মনে হলে manager-কে জানান।",
+    "footManager": "টাকা পরের মাসে যায় না: প্রতি মাসের পাওনা-দেনা সেই মাসেই মিটে যায়। শুধু বেঁচে যাওয়া মালের দাম পরের মাসে যায়। মাস শেষে \"পরের মাসে যাওয়া মাল\"-এ ট্যাপ করে লিখুন।",
+    "footMember": "টাকা পরের মাসে যায় না: প্রতি মাসের পাওনা-দেনা সেই মাসেই মিটে যায়। শুধু বেঁচে যাওয়া মালের দাম পরের মাসে যায়। কোনো সংখ্যা ভুল মনে হলে manager-কে জানান।",
     "statusClosed": "শেষ",
     "statusOpen": "চলছে",
     "noMonth": "{month}-এ এই mess-এর কোনো হিসাব নেই।",
@@ -1406,13 +1412,8 @@
     "tableEmpty": "এই মাসে এখনো কোনো হিসাব নেই।",
     "memberLeft": "{name} (চলে গেছে)",
     "amountError": "টাকার পরিমাণ ঠিক করে লিখুন",
-    "carrySheetTitle": "{ledger} খাতা · আগের মাস থেকে এসেছে",
-    "carrySheetNote": "{month} শেষে mess-এর {ledger} খাতায় কত টাকা ছিল? App শুরুর প্রথম মাসে বা হিসাবে ভুল থাকলে এখানে লিখে দিন।",
-    "hadCash": "হাতে টাকা ছিল",
-    "wasShort": "ঘাটতি ছিল",
     "saving": "সেভ হচ্ছে…",
     "save": "সেভ করুন",
-    "autoCarry": "আগের মাসের হিসাব থেকে নিজে বসুক (দুই খাতাই)",
     "shareText": "{mess} · {month}-এর হিসাব",
     "partMeal": "Meal হিসাব",
     "partMealSub": "বাজার আর মিলের হিসাব",
@@ -1421,7 +1422,6 @@
     "headerLine": "{month}-এর হিসাব · {status}",
     "monthClosed": "মাস শেষ",
     "monthOpen": "মাস চলছে",
-    "cameFrom": "{month} থেকে এসেছে",
     "totalBazar": "মোট বাজার",
     "totalDeposit": "মোট জমা",
     "totalCost": "মোট খরচ",
@@ -1447,8 +1447,7 @@
     "colItems": "কী কী",
     "colPaidFrom": "কার টাকায়",
     "colAmount": "টাকা",
-    "ownMoney": "নিজের টাকায় (জমা ধরা হয়েছে)",
-    "messMoney": "Mess-এর টাকায়",
+    "messMoney": "মেস ফান্ড থেকে",
     "times": {
       "one": "{} বার",
       "other": "{} বার"
@@ -1468,6 +1467,23 @@
     "colType": "ধরন",
     "colSplit": "কীভাবে ভাগ",
     "footnote": "মিল খরচ = মিল × Meal rate। পাবে / দেবে = জমা − খরচ, শুধু এ মাসের হিসাব। \"সব মিলিয়ে\" = দুই খাতা যোগ করে যা দিতে বা পেতে হবে। তৈরি: {date}",
-    "formerMember": "সাবেক সদস্য"
+    "formerMember": "সাবেক সদস্য",
+    "stockFixed": "মালের হিসাব ঠিক করা হয়েছে",
+    "stockIn": "আগের মাস থেকে আসা মাল",
+    "stockInAuto": "{month} মাসের \"পরের মাসে যাওয়া মাল\" থেকে",
+    "stockInManual": "Manager নিজে লিখেছে",
+    "stockOut": "পরের মাসে যাওয়া মাল",
+    "stockOutNote": "বেঁচে যাওয়া মালের দাম, {month} মাসে যাবে",
+    "monthBazar": "এ মাসের বাজার",
+    "mealCost": "এ মাসের আসল বাজার খরচ",
+    "cashTitle": "মেসের ক্যাশ",
+    "fundBazarRow": "− মেস ফান্ড থেকে বাজার",
+    "cashLeft": "হাতে থাকা ক্যাশ",
+    "cashLeftNote": "মাস শেষে পাওনা-দেনা মিটিয়ে ০ হবে",
+    "stockSheetInNote": "{month} শেষে যে মাল বেঁচে ছিল তার দাম। নিজে থেকে {month} মাসের \"পরের মাসে যাওয়া মাল\" বসে; প্রথম মাসে বা ভুল থাকলে এখানে লিখুন।",
+    "stockSheetOutNote": "চাল, তেল, ডাল, মসলা যা বেঁচে আছে তার আনুমানিক মোট দাম। এটা এ মাসের খরচ থেকে বাদ যাবে আর {month} মাসের খরচে যোগ হবে।",
+    "autoStock": "{month} মাসের হিসাব থেকে নিজে বসুক",
+    "paidByName": "{name}-এর টাকায় (জমা ধরা হয়েছে)",
+    "stockInFirst": "প্রথম মাস · manager নিজে লিখবেন"
   }
 }

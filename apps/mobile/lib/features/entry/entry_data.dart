@@ -85,7 +85,7 @@ Future<EntryRecord?> loadEntry(SupabaseClient db, EntryType type, String id) asy
     case EntryType.bazar:
       final r = await db
           .from('bazar_entries')
-          .select('id, date, shopper_id, amount, items, receipt_url, created_by, paid_by_self')
+          .select('id, date, shopper_id, amount, items, receipt_url, created_by, paid_by')
           .eq('id', id)
           .maybeSingle();
       return r == null ? null : EntryRecord(bazar: BazarEntry.fromRow(r));

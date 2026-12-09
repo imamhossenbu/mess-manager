@@ -32,6 +32,7 @@ Applied versions are recorded in `supabase_migrations.schema_migrations`, the sa
 - Reads: plain `select` through supabase-flutter; RLS limits rows to the user's mess.
 - Manager writes on meals/bazar/deposits/notices/menu/duty types: plain insert/update/delete (RLS checks manager).
   `month_id`, `created_by`, `updated_by` are filled by triggers: send `mess_id` + `date` only.
+  A bazar's `paid_by` is the member who paid (their meal deposit is kept in step by a trigger); null = the mess fund.
 - Everything with rules goes through RPC (`supabase.rpc(...)`):
 
 | RPC | who |
@@ -39,7 +40,7 @@ Applied versions are recorded in `supabase_migrations.schema_migrations`, the sa
 | `create_mess(name, address, room)` / `join_mess(code, room)` / `leave_mess()` | anyone |
 | `set_member_role`, `remove_member`, `regenerate_invite_code` | manager |
 | `get_or_create_month(mess, date)`, `month_totals(month)`, `member_balances(month)` | member |
-| `set_month_carry(month, meal, shared, manual)`, `close_month(month, close)` | manager |
+| `set_month_stock(month, stock_in, stock_out)` (leftover bazar goods; `stock_in` null = from last month), `close_month(month, close)` | manager |
 | `upsert_meal(...)`, `add_shared_expense(...)`, `update_shared_expense(...)` | manager |
 | `generate_duty_roster(type, from, to)` | manager |
 | `mark_duty_done`, `request_duty_swap`, `respond_duty_swap` | member |
@@ -50,7 +51,8 @@ Applied versions are recorded in `supabase_migrations.schema_migrations`, the sa
 | `request_account_deletion()`, `cancel_account_deletion()` | anyone |
 
 Errors carry a `hint` code for the app to translate: `NOT_MANAGER`, `ALREADY_IN_MESS`, `INVALID_CODE`,
-`SOLE_MANAGER`, `LAST_MANAGER`, `SHARES_MISMATCH`, `NOT_MEMBER`, `POLL_CLOSED`, ...
+`SOLE_MANAGER`, `LAST_MANAGER`, `SHARES_MISMATCH`, `NOT_MEMBER`, `POLL_CLOSED`, `MONTH_CLOSED`,
+`NEXT_MONTH_CLOSED`, `STOCK_TOO_HIGH`, `INVALID_AMOUNT`, ...
 
 - Admin panel (Next.js): server-side with `SUPABASE_SECRET_KEY` (bypasses RLS), check
   `has_permission('<key>')` for the signed-in admin before each action, and write to `admin_audit_log`.

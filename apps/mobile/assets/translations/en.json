@@ -151,7 +151,7 @@
     }
   },
   "deposit": {
-    "selfPaidNote": "Bazar paid by self",
+    "selfPaidNote": "Paid for a bazar",
     "method": {
       "other": "Other"
     },
@@ -230,7 +230,10 @@
       "BAD_RANGE": "The end date must be after the start and within 60 days.",
       "DUTY_PAST": "This duty's day has passed or it is done, so it cannot be changed now.",
       "SWAP_PENDING": "A swap request has already been sent for this duty.",
-      "SWAP_STALE": "The duty has changed since, so this request no longer works."
+      "SWAP_STALE": "The duty has changed since, so this request no longer works.",
+      "NEXT_MONTH_CLOSED": "The next month is closed. Reopen it first to change this.",
+      "STOCK_TOO_HIGH": "Leftover stock to next month cannot be more than last month's stock plus this month's bazar.",
+      "INVALID_AMOUNT": "The amount is not valid."
     }
   },
   "widgets": {
@@ -443,6 +446,16 @@
       "changed": "Something changed",
       "edited": " (edited)",
       "deleted": " (deleted)"
+    },
+    "realCost": "Real bazar cost",
+    "costBreak": "Bazar {bazar} + last month's stock {in} − stock to next month {out}",
+    "cash": {
+      "title": "Cash the mess holds (Meal fund)",
+      "deposits": "Deposits this month",
+      "fundBazar": "Bazar from the mess fund",
+      "memberBazar": "Bazar paid by members (no effect on cash)",
+      "shared": "Shared fund holds",
+      "sharedShort": "Shared fund is short"
     }
   },
   "setup": {
@@ -671,7 +684,6 @@
     "formerMember": "Former member",
     "editedDiff": "Edited: {old} → {now}",
     "edited": "Edited",
-    "paidBySelf": "{name} paid for the bazar from their own pocket, so this amount was added to their Meal deposit.",
     "mealTime": {
       "0": "Morning",
       "1": "Noon",
@@ -686,7 +698,8 @@
     "sendAsObjection": "Send as objection (the manager gets a notification)",
     "objectionHint": "Write what looks wrong…",
     "commentHint": "Write a comment…",
-    "send": "Send"
+    "send": "Send",
+    "paidBy": "{name} paid for this bazar, so this amount was added to their Meal deposit."
   },
   "notifications": {
     "push": {
@@ -827,15 +840,14 @@
       "save": "Save",
       "addPhoto": "Add photo",
       "receiptChange": "Change receipt photo",
-      "receiptAdd": "Add receipt photo"
-    },
-    "selfPaid": {
-      "title": "Paid with own money",
-      "on": "{money} will be added to {who} Meal deposit",
-      "off": "Keep this off if the bazar was paid from the mess money",
-      "whoNamed": "{name}'s",
-      "whoUnknown": "the shopper's",
-      "moneyUnknown": "This money"
+      "receiptAdd": "Add receipt photo",
+      "payer": "Who paid",
+      "messFund": "Mess fund",
+      "fundInfo": "{money} comes out of the mess fund",
+      "memberInfo": "{money} will be added to {name}'s Meal deposit",
+      "messCash": "Mess cash",
+      "cashUnchanged": "The mess cash does not change",
+      "thisMoney": "This money"
     },
     "added": "Bazar added",
     "updated": "Bazar updated",
@@ -856,9 +868,9 @@
     "setRotation": "Set up rotation",
     "changeRotation": "Set up / change rotation",
     "hasReceipt": "Has receipt",
-    "paidBySelfTag": "Own money · added to deposit",
     "turnDone": "Done ✓",
-    "you": " (You)"
+    "you": " (You)",
+    "paidByTag": "Paid by {name} · added to deposit"
   },
   "shared": {
     "cat": {
@@ -1324,7 +1336,9 @@
       "reopen": "reopened {period}",
       "close": "closed {period}",
       "carry": "changed {kind} carry for {period}",
-      "accounts": "changed the accounts for {period}"
+      "accounts": "changed the accounts for {period}",
+      "stockOut": "changed leftover stock to next month for {period}",
+      "stockIn": "changed leftover stock from last month for {period}"
     },
     "member": {
       "joined": "joined the mess",
@@ -1368,10 +1382,9 @@
   },
   "summary": {
     "title": "Month summary",
-    "carryFixed": "\"Carried from last month\" updated",
     "closeTitle": "Close {month}?",
     "reopenTitle": "Reopen {month}?",
-    "closeMsg": "Once the month is closed, its meals, bazar, deposits and shared expenses can no longer be changed. The money the mess has in hand becomes \"Carried from last month\" in {next}. You can reopen it later if needed.",
+    "closeMsg": "Once the month is closed, its meals, bazar, deposits, shared expenses and leftover stock can no longer be changed. \"Leftover stock to next month\" becomes \"Leftover stock from last month\" in {next}. You can reopen it later if needed.",
     "reopenMsg": "If you reopen it, this month's records can be changed. Changes also change next month's \"Carried from last month\".",
     "closeConfirm": "Close month",
     "reopenConfirm": "Reopen",
@@ -1381,22 +1394,15 @@
     "reopenBtn": "Reopen {month}",
     "ledgerBook": "{ledger} ledger",
     "retry": "Try again",
-    "carryLabel": "Carried from last month",
-    "carryManual": "Entered by the manager",
-    "carryAuto": "What the mess had in hand in {month}",
     "edit": "Edit",
     "depositsRow": "+ Deposits this month",
     "bazarRow": "− Total bazar",
     "sharedRow": "− Total shared expenses",
-    "carryOutClosed": "Went to next month",
-    "carryOut": "Goes to next month",
-    "carryOutNoteClosed": "Became \"Carried from last month\" in {month}",
-    "carryOutNote": "Will become \"Carried from last month\" in {month}",
     "totalMeals": "Total meals",
     "mealRate": "Meal rate",
     "byMember": "By member (this month only)",
-    "footManager": "Only the mess's total money carries over to next month, not each member's balance. In the first month, or if it is wrong, tap \"Carried from last month\" to fix it.",
-    "footMember": "Only the mess's total money carries over to next month, not each member's balance. If a number looks wrong, tell the manager.",
+    "footManager": "Money does not carry over: each month is settled within that month. Only the value of leftover goods carries to the next month. At month end, tap \"Leftover stock to next month\" to enter it.",
+    "footMember": "Money does not carry over: each month is settled within that month. Only the value of leftover goods carries to the next month. If a number looks wrong, tell the manager.",
     "statusClosed": "Closed",
     "statusOpen": "Open",
     "noMonth": "This mess has no records for {month}.",
@@ -1406,13 +1412,8 @@
     "tableEmpty": "No records yet this month.",
     "memberLeft": "{name} (left)",
     "amountError": "Enter the amount correctly",
-    "carrySheetTitle": "{ledger} ledger · carried from last month",
-    "carrySheetNote": "How much was in the mess's {ledger} ledger at the end of {month}? In the first month of using the app, or if the records have a mistake, enter it here.",
-    "hadCash": "Had cash in hand",
-    "wasShort": "Was short",
     "saving": "Saving…",
     "save": "Save",
-    "autoCarry": "Fill in from last month's records (both ledgers)",
     "shareText": "{mess} · {month} summary",
     "partMeal": "Meal accounts",
     "partMealSub": "Bazar and meals",
@@ -1421,7 +1422,6 @@
     "headerLine": "{month} summary · {status}",
     "monthClosed": "Month closed",
     "monthOpen": "Month open",
-    "cameFrom": "From {month}",
     "totalBazar": "Total bazar",
     "totalDeposit": "Total deposits",
     "totalCost": "Total cost",
@@ -1447,8 +1447,7 @@
     "colItems": "Items",
     "colPaidFrom": "Paid from",
     "colAmount": "Amount",
-    "ownMoney": "Own money (counted as deposit)",
-    "messMoney": "Mess money",
+    "messMoney": "Mess fund",
     "times": {
       "one": "{} time",
       "other": "{} times"
@@ -1468,6 +1467,23 @@
     "colType": "Type",
     "colSplit": "How it is split",
     "footnote": "Meal cost = meals × Meal rate. Gets / owes = deposit − cost, for this month only. \"Overall\" = both ledgers added up: what to pay or get back. Made on: {date}",
-    "formerMember": "Former member"
+    "formerMember": "Former member",
+    "stockFixed": "Leftover stock updated",
+    "stockIn": "Leftover stock from last month",
+    "stockInAuto": "From {month}'s \"Leftover stock to next month\"",
+    "stockInManual": "Entered by the manager",
+    "stockOut": "Leftover stock to next month",
+    "stockOutNote": "Value of goods left over, goes to {month}",
+    "monthBazar": "Bazar this month",
+    "mealCost": "Real bazar cost this month",
+    "cashTitle": "Mess cash",
+    "fundBazarRow": "− Bazar from the mess fund",
+    "cashLeft": "Cash in hand",
+    "cashLeftNote": "Goes to 0 once everyone settles at month end",
+    "stockSheetInNote": "Value of goods left over at the end of {month}. It fills in from {month}'s \"Leftover stock to next month\"; in the first month, or if it is wrong, enter it here.",
+    "stockSheetOutNote": "Rough total value of the rice, oil, lentils and spices left over. It comes off this month's cost and is added to {month}'s cost.",
+    "autoStock": "Fill in from {month}'s records",
+    "paidByName": "Paid by {name} (counted as deposit)",
+    "stockInFirst": "First month · the manager enters it"
   }
 }

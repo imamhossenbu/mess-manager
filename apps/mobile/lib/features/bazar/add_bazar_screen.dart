@@ -12,6 +12,7 @@ import '../../widgets/common.dart';
 import '../meals/meal_data.dart';
 import '../mess/home_data.dart';
 import '../session/session_controller.dart';
+import '../summary/month_summary_screen.dart' show moneyColor;
 import 'bazar_data.dart';
 
 /// "৭ ডিসেম্বর ২০২৬, সোমবার"
@@ -35,10 +36,10 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
   late DateTime _date = widget.existing?.date ?? todayBd();
   late String? _shopper = widget.existing?.shopperId ?? widget.turnUserId ?? ref.read(sessionProvider).user!.id;
   late String? _receiptPath = widget.existing?.receiptPath;
-  late bool _paidBySelf = widget.existing?.paidBySelf ?? false;
+  late String? _payer = widget.existing?.paidBy; // null = the mess fund
   XFile? _newReceipt;
   Uint8List? _newReceiptBytes;
-  ({num meals, num bazar})? _month;
+  ({num meals, num bazar, num cash})? _month;
   bool _saving = false;
   String? _error;
 
@@ -177,7 +178,7 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
         'amount': amount,
         'items': _items.text.trim().isEmpty ? null : _items.text.trim(),
         'receipt_url': receipt,
-        'paid_by_self': _paidBySelf,
+        'paid_by': _payer,
       };
       if (_editing) {
         await db.from('bazar_entries').update(row).eq('id', widget.existing!.id);
@@ -327,12 +328,36 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
               style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
           ],
-          const SizedBox(height: 12),
-          _SelfPaidCard(
-            value: _paidBySelf,
-            shopperName: chips.where((m) => m.userId == _shopper).firstOrNull?.name,
+          const SizedBox(height: 18),
+          Text('bazar.add.payer'.tr(), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _PayerChip(
+                label: 'bazar.add.messFund'.tr(),
+                icon: Icons.account_balance_wallet_outlined,
+                selected: _payer == null,
+                onTap: () => setState(() => _payer = null),
+              ),
+              for (final m in members.where((m) => m.active || m.userId == _payer))
+                _PayerChip(
+                  label: firstName(m.name),
+                  selected: _payer == m.userId,
+                  onTap: () => setState(() => _payer = m.userId),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          _PayerInfo(
+            payerName: members.where((m) => m.userId == _payer).firstOrNull?.name,
             amount: amount,
-            onChanged: (v) => setState(() => _paidBySelf = v),
+            cashBefore: _month?.cash,
+            // editing a mess-fund bazar of this month: its old amount is already out of the cash
+            cashAfter: _month == null
+                ? null
+                : _month!.cash + (sameMonth && widget.existing!.paidBy == null ? widget.existing!.amount : 0) - amount,
           ),
           const SizedBox(height: 18),
           FieldLabel('bazar.add.date'.tr()),
@@ -427,35 +452,73 @@ class _AddBazarScreenState extends ConsumerState<AddBazarScreen> {
   }
 }
 
-/// "Paid from own pocket" switch: the amount then counts as the shopper's meal deposit.
-class _SelfPaidCard extends StatelessWidget {
-  const _SelfPaidCard({required this.value, required this.shopperName, required this.amount, required this.onChanged});
-  final bool value;
-  final String? shopperName;
+class _PayerChip extends StatelessWidget {
+  const _PayerChip({required this.label, required this.selected, required this.onTap, this.icon});
+  final String label;
+  final IconData? icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ChoiceChip(
+    avatar: icon == null ? null : Icon(icon, size: 17, color: selected ? Colors.white : AppColors.primary),
+    label: Text(label),
+    selected: selected,
+    onSelected: (_) => onTap(),
+    showCheckmark: false,
+    labelStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: selected ? Colors.white : AppColors.ink),
+    selectedColor: AppColors.primary,
+    backgroundColor: AppColors.surface,
+    side: BorderSide(color: selected ? AppColors.primary : AppColors.field),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+  );
+}
+
+/// What saving does to the money: the mess cash goes down, or the payer gets a meal deposit.
+class _PayerInfo extends StatelessWidget {
+  const _PayerInfo({required this.payerName, required this.amount, this.cashBefore, this.cashAfter});
+  final String? payerName; // null = the mess fund
   final num amount;
-  final ValueChanged<bool> onChanged;
+  final num? cashBefore, cashAfter;
 
   @override
   Widget build(BuildContext context) {
-    final who = shopperName == null
-        ? 'bazar.selfPaid.whoUnknown'.tr()
-        : 'bazar.selfPaid.whoNamed'.tr(namedArgs: {'name': firstName(shopperName!)});
-    final money = amount > 0 ? bnMoney(amount) : 'bazar.selfPaid.moneyUnknown'.tr();
-    return Material(
-      color: value ? AppColors.primarySoft : AppColors.surface,
-      shape: RoundedRectangleBorder(
+    final money = amount > 0 ? bnMoney(amount) : 'bazar.add.thisMoney'.tr();
+    final fund = payerName == null;
+    final ink = fund ? AppColors.body : AppColors.primaryDark;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: fund ? AppColors.surface : AppColors.primarySoft,
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: value ? AppColors.primary : AppColors.line),
+        border: Border.all(color: fund ? AppColors.line : AppColors.okLine),
       ),
-      child: SwitchListTile(
-        value: value,
-        onChanged: onChanged,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('bazar.selfPaid.title'.tr(), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-        subtitle: Text(
-          value ? 'bazar.selfPaid.on'.tr(namedArgs: {'money': money, 'who': who}) : 'bazar.selfPaid.off'.tr(),
-          style: TextStyle(fontSize: 12.5, color: AppColors.muted),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            fund
+                ? 'bazar.add.fundInfo'.tr(namedArgs: {'money': money})
+                : 'bazar.add.memberInfo'.tr(namedArgs: {'name': firstName(payerName!), 'money': money}),
+            style: TextStyle(fontSize: 14, color: ink),
+          ),
+          if (fund && cashBefore != null && cashAfter != null) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(child: Text('bazar.add.messCash'.tr(), style: TextStyle(fontSize: 13, color: AppColors.muted))),
+                Text(
+                  '${bnMoney(cashBefore!)} → ${bnMoney(cashAfter!)}',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: moneyColor(cashAfter!)),
+                ),
+              ],
+            ),
+          ],
+          if (!fund) ...[
+            const SizedBox(height: 4),
+            Text('bazar.add.cashUnchanged'.tr(), style: TextStyle(fontSize: 12.5, color: ink)),
+          ],
+        ],
       ),
     );
   }

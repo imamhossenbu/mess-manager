@@ -301,13 +301,13 @@ void main() {
         'note': note,
         'bazar_id': bazarId,
       });
-      expect(depositNoteText(d(bazarId: 'b')), 'নিজের টাকায় বাজার');
+      expect(depositNoteText(d(bazarId: 'b')), 'বাজারের টাকা দিয়েছেন');
       expect(depositNoteText(d(note: 'TX1')), 'TX1');
       expect(depositNoteText(d()), '');
       await useLanguage(AppLanguage.en);
-      expect(depositNoteText(d(bazarId: 'b')), 'Bazar paid by self');
+      expect(depositNoteText(d(bazarId: 'b')), 'Paid for a bazar');
       expect(depositNoteText(d(note: 'TX1')), 'TX1');
-      expect(depositMeta(d(bazarId: 'b')), '6 December · Bazar paid by self');
+      expect(depositMeta(d(bazarId: 'b')), '6 December · Paid for a bazar');
     });
   });
 
@@ -408,18 +408,20 @@ void main() {
   });
 
   group('month summary', () {
-    test('carry out = carry in + deposits - cost, per khata', () {
+    test('cash = money deposits - money spent, per khata; member-paid bazar is not cash', () {
       final s = MonthSummary(
         month: DateTime(2026, 12),
-        mealCarryIn: 2000,
-        mealDeposits: 11000,
-        bazarTotal: 12450,
-        sharedCarryIn: 500,
-        sharedDeposits: 13500,
-        sharedTotal: 21750,
+        mealDeposits: 3900, // 3000 cash + 900 bazar paid by a member
+        bazarTotal: 1500,
+        bazarFund: 600,
+        sharedDeposits: 11333.33,
+        sharedTotal: 11500,
       );
-      expect(s.carryOut(Ledger.meal), 550);
-      expect(s.carryOut(Ledger.shared), -7750);
+      expect(s.bazarMembers, 900);
+      expect(s.cashDeposits(Ledger.meal), 3000);
+      expect(s.cashSpent(Ledger.meal), 600);
+      expect(s.cash(Ledger.meal), 2400);
+      expect(s.cash(Ledger.shared), -166.67);
     });
 
     test('member line balance', () async {
@@ -1469,7 +1471,7 @@ void main() {
       messName: 'Rahim Mess',
       mealParts: {'a': [10, 10, 0, 0]},
       bazar: [
-        BazarEntry(id: '1', date: DateTime(2026, 12, 7), shopperId: 'a', amount: 850, items: 'Rice', paidBySelf: true),
+        BazarEntry(id: '1', date: DateTime(2026, 12, 7), shopperId: 'a', amount: 850, items: 'Rice', paidBy: 'a'),
         BazarEntry(id: '2', date: DateTime(2026, 12, 8), shopperId: 'zz', amount: 150),
       ],
       shared: [

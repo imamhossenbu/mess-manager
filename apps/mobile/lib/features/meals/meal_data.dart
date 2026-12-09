@@ -73,17 +73,22 @@ bool sameRow(MealRow a, MealRow b) => a.length == b.length && List.generate(a.le
 
 DateTime monthStart(DateTime d) => DateTime(d.year, d.month);
 
-/// Month totals without creating a month row (browsing must not add months to the carry chain).
-Future<({num meals, num bazar})> monthTotalsFor(SupabaseClient db, String mess, DateTime anyDay) async {
+/// Month totals without creating a month row (browsing must not add empty months).
+/// [bazar] is the meal cost (leftover stock in + bazar − stock out), which the meal rate divides.
+Future<({num meals, num bazar, num cash})> monthTotalsFor(SupabaseClient db, String mess, DateTime anyDay) async {
   final month = await db
       .from('months')
       .select('id')
       .eq('mess_id', mess)
       .eq('period', isoDate(monthStart(anyDay)))
       .maybeSingle();
-  if (month == null) return (meals: 0, bazar: 0);
+  if (month == null) return (meals: 0, bazar: 0, cash: 0);
   final t = (await db.rpc('month_totals', params: {'p_month': month['id']}) as List).first as Map;
-  return (meals: (t['total_meals'] as num?) ?? 0, bazar: (t['bazar_total'] as num?) ?? 0);
+  return (
+    meals: (t['total_meals'] as num?) ?? 0,
+    bazar: (t['meal_cost'] as num?) ?? (t['bazar_total'] as num?) ?? 0,
+    cash: (t['meal_carry_out'] as num?) ?? 0,
+  );
 }
 
 Future<Map<String, MealRow>> mealsOn(SupabaseClient db, String mess, DateTime day) async {

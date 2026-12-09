@@ -20,7 +20,7 @@ import '../menu/menu_data.dart' show mealTimes;
 import '../mess/home_data.dart';
 import '../shared/shared_data.dart';
 import '../deposit/deposit_screen.dart' show ledgerName;
-import 'month_summary_screen.dart' show moneyColor, monthName, okGreen, rowLine, tableMoney;
+import 'month_summary_screen.dart' show moneyColor, okGreen, rowLine, tableMoney;
 import 'summary_data.dart';
 
 /// The report is laid out wide (like a spreadsheet), not like the phone screen.
@@ -245,7 +245,6 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = d.summary;
-    final cameFrom = 'summary.cameFrom'.tr(namedArgs: {'month': monthName(DateTime(s.month.year, s.month.month - 1))});
     Widget box(Ledger l, List<(String, String, Color?)> items) => Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -314,11 +313,13 @@ class _Header extends StatelessWidget {
               flex: 6,
               child: box(Ledger.meal, [
                 ('summary.totalMeals'.tr(), bnNumber(s.totalMeals, maxDecimals: 1), null),
+                ('summary.stockIn'.tr(), bnMoney(s.stockIn), null),
                 ('summary.totalBazar'.tr(), bnMoney(s.bazarTotal), AppColors.due),
+                ('summary.stockOut'.tr(), bnMoney(s.stockOut), null),
+                ('summary.mealCost'.tr(), bnMoney(s.mealCost), AppColors.due),
                 ('summary.mealRate'.tr(), '$takaSign${bnNumber(s.mealRate)}', null),
                 ('summary.totalDeposit'.tr(), bnMoney(s.mealDeposits), okGreen),
-                (cameFrom, bnMoney(s.mealCarryIn), null),
-                ('summary.carryOut'.tr(), bnMoney(s.carryOut(Ledger.meal)), moneyColor(s.carryOut(Ledger.meal))),
+                ('summary.cashLeft'.tr(), bnMoney(s.cash(Ledger.meal)), moneyColor(s.cash(Ledger.meal))),
               ]),
             ),
             const SizedBox(width: 12),
@@ -327,8 +328,7 @@ class _Header extends StatelessWidget {
               child: box(Ledger.shared, [
                 ('summary.totalCost'.tr(), bnMoney(s.sharedTotal), AppColors.due),
                 ('summary.totalDeposit'.tr(), bnMoney(s.sharedDeposits), okGreen),
-                (cameFrom, bnMoney(s.sharedCarryIn), null),
-                ('summary.carryOut'.tr(), bnMoney(s.carryOut(Ledger.shared)), moneyColor(s.carryOut(Ledger.shared))),
+                ('summary.cashLeft'.tr(), bnMoney(s.cash(Ledger.shared)), moneyColor(s.cash(Ledger.shared))),
               ]),
             ),
           ],
@@ -654,7 +654,11 @@ class _BazarList extends StatelessWidget {
                   _Cell(bnDayMonth(b.date)),
                   _Cell(d.name(b.shopperId), bold: true),
                   _Cell((b.items ?? '').trim().isEmpty ? '—' : b.items!.trim()),
-                  _Cell((b.paidBySelf ? 'summary.ownMoney' : 'summary.messMoney').tr()),
+                  _Cell(
+                    b.paidBy == null
+                        ? 'summary.messMoney'.tr()
+                        : 'summary.paidByName'.tr(namedArgs: {'name': d.name(b.paidBy!)}),
+                  ),
                   _money(b.amount),
                 ],
             ],

@@ -106,40 +106,76 @@ delete from public.shared_expenses where title = 'পানি';
 -- calculations -----------------------------------------------------------
 create temp table m1 as select public.get_or_create_month((select mess from ctx), '2026-12-15') as id;
 grant select on m1 to authenticated;
-select public.set_month_carry((select id from m1), 2000, 500);
+select public.set_month_stock((select id from m1), 200, 200);
 
 select * from public.month_totals((select id from m1));
-select pg_temp.ok((select total_meals = 8 and bazar_total = 1200 and meal_rate = 150
-                          and meal_carry_out = 2000 + 900 - 1200 and shared_carry_out = 500 + 1000 - 7000
-                   from public.month_totals((select id from m1))), 'month totals + carry out');
+select pg_temp.ok((select total_meals = 8 and bazar_total = 1200 and stock_in = 200 and stock_in_manual and stock_out = 200
+                          and meal_cost = 1200 and meal_rate = 150
+                          and meal_carry_in = 0 and meal_carry_out = 900 - 1200
+                          and shared_carry_in = 0 and shared_carry_out = 1000 - 7000
+                   from public.month_totals((select id from m1))), 'month totals: stock in/out, cash left, no money carry');
 
 select full_name, meals, meal_cost, meal_deposit, meal_balance, shared_cost, shared_deposit, shared_balance
 from public.member_balances((select id from m1));
 select pg_temp.ok((select meal_balance = 500 - 450 and shared_balance = 1000 - 3333.34
                    from public.member_balances((select id from m1)) where full_name = 'রাকিব'), 'রাকিব balance');
-select pg_temp.ok((select sum(meal_cost) = 1200 from public.member_balances((select id from m1))), 'meal costs add up to bazar');
+select pg_temp.ok((select sum(meal_cost) = 1200 from public.member_balances((select id from m1))), 'meal costs add up to the meal cost');
 
--- next month: carry flows automatically, editing December changes January
+-- leftover stock moves the meal rate
+select public.set_month_stock((select id from m1), 200, 0);
+select pg_temp.ok((select meal_cost = 1400 and meal_rate = 175 from public.month_totals((select id from m1))), 'stock in 200 + bazar 1200 - stock out 0 = 1400, rate 175');
+select pg_temp.ok((select sum(meal_cost) = 1400 from public.member_balances((select id from m1))), 'member costs follow the stock');
+select pg_temp.fails($$select public.set_month_stock((select id from m1), 0, 5000)$$, 'STOCK_TOO_HIGH', 'stock out cannot exceed stock in + bazar');
+select pg_temp.fails($$select public.set_month_stock((select id from m1), -1, 0)$$, 'INVALID_AMOUNT', 'stock cannot be negative');
+select public.set_month_stock((select id from m1), 200, 300);
+
+-- next month: only the leftover stock carries, never money
 insert into public.bazar_entries (mess_id, date, shopper_id, amount) values ((select mess from ctx), '2027-01-03', '00000000-0000-0000-0000-00000000000a', 100);
 create temp table m2 as select public.get_or_create_month((select mess from ctx), '2027-01-03') as id;
-select pg_temp.ok((select meal_carry_in = 1700 and shared_carry_in = -5500 from public.month_totals((select id from m2))), 'January carry_in = December carry_out');
-update public.bazar_entries set amount = 1000 where items = 'চাল, ডাল';
-select pg_temp.ok((select meal_carry_in = 1600 from public.month_totals((select id from m2))), 'editing December recalculates January');
+grant select on m2 to authenticated;
+select pg_temp.ok((select stock_in = 300 and not stock_in_manual and meal_carry_in = 0 and shared_carry_in = 0
+                   from public.month_totals((select id from m2))), 'January stock_in = December stock_out; no money carry');
+select public.set_month_stock((select id from m1), 200, 250);
+select pg_temp.ok((select stock_in = 250 from public.month_totals((select id from m2))), 'editing December stock out changes January');
+select public.set_month_stock((select id from m2), 50, 0);
+select pg_temp.ok((select stock_in = 50 and stock_in_manual from public.month_totals((select id from m2))), 'January stock in typed by hand');
+select public.set_month_stock((select id from m2), null, 0);
+select pg_temp.ok((select stock_in = 250 and not stock_in_manual from public.month_totals((select id from m2))), 'back to the automatic stock in');
 
--- bazar paid from the shopper's own pocket becomes their meal deposit
-insert into public.bazar_entries (mess_id, date, shopper_id, amount, items, paid_by_self)
-values ((select mess from ctx), '2027-01-05', '00000000-0000-0000-0000-00000000000c', 250, 'নিজের টাকায়', true);
+-- who paid: a member's payment becomes their meal deposit, the mess fund's does not
+insert into public.bazar_entries (mess_id, date, shopper_id, amount, items, paid_by)
+values ((select mess from ctx), '2027-01-05', '00000000-0000-0000-0000-00000000000c', 250, 'সদস্যের টাকায়', '00000000-0000-0000-0000-00000000000b');
 select pg_temp.ok((select count(*) = 1 and sum(d.amount) = 250 from public.deposits d join public.bazar_entries b on b.id = d.bazar_id
-                   where b.items = 'নিজের টাকায়' and d.user_id = '00000000-0000-0000-0000-00000000000c' and d.ledger = 'meal'),
-                  'self-paid bazar adds a meal deposit');
-update public.bazar_entries set amount = 300 where items = 'নিজের টাকায়';
-select pg_temp.ok((select d.amount = 300 from public.deposits d join public.bazar_entries b on b.id = d.bazar_id where b.items = 'নিজের টাকায়'),
+                   where b.items = 'সদস্যের টাকায়' and d.user_id = '00000000-0000-0000-0000-00000000000b' and d.ledger = 'meal'),
+                  'payer (not the shopper) gets the meal deposit');
+select pg_temp.ok((select paid_by_self from public.bazar_entries where items = 'সদস্যের টাকায়'), 'paid_by_self mirrors paid_by for older apps');
+select pg_temp.ok((select bazar_total = 350 and bazar_fund = 100 and bazar_members = 250 and meal_deposits = 250 and meal_carry_out = -100
+                   from public.month_totals((select id from m2))), 'mess cash drops only for mess-fund bazar');
+update public.bazar_entries set amount = 300 where items = 'সদস্যের টাকায়';
+select pg_temp.ok((select d.amount = 300 from public.deposits d join public.bazar_entries b on b.id = d.bazar_id where b.items = 'সদস্যের টাকায়'),
                   'editing the bazar updates its deposit');
-update public.bazar_entries set paid_by_self = false where items = 'নিজের টাকায়';
-select pg_temp.ok(not exists (select 1 from public.deposits d join public.bazar_entries b on b.id = d.bazar_id where b.items = 'নিজের টাকায়'),
-                  'unmarking removes the deposit');
-update public.bazar_entries set paid_by_self = true where items = 'নিজের টাকায়';
-delete from public.bazar_entries where items = 'নিজের টাকায়';
+update public.bazar_entries set paid_by = '00000000-0000-0000-0000-00000000000c' where items = 'সদস্যের টাকায়';
+select pg_temp.ok((select d.user_id = '00000000-0000-0000-0000-00000000000c' from public.deposits d join public.bazar_entries b on b.id = d.bazar_id
+                   where b.items = 'সদস্যের টাকায়'), 'changing the payer moves the deposit');
+update public.bazar_entries set paid_by = null where items = 'সদস্যের টাকায়';
+select pg_temp.ok(not exists (select 1 from public.deposits d join public.bazar_entries b on b.id = d.bazar_id where b.items = 'সদস্যের টাকায়'),
+                  'mess fund again: deposit removed');
+select pg_temp.ok((select not paid_by_self from public.bazar_entries where items = 'সদস্যের টাকায়'), 'paid_by_self follows back');
+select pg_temp.fails($$update public.bazar_entries set paid_by = '00000000-0000-0000-0000-00000000000d' where items = 'সদস্যের টাকায়'$$,
+                     'NOT_MEMBER', 'payer must be a member');
+
+-- an older app still sends paid_by_self
+update public.bazar_entries set paid_by_self = true where items = 'সদস্যের টাকায়';
+select pg_temp.ok((select b.paid_by = b.shopper_id and d.user_id = b.shopper_id from public.bazar_entries b join public.deposits d on d.bazar_id = b.id
+                   where b.items = 'সদস্যের টাকায়'), 'old app: self-paid means the shopper paid');
+update public.bazar_entries set paid_by_self = false where items = 'সদস্যের টাকায়';
+select pg_temp.ok((select paid_by is null from public.bazar_entries where items = 'সদস্যের টাকায়')
+                  and not exists (select 1 from public.deposits where bazar_id is not null), 'old app: unmarking clears the payer');
+insert into public.bazar_entries (mess_id, date, shopper_id, amount, items, paid_by_self)
+values ((select mess from ctx), '2027-01-06', '00000000-0000-0000-0000-00000000000c', 80, 'পুরনো app', true);
+select pg_temp.ok((select paid_by = shopper_id from public.bazar_entries where items = 'পুরনো app'), 'old app insert with paid_by_self');
+update public.bazar_entries set paid_by_self = true where items = 'সদস্যের টাকায়';
+delete from public.bazar_entries where items in ('সদস্যের টাকায়', 'পুরনো app');
 select pg_temp.ok(not exists (select 1 from public.deposits where bazar_id is not null), 'deleting the bazar removes the deposit');
 
 -- members & roles ----------------------------------------------------------
@@ -195,7 +231,7 @@ select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 select pg_temp.ok((select count(*) from public.notifications where type = 'mention') = 1, 'mention notification');
 select pg_temp.ok((select count(*) from public.notifications where type = 'bazar') = 0, 'own bazar: no self notification');
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
-select pg_temp.ok((select count(*) from public.notifications where type = 'bazar') = 4, 'members notified about bazar');
+select pg_temp.ok((select count(*) from public.notifications where type = 'bazar') = 5, 'members notified about bazar');
 select type, title, body from public.notifications order by created_at limit 3;
 
 -- report, ticket, admin chat ----------------------------------------------
@@ -240,10 +276,15 @@ select pg_temp.fails($$select public.upsert_meal((select mess from ctx), '000000
 select pg_temp.fails($$update public.bazar_entries set amount = 1 where items = 'চাল, ডাল'$$, 'MONTH_CLOSED', 'no bazar edits in a closed month');
 select pg_temp.fails($$delete from public.deposits where date < '2027-01-01'$$, 'MONTH_CLOSED', 'no deposit deletes in a closed month');
 select pg_temp.fails($$update public.bazar_entries set date = '2026-12-31' where date = '2027-01-03'$$, 'MONTH_CLOSED', 'cannot move an entry into a closed month');
-select pg_temp.fails($$select public.set_month_carry((select id from m1), 1, 1)$$, 'MONTH_CLOSED', 'carry of a closed month is frozen');
+select pg_temp.fails($$select public.set_month_stock((select id from m1), 200, 250)$$, 'MONTH_CLOSED', 'stock of a closed month is frozen');
 insert into public.bazar_entries (mess_id, date, shopper_id, amount) values ((select mess from ctx), '2027-01-04', '00000000-0000-0000-0000-00000000000a', 50);
 select pg_temp.ok(true, 'open month still takes entries');
 select public.close_month((select id from m1), false);
+select public.close_month((select id from m2));
+select pg_temp.fails($$select public.set_month_stock((select id from m1), 200, 10)$$, 'NEXT_MONTH_CLOSED', 'stock out frozen while next month is closed');
+select public.set_month_stock((select id from m1), 100, 250);
+select pg_temp.ok((select stock_in = 100 from public.months where id = (select id from m1)), 'stock in alone can still change');
+select public.close_month((select id from m2), false);
 select public.upsert_meal((select mess from ctx), '00000000-0000-0000-0000-00000000000b', '2026-12-20', 1, 1, 1);
 select pg_temp.ok(true, 'reopened month takes entries again');
 select public.close_month((select id from m1));  -- stays closed: the mess delete below must still cascade

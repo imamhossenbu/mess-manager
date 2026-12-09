@@ -12,7 +12,7 @@ class BazarEntry {
     this.items,
     this.receiptPath,
     this.createdBy,
-    this.paidBySelf = false,
+    this.paidBy,
   });
 
   final String id;
@@ -22,7 +22,9 @@ class BazarEntry {
   final String? items;
   final String? receiptPath; // object path inside the "receipts" bucket
   final String? createdBy;
-  final bool paidBySelf; // shopper used their own money -> counted as their meal deposit
+  final String? paidBy; // member who paid (counted as their meal deposit); null = the mess fund
+
+  bool get paidByMember => paidBy != null;
 
   factory BazarEntry.fromRow(Map r) => BazarEntry(
     id: r['id'] as String,
@@ -32,11 +34,11 @@ class BazarEntry {
     items: r['items'] as String?,
     receiptPath: r['receipt_url'] as String?,
     createdBy: r['created_by'] as String?,
-    paidBySelf: r['paid_by_self'] == true,
+    paidBy: r['paid_by'] as String?,
   );
 }
 
-const _cols = 'id, date, shopper_id, amount, items, receipt_url, created_by, paid_by_self';
+const _cols = 'id, date, shopper_id, amount, items, receipt_url, created_by, paid_by';
 
 /// One calendar month of bazar, newest first.
 Future<List<BazarEntry>> loadBazarMonth(SupabaseClient db, String mess, DateTime month) async {

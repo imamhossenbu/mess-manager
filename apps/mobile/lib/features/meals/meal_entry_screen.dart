@@ -30,7 +30,7 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
   late DateTime _day = widget.day ?? todayBd();
   Map<String, MealRow> _saved = {};
   Map<String, MealRow> _edits = {};
-  ({num meals, num bazar}) _month = (meals: 0, bazar: 0);
+  ({num meals, num bazar, num cash}) _month = (meals: 0, bazar: 0, cash: 0);
   bool _loading = true;
   bool _saving = false;
   String? _error;
@@ -55,7 +55,7 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
       setState(() {
         _saved = r[0] as Map<String, MealRow>;
         _edits = {for (final e in _saved.entries) e.key: List.of(e.value)};
-        _month = r[1] as ({num meals, num bazar});
+        _month = r[1] as ({num meals, num bazar, num cash});
         _loading = false;
       });
     } catch (e) {

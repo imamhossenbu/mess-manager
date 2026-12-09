@@ -401,10 +401,10 @@ class _EntryCard extends StatelessWidget {
     if (e.bazar != null) {
       final b = e.bazar!;
       return [
-        if (b.paidBySelf) ...[
+        if (b.paidBy != null) ...[
           const SizedBox(height: 8),
           Text(
-            'entry.paidBySelf'.tr(namedArgs: {'name': firstName(names[b.shopperId] ?? '')}),
+            'entry.paidBy'.tr(namedArgs: {'name': firstName(names[b.paidBy] ?? '')}),
             style: TextStyle(fontSize: 13, color: AppColors.primary),
           ),
         ],

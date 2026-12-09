@@ -30,8 +30,8 @@ String tableMoney(num v, {bool sign = false}) {
   return sign && v.round() > 0 ? '+$s' : s;
 }
 
-/// The mess's month: carry in, deposits, costs, carry out, and every member's line.
-/// Managers also fix the carry-in, close the month and reopen it.
+/// The mess's month: leftover stock and meal cost, the cash, and every member's line.
+/// Managers also set the leftover stock, close the month and reopen it.
 class MonthSummaryScreen extends ConsumerStatefulWidget {
   const MonthSummaryScreen({super.key, this.initial = Ledger.meal, this.month});
   final Ledger initial;
@@ -73,15 +73,15 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
     _load();
   }
 
-  Future<void> _editCarry(MonthSummary d) async {
+  Future<void> _editStock(MonthSummary d, {required bool opening}) async {
     final changed = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _CarrySheet(summary: d, ledger: _ledger),
+      builder: (_) => _StockSheet(summary: d, opening: opening),
     );
     if (changed != true || !mounted) return;
-    showSnack(context, 'summary.carryFixed'.tr());
+    showSnack(context, 'summary.stockFixed'.tr());
     ref.invalidate(homeDataProvider);
     await _load();
   }
@@ -229,43 +229,69 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
     final l = _ledger;
     final prev = DateTime(d.month.year, d.month.month - 1);
     final next = DateTime(d.month.year, d.month.month + 1);
-    final canEditCarry = isManager && !d.closed;
-    final out = d.carryOut(l);
+    final canEdit = isManager && !d.closed;
+    final cash = d.cash(l);
 
     return [
-      _Box(
-        children: [
-          InkWell(
-            onTap: canEditCarry ? () => _editCarry(d) : null,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      if (l == Ledger.meal) ...[
+        _Box(
+          children: [
+            _StockRow(
+              label: 'summary.stockIn'.tr(),
+              note: d.stockInManual
+                  ? 'summary.stockInManual'.tr()
+                  : d.hasPrevMonth
+                  ? 'summary.stockInAuto'.tr(namedArgs: {'month': monthName(prev)})
+                  : 'summary.stockInFirst'.tr(),
+              value: '+ ${bnMoney(d.stockIn)}',
+              color: AppColors.creamInk,
+              onTap: canEdit ? () => _editStock(d, opening: true) : null,
+            ),
+            _SumRow('summary.monthBazar'.tr(), '+ ${bnMoney(d.bazarTotal)}', AppColors.ink),
+            _StockRow(
+              label: 'summary.stockOut'.tr(),
+              note: 'summary.stockOutNote'.tr(namedArgs: {'month': monthName(next)}),
+              value: '− ${bnMoney(d.stockOut)}',
+              color: AppColors.due,
+              onTap: canEdit ? () => _editStock(d, opening: false) : null,
+            ),
+            Container(
+              color: ledgerSoft(l),
+              padding: const EdgeInsets.all(14),
               child: Row(
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('summary.carryLabel'.tr(), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                        Text(
-                          d.carryManual
-                              ? 'summary.carryManual'.tr()
-                              : 'summary.carryAuto'.tr(namedArgs: {'month': monthName(prev)}),
-                          style: TextStyle(fontSize: 12, color: AppColors.muted),
-                        ),
-                      ],
+                    child: Text(
+                      'summary.mealCost'.tr(),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ledgerColor(l)),
                     ),
                   ),
-                  Text(bnMoney(d.carryIn(l)), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                  if (canEditCarry) ...[
-                    const SizedBox(width: 6),
-                    Icon(Icons.edit_outlined, size: 16, color: AppColors.muted, semanticLabel: 'summary.edit'.tr()),
-                  ],
+                  Text(bnMoney(d.mealCost), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
                 ],
               ),
             ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(child: _Stat('summary.totalMeals'.tr(), bnNumber(d.totalMeals, maxDecimals: 1))),
+            const SizedBox(width: 8),
+            Expanded(child: _Stat('summary.mealRate'.tr(), '$takaSign${bnNumber(d.mealRate)}')),
+          ],
+        ),
+        const SizedBox(height: 16),
+      ],
+      Text('summary.cashTitle'.tr(), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+      const SizedBox(height: 8),
+      _Box(
+        children: [
+          _SumRow('summary.depositsRow'.tr(), bnMoney(d.cashDeposits(l)), okGreen),
+          _SumRow(
+            (l == Ledger.meal ? 'summary.fundBazarRow' : 'summary.sharedRow').tr(),
+            bnMoney(d.cashSpent(l)),
+            AppColors.due,
           ),
-          _SumRow('summary.depositsRow'.tr(), bnMoney(d.deposits(l)), okGreen),
-          _SumRow((l == Ledger.meal ? 'summary.bazarRow' : 'summary.sharedRow').tr(), bnMoney(d.cost(l)), AppColors.due),
           Container(
             color: ledgerSoft(l),
             padding: const EdgeInsets.all(14),
@@ -276,35 +302,22 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        (d.closed ? 'summary.carryOutClosed' : 'summary.carryOut').tr(),
+                        'summary.cashLeft'.tr(),
                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ledgerColor(l)),
                       ),
-                      Text(
-                        (d.closed ? 'summary.carryOutNoteClosed' : 'summary.carryOutNote').tr(namedArgs: {'month': monthName(next)}),
-                        style: TextStyle(fontSize: 12, color: AppColors.body),
-                      ),
+                      Text('summary.cashLeftNote'.tr(), style: TextStyle(fontSize: 12, color: AppColors.body)),
                     ],
                   ),
                 ),
                 Text(
-                  bnMoney(out),
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: moneyColor(out)),
+                  bnMoney(cash),
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: moneyColor(cash)),
                 ),
               ],
             ),
           ),
         ],
       ),
-      if (l == Ledger.meal) ...[
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(child: _Stat('summary.totalMeals'.tr(), bnNumber(d.totalMeals, maxDecimals: 1))),
-            const SizedBox(width: 8),
-            Expanded(child: _Stat('summary.mealRate'.tr(), '$takaSign${bnNumber(d.mealRate)}')),
-          ],
-        ),
-      ],
       const SizedBox(height: 16),
       Text('summary.byMember'.tr(), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
       const SizedBox(height: 8),
@@ -315,6 +328,48 @@ class _MonthSummaryScreenState extends ConsumerState<MonthSummaryScreen> {
         style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
       ),
     ];
+  }
+}
+
+/// A leftover-stock line: tap to edit (managers, open month).
+class _StockRow extends StatelessWidget {
+  const _StockRow({required this.label, required this.note, required this.value, required this.color, this.onTap});
+  final String label, note, value;
+  final Color color;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.cream,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.creamInk),
+                    ),
+                    Text(note, style: TextStyle(fontSize: 12, color: AppColors.creamInk)),
+                  ],
+                ),
+              ),
+              Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: color)),
+              if (onTap != null) ...[
+                const SizedBox(width: 6),
+                Icon(Icons.edit_outlined, size: 16, color: AppColors.creamInk, semanticLabel: 'summary.edit'.tr()),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -593,20 +648,19 @@ class _BottomBar extends StatelessWidget {
   }
 }
 
-/// Manager fixes a khata's carry-in: money the mess had (+) or was short (−), or back to automatic.
-class _CarrySheet extends ConsumerStatefulWidget {
-  const _CarrySheet({required this.summary, required this.ledger});
+/// Manager types the leftover stock: what came from last month ([opening]) or what goes to the next.
+class _StockSheet extends ConsumerStatefulWidget {
+  const _StockSheet({required this.summary, required this.opening});
   final MonthSummary summary;
-  final Ledger ledger;
+  final bool opening;
 
   @override
-  ConsumerState<_CarrySheet> createState() => _CarrySheetState();
+  ConsumerState<_StockSheet> createState() => _StockSheetState();
 }
 
-class _CarrySheetState extends ConsumerState<_CarrySheet> {
-  late final num _start = widget.summary.carryIn(widget.ledger);
-  late final _amount = TextEditingController(text: _start == 0 ? '' : bnDigits(_plain(_start.abs())));
-  late bool _short = _start < 0;
+class _StockSheetState extends ConsumerState<_StockSheet> {
+  late final num _start = widget.opening ? widget.summary.stockIn : widget.summary.stockOut;
+  late final _amount = TextEditingController(text: _start == 0 ? '' : bnDigits(_plain(_start)));
   bool _saving = false;
   String? _error;
 
@@ -619,7 +673,8 @@ class _CarrySheetState extends ConsumerState<_CarrySheet> {
   }
 
   Future<void> _save({bool auto = false}) async {
-    num? value;
+    final s = widget.summary;
+    num value = 0;
     if (!auto) {
       final raw = _amount.text.trim();
       final a = raw.isEmpty ? 0 : parseAmount(raw);
@@ -627,14 +682,20 @@ class _CarrySheetState extends ConsumerState<_CarrySheet> {
         setState(() => _error = 'summary.amountError'.tr());
         return;
       }
-      value = _short ? -a : a;
+      value = a;
     }
     setState(() {
       _saving = true;
       _error = null;
     });
     try {
-      await setCarry(ref.read(sessionProvider).client, widget.summary, widget.ledger, value);
+      await setStock(
+        ref.read(sessionProvider).client,
+        s,
+        // editing the stock out keeps the stock in as it is (typed by hand or automatic)
+        stockIn: widget.opening ? (auto ? null : value) : (s.stockInManual ? s.stockIn : null),
+        stockOut: widget.opening ? s.stockOut : value,
+      );
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) setState(() => _error = friendlyError(e));
@@ -645,21 +706,9 @@ class _CarrySheetState extends ConsumerState<_CarrySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l = widget.ledger;
-    final c = ledgerColor(l);
-    final prev = DateTime(widget.summary.month.year, widget.summary.month.month - 1);
-
-    Widget choice(String label, bool selected, VoidCallback onTap) => ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      onSelected: (_) => onTap(),
-      showCheckmark: false,
-      labelStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: selected ? c : AppColors.ink),
-      selectedColor: ledgerSoft(l),
-      backgroundColor: AppColors.surface,
-      side: BorderSide(color: selected ? c : AppColors.field, width: selected ? 1.5 : 1),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    );
+    final s = widget.summary;
+    final prev = DateTime(s.month.year, s.month.month - 1);
+    final next = DateTime(s.month.year, s.month.month + 1);
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -671,50 +720,40 @@ class _CarrySheetState extends ConsumerState<_CarrySheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'summary.carrySheetTitle'.tr(namedArgs: {'ledger': ledgerName(l)}),
+                (widget.opening ? 'summary.stockIn' : 'summary.stockOut').tr(),
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 4),
               Text(
-                'summary.carrySheetNote'.tr(namedArgs: {'month': monthName(prev), 'ledger': ledgerName(l)}),
+                widget.opening
+                    ? 'summary.stockSheetInNote'.tr(namedArgs: {'month': monthName(prev)})
+                    : 'summary.stockSheetOutNote'.tr(namedArgs: {'month': monthName(next)}),
                 style: TextStyle(fontSize: 13, height: 1.5, color: AppColors.muted),
               ),
               const SizedBox(height: 14),
-              Wrap(
-                spacing: 8,
-                children: [
-                  choice('summary.hadCash'.tr(), !_short, () => setState(() => _short = false)),
-                  choice('summary.wasShort'.tr(), _short, () => setState(() => _short = true)),
-                ],
-              ),
-              const SizedBox(height: 12),
               TextField(
                 controller: _amount,
+                autofocus: true,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [FilteringTextInputFormatter.allow(amountChars), const BnDigitsFormatter()],
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 decoration: InputDecoration(
                   hintText: bnDigits(0),
-                  prefixText: _short ? '−$takaSign ' : '$takaSign ',
-                  prefixStyle: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: _short ? AppColors.due : AppColors.muted,
-                  ),
+                  prefixText: '$takaSign ',
+                  prefixStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.muted),
                 ),
               ),
               if (_error != null) ...[const SizedBox(height: 12), MessageBox(_error!)],
               const SizedBox(height: 16),
               FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: c),
                 onPressed: _saving ? null : _save,
                 child: Text((_saving ? 'summary.saving' : 'summary.save').tr()),
               ),
-              if (widget.summary.carryManual) ...[
+              if (widget.opening && s.stockInManual) ...[
                 const SizedBox(height: 8),
                 TextButton(
                   onPressed: _saving ? null : () => _save(auto: true),
-                  child: Text('summary.autoCarry'.tr()),
+                  child: Text('summary.autoStock'.tr(namedArgs: {'month': monthName(prev)})),
                 ),
               ],
             ],

@@ -251,6 +251,14 @@ ActivityLine describeActivity(Map r, Map<String, String> names, DateTime today) 
         text = t('month.delete', {'period': period});
       } else if (changed('closed_at')) {
         text = t(newRow['closed_at'] == null ? 'month.reopen' : 'month.close', {'period': period});
+      } else if (changed('stock_out')) {
+        text = t('month.stockOut', {'period': _periodFor(period)});
+        old = _money(oldRow['stock_out']);
+        now = _money(newRow['stock_out']);
+      } else if (changed('stock_in') || changed('stock_in_manual')) {
+        text = t('month.stockIn', {'period': _periodFor(period)});
+        old = _money(oldRow['stock_in']);
+        now = _money(newRow['stock_in']);
       } else if (changed('meal_carry_in') || changed('shared_carry_in')) {
         final meal = changed('meal_carry_in');
         text = t('month.carry', {'period': _periodFor(period), 'kind': meal ? 'Meal' : 'Shared'});

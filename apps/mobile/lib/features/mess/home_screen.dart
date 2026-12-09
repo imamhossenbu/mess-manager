@@ -307,6 +307,8 @@ class _HomeTab extends ConsumerWidget {
         ),
       ),
       const SizedBox(height: 12),
+      _CashCard(d: d),
+      const SizedBox(height: 12),
       Row(
         children: [
           Expanded(
@@ -490,6 +492,8 @@ class _HomeTab extends ConsumerWidget {
           ],
         ),
       ),
+      const SizedBox(height: 14),
+      _CashCard(d: d),
       const SizedBox(height: 14),
       _Panel(
         title: 'home.myMealsToday'.tr(),
@@ -804,9 +808,9 @@ class _RateCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('home.totalBazar'.tr(), style: dim),
+                      Text('home.realCost'.tr(), style: dim),
                       Text(
-                        bnMoney(d.t('bazar_total')),
+                        bnMoney(d.t('meal_cost')),
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w600,
@@ -832,8 +836,125 @@ class _RateCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (d.t('stock_in') != 0 || d.t('stock_out') != 0) ...[
+              const SizedBox(height: 8),
+              Text(
+                'home.costBreak'.tr(
+                  namedArgs: {
+                    'bazar': bnMoney(d.t('bazar_total')),
+                    'in': bnMoney(d.t('stock_in')),
+                    'out': bnMoney(d.t('stock_out')),
+                  },
+                ),
+                style: dim,
+              ),
+            ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The mess's cash this month for both khatas (settled at month end, never carried). Everyone sees it.
+class _CashCard extends StatelessWidget {
+  const _CashCard({required this.d});
+  final HomeData d;
+
+  @override
+  Widget build(BuildContext context) {
+    final byMembers = d.t('bazar_members');
+    final cashIn = d.t('meal_deposits') - byMembers; // a member paying a bazar is not cash in hand
+    final cash = d.t('meal_carry_out');
+    final shared = d.t('shared_carry_out');
+    Widget row(String label, String value, Color color, {double size = 13.5}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: TextStyle(fontSize: size, color: AppColors.muted))),
+          Text(value, style: TextStyle(fontSize: size, fontWeight: FontWeight.w600, color: color)),
+        ],
+      ),
+    );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.primary, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(color: AppColors.primarySoft, borderRadius: BorderRadius.circular(10)),
+                child: Icon(Icons.account_balance_wallet_outlined, size: 20, color: AppColors.primary),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('home.cash.title'.tr(), style: TextStyle(fontSize: 14, color: AppColors.muted)),
+                    Text(
+                      bnMoney(cash),
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                        height: 1.15,
+                        color: cash < 0 ? AppColors.due : AppColors.primaryDark,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(color: AppColors.surfaceAlt, borderRadius: BorderRadius.circular(12)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                row('home.cash.deposits'.tr(), '+ ${bnMoney(cashIn)}', _okGreen),
+                row('home.cash.fundBazar'.tr(), '− ${bnMoney(d.t('bazar_fund'))}', AppColors.due),
+                if (byMembers > 0) ...[
+                  Divider(height: 10, color: AppColors.line),
+                  row('home.cash.memberBazar'.tr(), bnMoney(byMembers), AppColors.muted, size: 12.5),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(color: AppColors.sharedSoft, borderRadius: BorderRadius.circular(12)),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    (shared < 0 ? 'home.cash.sharedShort' : 'home.cash.shared').tr(),
+                    style: TextStyle(fontSize: 13.5, color: AppColors.shared),
+                  ),
+                ),
+                Text(
+                  bnMoney(shared),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: shared < 0 ? AppColors.due : AppColors.shared,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
