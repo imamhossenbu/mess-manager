@@ -223,12 +223,13 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
                     children: [
                       Text('meals.entry.tapHint'.tr(),
                           style: TextStyle(fontSize: 13, color: AppColors.muted)),
-                      if (_saved.isEmpty && !_dirty) ...[
+                      // stays in place once boxes are tapped, so the list doesn't jump under the finger
+                      if (_saved.isEmpty) ...[
                         const SizedBox(height: 8),
                         Align(
                           alignment: Alignment.centerLeft,
                           child: TextButton.icon(
-                            onPressed: () => _copyPreviousDay(all),
+                            onPressed: _dirty ? null : () => _copyPreviousDay(all),
                             icon: const Icon(Icons.content_copy_rounded, size: 18),
                             label: Text('meals.entry.copyPrevious'.tr()),
                           ),
