@@ -133,23 +133,23 @@ class MonthMeals {
 Future<MonthMeals> loadMonthMeals(SupabaseClient db, String mess, DateTime month) async {
   final first = monthStart(month);
   final next = DateTime(first.year, first.month + 1);
-  final results = await Future.wait<dynamic>([
-    db
-        .from('meals')
-        .select('id, user_id, date, breakfast, lunch, dinner, guest')
-        .eq('mess_id', mess)
-        .gte('date', isoDate(first))
-        .lt('date', isoDate(next)),
-    monthTotalsFor(db, mess, first),
-  ]);
+  // typed futures, so a change to the totals record cannot break this at runtime
+  final rowsF = db
+      .from('meals')
+      .select('id, user_id, date, breakfast, lunch, dinner, guest')
+      .eq('mess_id', mess)
+      .gte('date', isoDate(first))
+      .lt('date', isoDate(next));
+  final totalsF = monthTotalsFor(db, mess, first);
+  final rows = await rowsF as List;
+  final t = await totalsF;
   final by = <String, Map<int, MealRow>>{};
   final ids = <String, Map<int, String>>{};
-  for (final r in (results[0] as List).cast<Map>()) {
+  for (final r in rows.cast<Map>()) {
     final day = DateTime.parse(r['date'] as String).day;
     final user = r['user_id'] as String;
     (by[user] ??= {})[day] = mealRowOf(r);
     (ids[user] ??= {})[day] = r['id'] as String;
   }
-  final t = results[1] as ({num meals, num bazar});
   return MonthMeals(byUserDay: by, meals: t.meals, bazar: t.bazar, ids: ids);
 }
