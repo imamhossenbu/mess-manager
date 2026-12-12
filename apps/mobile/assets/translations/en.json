@@ -972,7 +972,9 @@
       "save": "Save",
       "atCap": "A box holds at most {n}",
       "minus": "Take half a meal off {name}'s {meal}",
-      "cellHint": "Tap to add half a meal, long-press to clear"
+      "cellHint": "Tap to add half a meal, long-press to clear",
+      "prevWeek": "Previous week",
+      "nextWeek": "Next week"
     }
   },
   "menu": {

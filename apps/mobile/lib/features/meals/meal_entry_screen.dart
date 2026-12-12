@@ -29,6 +29,8 @@ class MealEntryScreen extends ConsumerStatefulWidget {
 
 class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
   late DateTime _day = widget.day ?? todayBd();
+  // last day of the 7-day strip; moves a week at a time and follows a day picked on the calendar
+  late DateTime _stripEnd = _endFor(_day);
   Map<String, MealRow> _saved = {};
   Map<String, MealRow> _edits = {};
   ({num meals, num bazar, num cash}) _month = (meals: 0, bazar: 0, cash: 0);
@@ -107,9 +109,25 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
     return ok == true;
   }
 
+  /// A strip that shows [d] with up to three days after it, never past today.
+  static DateTime _endFor(DateTime d) {
+    final today = todayBd(), end = d.add(const Duration(days: 3));
+    return end.isAfter(today) ? today : end;
+  }
+
+  void _shiftStrip(int days) {
+    final today = todayBd();
+    final end = _stripEnd.add(Duration(days: days));
+    setState(() => _stripEnd = end.isAfter(today) ? today : end);
+  }
+
   Future<void> _pick(DateTime d) async {
     if (d == _day || !await _confirmDiscard()) return;
-    setState(() => _day = d);
+    setState(() {
+      _day = d;
+      final start = _stripEnd.subtract(const Duration(days: 6));
+      if (d.isBefore(start) || d.isAfter(_stripEnd)) _stripEnd = _endFor(d);
+    });
     await _load();
   }
 
@@ -168,7 +186,20 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
   Widget build(BuildContext context) {
     final members = ref.watch(messMembersProvider);
     final today = todayBd();
-    final strip = [for (var i = 6; i >= 0; i--) today.subtract(Duration(days: i))];
+    final strip = [for (var i = 6; i >= 0; i--) _stripEnd.subtract(Duration(days: i))];
+    final atToday = _stripEnd == today;
+    Widget arrow(IconData icon, String tip, VoidCallback? onTap) => SizedBox(
+          width: 28,
+          height: 56,
+          child: IconButton(
+            padding: EdgeInsets.zero,
+            tooltip: tip,
+            onPressed: onTap,
+            icon: Icon(icon, size: 22),
+            color: AppColors.ink,
+            disabledColor: AppColors.line,
+          ),
+        );
 
     return Stack(children: [
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -193,12 +224,14 @@ class _MealEntryScreenState extends ConsumerState<MealEntryScreen> {
               ]),
               const SizedBox(height: 12),
               Row(children: [
+                arrow(Icons.chevron_left_rounded, 'meals.entry.prevWeek'.tr(), () => _shiftStrip(-7)),
                 for (var i = 0; i < strip.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 6),
+                  if (i > 0) const SizedBox(width: 4),
                   Expanded(child: _DayChip(day: strip[i], today: today, selected: strip[i] == _day, onTap: () => _pick(strip[i]))),
                 ],
+                arrow(Icons.chevron_right_rounded, 'meals.entry.nextWeek'.tr(), atToday ? null : () => _shiftStrip(7)),
               ]),
-              if (!strip.contains(_day)) ...[
+              if (_day != today) ...[
                 const SizedBox(height: 8),
                 Text('meals.entry.mealsOf'.tr(namedArgs: {'date': bnDayMonth(_day)}), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               ],
