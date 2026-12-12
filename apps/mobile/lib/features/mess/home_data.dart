@@ -33,9 +33,11 @@ class MealCounts {
 }
 
 class DutySlot {
-  // ignore: prefer_initializing_formals
-  const DutySlot({required this.date, required this.userId, String? name, required this.duty}) : _name = name;
+  const DutySlot({required this.date, required this.userId, String? name, required this.duty, this.done = false})
+      // ignore: prefer_initializing_formals
+      : _name = name;
   final DateTime date;
+  final bool done;
   final String userId;
   final String? _name;
   final String duty;
@@ -98,6 +100,12 @@ class HomeData {
   num m(String k) => (mine?[k] as num?) ?? 0;
   int get activeMembers => balances.where((b) => b['is_active'] == true).length;
 
+  /// Everyone on duty today, the signed-in member first.
+  List<DutySlot> get todayDuties => [
+        ...duties.where((x) => x.date == today && x.userId == myId),
+        ...duties.where((x) => x.date == today && x.userId != myId),
+      ];
+
   DutySlot? bazarOn(DateTime d) => duties.where((x) => x.isBazar && x.date == d).firstOrNull;
   DutySlot? get myNextDuty => duties.where((x) => !x.isBazar && x.userId == myId).firstOrNull;
   DutySlot? get myNextBazar => duties.where((x) => x.isBazar && x.userId == myId).firstOrNull;
@@ -129,7 +137,7 @@ final homeDataProvider = FutureProvider.autoDispose<HomeData>((ref) async {
     _try(db.from('meals').select('user_id, breakfast, lunch, dinner, guest').eq('mess_id', mess).eq('date', todayIso)),
     _try(db
         .from('duty_roster')
-        .select('date, user_id, duty_types(name), profiles!duty_roster_user_id_fkey(full_name)')
+        .select('date, user_id, done_at, duty_types(name), profiles!duty_roster_user_id_fkey(full_name)')
         .eq('mess_id', mess)
         .gte('date', todayIso)
         .lte('date', isoDate(today.add(const Duration(days: 14))))
@@ -173,6 +181,7 @@ final homeDataProvider = FutureProvider.autoDispose<HomeData>((ref) async {
         userId: r['user_id'] as String,
         name: (r['profiles']?['full_name'] as String?) ?? names[r['user_id']],
         duty: (r['duty_types']?['name'] as String?) ?? '',
+        done: r['done_at'] != null,
       ),
   ];
 

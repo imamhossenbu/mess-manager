@@ -462,6 +462,25 @@
       "memberBazar": "Bazar paid by members (no effect on cash)",
       "shared": "Shared fund holds",
       "sharedShort": "Shared fund is short"
+    },
+    "duty": {
+      "title": "Today's duty · {date}",
+      "yours": "Your duty today: {duty}",
+      "you": "You",
+      "none": "No duty today"
+    },
+    "acc": {
+      "title": "My account · {month}",
+      "rate": "Rate {rate}/meal",
+      "mealCost": "{meals} meals × {rate}",
+      "sharedCost": "My share of costs",
+      "deposited": "Deposited",
+      "toPay": "Still to pay",
+      "toGet": "To get back",
+      "even": "All settled",
+      "totalPay": "Total to pay",
+      "totalGet": "Total to get back",
+      "totalEven": "Nothing to pay"
     }
   },
   "setup": {
@@ -1546,5 +1565,14 @@
       "now": "Right away",
       "min": "{n} min"
     }
+  },
+  "filter": {
+    "everyone": "Everyone",
+    "allDays": "All dates",
+    "personTitle": "Whose entries?",
+    "dateTitle": "Which day?",
+    "clear": "Clear filter",
+    "summary": "{count} entries · total {total}",
+    "empty": "Nothing matches this filter"
   }
 }

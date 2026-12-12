@@ -268,9 +268,19 @@ class _HomeTab extends ConsumerWidget {
                 child: Text('gate.retry'.tr()),
               ),
             ],
-            data: (d) => m.isManager
-                ? _managerHome(context, d, m.inviteCode)
-                : _memberHome(context, d, name, s.config),
+            data: (d) => [
+              if ((s.config?.feature('duty') ?? true) && d.duties.isNotEmpty) ...[
+                _TodayDutyCard(
+                  d: d,
+                  onTap: () => Navigator.of(context)
+                      .push(MaterialPageRoute(builder: (_) => const DutyScreen())),
+                ),
+                const SizedBox(height: 14),
+              ],
+              ...m.isManager
+                  ? _managerHome(context, d, m.inviteCode)
+                  : _memberHome(context, d, name, s.config),
+            ],
           ),
         ],
       ),
@@ -309,27 +319,9 @@ class _HomeTab extends ConsumerWidget {
         ),
       ),
       const SizedBox(height: 12),
-      _CashCard(d: d),
+      _MyAccountCard(d: d, onTap: (l) => _openBalance(context, l)),
       const SizedBox(height: 12),
-      Row(
-        children: [
-          Expanded(
-            child: _LedgerTile(
-              label: 'home.myMealLedger'.tr(),
-              value: d.m('meal_balance'),
-              onTap: () => _openBalance(context, Ledger.meal),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: _LedgerTile(
-              label: 'home.mySharedLedger'.tr(),
-              value: d.m('shared_balance'),
-              onTap: () => _openBalance(context, Ledger.shared),
-            ),
-          ),
-        ],
-      ),
+      _CashCard(d: d),
       const SizedBox(height: 16),
       _Panel(
         title: 'home.todayMeals'.tr(namedArgs: {'date': bnDayMonth(d.today)}),
@@ -447,53 +439,7 @@ class _HomeTab extends ConsumerWidget {
   List<Widget> _memberHome(BuildContext context, HomeData d, String name, AppConfig? cfg) {
     final duty = d.myNextDuty, bazar = d.myNextBazar;
     return [
-      _WhiteBox(
-        radius: 18,
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'home.welcomeName'.tr(namedArgs: {'name': name.split(' ').first}),
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _SoftLedger(
-                    label: 'home.myMealLedger'.tr(),
-                    value: d.m('meal_balance'),
-                    onTap: () => _openBalance(context, Ledger.meal),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _SoftLedger(
-                    label: 'home.mySharedLedger'.tr(),
-                    value: d.m('shared_balance'),
-                    onTap: () => _openBalance(context, Ledger.shared),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Divider(height: 1, color: _lineSoft),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: _KeyValue(
-                    'home.mealRateNow'.tr(),
-                    bnMoney(d.t('meal_rate')),
-                  ),
-                ),
-                _KeyValue('home.myMeals'.tr(), bnNumber(d.m('meals'), maxDecimals: 1)),
-              ],
-            ),
-          ],
-        ),
-      ),
+      _MyAccountCard(d: d, onTap: (l) => _openBalance(context, l)),
       const SizedBox(height: 14),
       _CashCard(d: d),
       const SizedBox(height: 14),
@@ -972,111 +918,86 @@ class _CashCard extends StatelessWidget {
   return (fg: AppColors.muted, bg: AppColors.ground, word: 'home.tone.even'.tr());
 }
 
-class _LedgerTile extends StatelessWidget {
-  const _LedgerTile({required this.label, required this.value, this.onTap});
-  final String label;
-  final num value;
-  final VoidCallback? onTap;
+/// Today's duty roster, shown at the very top of Home. The signed-in member's own duty comes first and stands out.
+class _TodayDutyCard extends StatelessWidget {
+  const _TodayDutyCard({required this.d, required this.onTap});
+  final HomeData d;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final t = ledgerTone(value);
-    return _WhiteBox(
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: TextStyle(fontSize: 13, color: AppColors.muted),
-                ),
-                const SizedBox(height: 4),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    bnMoney(value, withPlus: true),
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: value == 0 ? AppColors.ink : t.fg,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: t.bg,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    t.word,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: t.fg,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SoftLedger extends StatelessWidget {
-  const _SoftLedger({required this.label, required this.value, this.onTap});
-  final String label;
-  final num value;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = ledgerTone(value, member: true);
-    final ink = value < 0 ? _dueText : (value > 0 ? _okGreen : AppColors.muted);
+    final list = d.todayDuties;
+    final mine = list.where((x) => x.userId == d.myId && !x.done).toList();
+    final hot = mine.isNotEmpty;
     return Material(
-      color: t.bg,
-      borderRadius: BorderRadius.circular(14),
+      color: hot ? AppColors.amberSoft : AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: hot ? AppColors.amber : AppColors.line, width: hot ? 1.5 : 1),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(label, style: TextStyle(fontSize: 12, color: ink)),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  bnMoney(value, withPlus: true),
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    color: value == 0 ? AppColors.ink : t.fg,
+              Row(
+                children: [
+                  Icon(Icons.assignment_turned_in_outlined, size: 20, color: hot ? AppColors.amber : AppColors.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'home.duty.title'.tr(namedArgs: {'date': bnDayMonth(d.today)}),
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                    ),
                   ),
-                ),
+                  Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.muted),
+                ],
               ),
-              Text(
-                t.word,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: ink,
+              if (hot) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'home.duty.yours'.tr(namedArgs: {'duty': mine.map((x) => dutyNameText(x.duty)).join(', ')}),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.creamInk),
                 ),
-              ),
+              ],
+              const SizedBox(height: 8),
+              if (list.isEmpty)
+                Text('home.duty.none'.tr(), style: TextStyle(fontSize: 14, color: AppColors.muted))
+              else
+                for (final x in list)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            dutyNameText(x.duty),
+                            style: TextStyle(fontSize: 14, color: AppColors.muted),
+                          ),
+                        ),
+                        Flexible(
+                          flex: 2,
+                          child: Text(
+                            x.userId == d.myId ? 'home.duty.you'.tr() : x.name,
+                            textAlign: TextAlign.end,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: x.userId == d.myId ? AppColors.primary : AppColors.ink,
+                            ),
+                          ),
+                        ),
+                        if (x.done) ...[
+                          const SizedBox(width: 6),
+                          Icon(Icons.check_circle_rounded, size: 16, color: _okGreen),
+                        ],
+                      ],
+                    ),
+                  ),
             ],
           ),
         ),
@@ -1085,25 +1006,139 @@ class _SoftLedger extends StatelessWidget {
   }
 }
 
-class _KeyValue extends StatelessWidget {
-  const _KeyValue(this.k, this.v);
-  final String k, v;
+/// The signed-in member's whole month in one card: meals × rate, what they deposited, and what is left to pay.
+class _MyAccountCard extends StatelessWidget {
+  const _MyAccountCard({required this.d, required this.onTap});
+  final HomeData d;
+  final ValueChanged<Ledger> onTap;
+
   @override
-  Widget build(BuildContext context) => Text.rich(
-    TextSpan(
-      children: [
-        TextSpan(text: k),
-        TextSpan(
-          text: v,
-          style: TextStyle(
-            color: AppColors.ink,
-            fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) {
+    final meals = d.m('meals'), mealCost = d.m('meal_cost'), mealDep = d.m('meal_deposit'), mealBal = d.m('meal_balance');
+    final sharedCost = d.m('shared_cost'), sharedDep = d.m('shared_deposit'), sharedBal = d.m('shared_balance');
+    final total = mealBal + sharedBal;
+    final showShared = sharedCost != 0 || sharedDep != 0;
+
+    Widget line(String k, String v, {Color? color, bool bold = false}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Expanded(child: Text(k, style: TextStyle(fontSize: 13.5, color: AppColors.muted))),
+          Text(
+            v,
+            style: TextStyle(
+              fontSize: bold ? 15 : 13.5,
+              fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
+              color: color ?? AppColors.ink,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    Widget result(num v) => line(
+      v < 0 ? 'home.acc.toPay'.tr() : (v > 0 ? 'home.acc.toGet'.tr() : 'home.acc.even'.tr()),
+      bnMoney(v.abs()),
+      color: v < 0 ? AppColors.due : (v > 0 ? _okGreen : AppColors.muted),
+      bold: true,
+    );
+
+    Widget block(Ledger l, Color bg, String title, List<Widget> rows) => Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => onTap(l),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: ledgerColor(l))),
+              const SizedBox(height: 2),
+              ...rows,
+            ],
           ),
         ),
-      ],
-    ),
-    style: TextStyle(fontSize: 14, color: AppColors.muted),
-  );
+      ),
+    );
+
+    return _WhiteBox(
+      radius: 18,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'home.acc.title'.tr(namedArgs: {'month': 'common.month.${d.period.month}'.tr()}),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
+              ),
+              Text(
+                'home.acc.rate'.tr(namedArgs: {'rate': bnMoney(d.t('meal_rate'))}),
+                style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          block(Ledger.meal, AppColors.surfaceAlt, 'Meal', [
+            line(
+              'home.acc.mealCost'.tr(namedArgs: {
+                'meals': bnNumber(meals, maxDecimals: 1),
+                'rate': bnMoney(d.t('meal_rate')),
+              }),
+              bnMoney(mealCost),
+            ),
+            line('home.acc.deposited'.tr(), bnMoney(mealDep)),
+            Divider(height: 10, color: AppColors.line),
+            result(mealBal),
+          ]),
+          if (showShared) ...[
+            const SizedBox(height: 8),
+            block(Ledger.shared, AppColors.sharedSoft, 'Shared', [
+              line('home.acc.sharedCost'.tr(), bnMoney(sharedCost)),
+              line('home.acc.deposited'.tr(), bnMoney(sharedDep)),
+              Divider(height: 10, color: AppColors.line),
+              result(sharedBal),
+            ]),
+          ],
+          if (showShared) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: total < 0 ? AppColors.dueSoft : (total > 0 ? AppColors.primarySoft : AppColors.ground),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      total < 0
+                          ? 'home.acc.totalPay'.tr()
+                          : (total > 0 ? 'home.acc.totalGet'.tr() : 'home.acc.totalEven'.tr()),
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: total < 0 ? _dueText : _okGreen),
+                    ),
+                  ),
+                  Text(
+                    bnMoney(total.abs()),
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: total < 0 ? AppColors.due : (total > 0 ? _okGreen : AppColors.muted),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class _WhiteBox extends StatelessWidget {
