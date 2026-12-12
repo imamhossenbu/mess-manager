@@ -6,6 +6,7 @@ import '../../core/fmt.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/list_filter.dart';
 import '../entry/entry_data.dart' show EntryType;
 import '../entry/entry_detail_screen.dart' show openEntryDetail;
 import '../meals/meal_data.dart';
@@ -30,6 +31,8 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
   BazarDuty? _duty;
   List<BazarTurn>? _turns;
   String? _error;
+  String? _person; // filter: shopper or payer
+  DateTime? _day; // filter: one day of the month
 
   @override
   void initState() {
@@ -60,6 +63,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
     setState(() {
       _month = DateTime(_month.year, _month.month + by);
       _entries = null;
+      _day = null;
     });
     _load();
   }
@@ -141,7 +145,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
                         ],
                       )
                     : _tab == 0
-                    ? _list(isManager, names)
+                    ? _list(isManager, names, members)
                     : _turnList(isManager, names),
               ),
             ),
@@ -163,8 +167,13 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
     );
   }
 
-  Widget _list(bool isManager, Map<String, String> names) {
-    final list = _entries;
+  Widget _list(bool isManager, Map<String, String> names, List<MemberLite> members) {
+    final all = _entries;
+    final filtered = _person != null || _day != null;
+    final list = all
+        ?.where((e) =>
+            (_person == null || e.shopperId == _person || e.paidBy == _person) && (_day == null || e.date == _day))
+        .toList();
     final today = todayBd();
     final isCurrent = _month == DateTime(today.year, today.month);
     return ListView(
@@ -193,7 +202,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
                       style: TextStyle(fontSize: 13, color: AppColors.muted),
                     ),
                     Text(
-                      list == null ? '…' : bnMoney(bazarTotal(list)),
+                      all == null ? '…' : bnMoney(bazarTotal(all)),
                       style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
                     ),
                   ],
@@ -204,7 +213,7 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
                 children: [
                   Text('bazar.doneLabel'.tr(), style: TextStyle(fontSize: 13, color: AppColors.muted)),
                   Text(
-                    list == null ? '…' : countLabel('common.days', bazarDays(list)),
+                    all == null ? '…' : countLabel('common.days', bazarDays(all)),
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                 ],
@@ -218,6 +227,16 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
             ],
           ),
         ),
+        const SizedBox(height: 10),
+        ListFilterBar(
+          members: members,
+          month: _month,
+          personId: _person,
+          date: _day,
+          onPerson: (v) => setState(() => _person = v),
+          onDate: (v) => setState(() => _day = v),
+        ),
+        if (filtered && list != null) FilterSummary(count: list.length, total: bazarTotal(list)),
         const SizedBox(height: 12),
         if (list == null)
           const Padding(
@@ -232,7 +251,9 @@ class _BazarScreenState extends ConsumerState<BazarScreen> {
                 Icon(Icons.shopping_bag_outlined, size: 40, color: AppColors.muted),
                 const SizedBox(height: 10),
                 Text(
-                  isManager
+                  filtered
+                      ? 'filter.empty'.tr()
+                      : isManager
                       ? 'bazar.emptyManager'.tr()
                       : 'bazar.empty'.tr(),
                   textAlign: TextAlign.center,

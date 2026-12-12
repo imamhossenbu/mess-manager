@@ -7,6 +7,7 @@ import '../../core/fmt.dart';
 import '../../core/errors.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/list_filter.dart';
 import '../entry/entry_data.dart' show EntryType;
 import '../entry/entry_detail_screen.dart' show openEntryDetail;
 import '../bazar/add_bazar_screen.dart' show BnDigitsFormatter, bnFullDate;
@@ -48,6 +49,8 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
   DateTime _month = DateTime(todayBd().year, todayBd().month);
   List<Deposit>? _all;
   String? _error;
+  String? _person;
+  DateTime? _day;
 
   @override
   void initState() {
@@ -70,6 +73,7 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
     setState(() {
       _month = DateTime(_month.year, _month.month + by);
       _all = null;
+      _day = null;
     });
     _load();
   }
@@ -94,7 +98,11 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
     final members = ref.watch(messMembersProvider).value ?? const <MemberLite>[];
     final names = {for (final m in members) m.userId: m.name};
     final c = ledgerColor(_ledger);
-    final list = _all?.where((d) => d.ledger == _ledger).toList();
+    final ledgerList = _all?.where((d) => d.ledger == _ledger).toList();
+    final filtered = _person != null || _day != null;
+    final list = ledgerList
+        ?.where((d) => (_person == null || d.userId == _person) && (_day == null || d.date == _day))
+        .toList();
     final today = todayBd();
     final isCurrent = _month == DateTime(today.year, today.month);
 
@@ -153,7 +161,7 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                           ],
                         ),
                         Text(
-                          list == null ? '…' : bnMoney(depositTotal(list)),
+                          ledgerList == null ? '…' : bnMoney(depositTotal(ledgerList)),
                           style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700, color: Colors.white),
                         ),
                         const SizedBox(height: 4),
@@ -172,6 +180,17 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
+                  ListFilterBar(
+                    members: members,
+                    month: _month,
+                    personId: _person,
+                    date: _day,
+                    color: c,
+                    onPerson: (v) => setState(() => _person = v),
+                    onDate: (v) => setState(() => _day = v),
+                  ),
+                  if (filtered && list != null) FilterSummary(count: list.length, total: depositTotal(list)),
+                  const SizedBox(height: 10),
                   if (_error != null) ...[
                     MessageBox(_error!),
                     const SizedBox(height: 12),
@@ -189,7 +208,9 @@ class _DepositScreenState extends ConsumerState<DepositScreen> {
                           Icon(Icons.account_balance_wallet_outlined, size: 40, color: AppColors.muted),
                           const SizedBox(height: 10),
                           Text(
-                            isManager
+                            filtered
+                                ? 'filter.empty'.tr()
+                                : isManager
                                 ? 'deposit.emptyManager'.tr(namedArgs: {'ledger': ledgerName(_ledger)})
                                 : 'deposit.empty'.tr(namedArgs: {'ledger': ledgerName(_ledger)}),
                             textAlign: TextAlign.center,
